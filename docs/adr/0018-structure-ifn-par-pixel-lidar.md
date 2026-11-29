@@ -28,23 +28,26 @@ L'IFN décrit la structure sur une placette de 25 m de rayon (environ 20 ares), 
 | Couvert relatif du sous-étage | part des cellules dont le sommet vu du dessus est entre 2 m et les 2/3 de la référence, rapportée à la somme des couverts de la strate haute et du sous-étage (couvert **libre**, p. 32 : houppiers accédant à la lumière) | le sous-étage caché sous un houppier plus haut n'est pas compté : il est sous-estimé. Essayé et écarté : compter tous les retours entre 2 m et les 2/3 de la référence, qui prend les branches basses des grands arbres pour un sous-étage (94 % des pixels de Couchey « avec sous-étage ») |
 | Hauteur des arbres | hauteur du nuage au-dessus du modèle de terrain de l'IGN (0,5 m, même dalle) | pas de triangulation des sols propre à la chaîne |
 | Classes de points | 2 (sol, pour la normalisation) et 3, 4, 5 (végétation) | la classe 1 (non classé : lignes électriques, bruit, objets divers), les bâtiments, l'eau et les ponts sont exclus ; un fil au-dessus d'un peuplement de 8 m ne change pas la hauteur de référence (test) |
-
 | `h_ref` dans un pixel | calculée dans un pixel qui peut ne contenir qu'un seul houppier large, ou quelques arbres | la référence IFN porte sur 10 arbres d'une placette ; ici elle peut n'être que la hauteur d'un arbre |
 | Placette de 25 m de rayon (1 963 m²) | pixel de 26,6 m (707 m²) | trois fois moins de surface : couverts et structure plus bruités, et un pixel peut tomber entre deux peuplements |
 | BD Forêt V2 | unité de 50 ares, mise à jour à une autre date que le LiDAR | le masque forêt et la composition ne suivent pas le pixel de 26,6 m ni l'état du peuplement au passage du LiDAR |
-| Forêt ouverte et déboisée (p. 10 et 28) | `FO` : couvert absolu de 10 % à 40 % (« structure de boisement ouvert ») ; en dessous de 10 % en forêt : aucun type, drapeau `sans_structure` (« pas de structure », p. 28) | on ne crée pas de type pour les terrains momentanément déboisés |
+| Forêt ouverte et déboisée (p. 10 ; p. 28 pour la modalité) | `FO` : couvert absolu de 10 % à 40 % (« structure de boisement ouvert ») ; en dessous de 10 % en forêt : aucun type, drapeau `sans_structure` (« pas de structure », p. 28) | on ne crée pas de type pour les terrains momentanément déboisés |
 | Pixel sans LiDAR | aucun type, drapeau `sans_lidar` ; un pixel dans l'emprise du LiDAR sans cellule de 2 m ou plus vaut couvert 0 | l'emprise des dalles dit où le nuage existe |
 | Pixels hors forêt | aucun type, drapeau `hors_foret` (BD Forêt V2), distinct de `non_precomptable` | |
-| Marge de la clé | **aucune** : souplesse nulle, `entre_deux` ne se lève jamais ; les pixels à moins de 2 points d'un seuil (10 %, 40 % de couvert, 25 % de sous-étage) portent le drapeau `pres_du_seuil` | la marge de 2 points n'est pas une valeur de l'IFN, c'est un repère de lecture ; voie la plus réversible, aucune marge inventée dans la clé |
+| Marge de la clé | **aucune** : souplesse nulle, `entre_deux` ne se lève jamais ; les pixels à moins de 2 points d'un seuil (10 %, 40 % de couvert, 25 % de sous-étage) portent le drapeau `pres_du_seuil` | la marge (2 points, paramètre `marge_seuil`) n'est pas une valeur de l'IFN, c'est un repère de lecture ; voie la plus réversible, aucune marge inventée dans la clé |
 | Bornes | forêt fermée : p. 10 « au moins égal à 40 % », p. 28 « supérieur à 40 % » (la source se contredit ; la p. 10 est suivie, sans effet sauf sur la valeur exacte) ; avec sous-étage : « supérieur à 25 % », sans : « inférieur à 25 % » (la valeur exacte 25 % n'est dans aucun des deux ; elle est rangée avec sous-étage par la clé) | |
 | Couvert rapporté à la surface vue | nombre de cellules de 1 m réellement dans l'emprise du LiDAR, pas 26,6² | |
+
+## Type combiné (décision de Pascal, 2026-11-29)
+
+Le type de chaque pixel croise la composition (p. 32 : feuillu, conifère, mixte, à 75 %) et la structure (forêt ouverte, forêt fermée sans sous-étage, forêt fermée avec sous-étage) : 3 × 3 = **9 types** (`FEU-FO`, `FEU-SANS`, `FEU-AVEC`, `CON-…`, `MIX-…`). Un pixel dont la BD Forêt ne donne pas de composition (forêt sans couvert arboré) garde la structure seule : `NC-FO`, `NC-SANS`, `NC-AVEC`, avec la mention « composition non classée ». Chaque type porte ses pages dans le JSON. `composition.tif` reste en plus. La composition vient de la BD Forêt V2 et non du LiDAR : un type combiné hérite donc de l'écart de date et d'unité de la BD Forêt.
 
 ## Ce qui n'est pas produit
 
 - **Futaie régulière basse** et **autre peuplement régulier bas** : la méthodologie les distingue par l'origine des tiges (franc pied ou rejet), invisible au LiDAR, et ne donne aucun seuil de hauteur pour « bas » (p. 28).
 - **Structure verticale irrégulière** : aucun critère chiffré de régularité (p. 28).
 
-Conséquence : une forêt fermée sans sous-étage est rendue « sans sous-étage » (code `SV-SANS`), qui **regroupe** la régulière haute sans sous-étage et les peuplements bas non distingués ; une forêt fermée avec sous-étage est rendue « avec sous-étage » (`SV-AVEC`), qui regroupe la régulière haute avec sous-étage. L'irrégulière, **non distinguée**, est répartie dans les deux types selon son sous-étage : elle n'est pas rangée d'office dans `SV-AVEC`. Un jeune peuplement de 4 m est donc « sans sous-étage », pas « bas ». Aucun seuil n'est inventé pour les séparer.
+Conséquence : une forêt fermée sans sous-étage est rendue « sans sous-étage » (structure `SANS`), qui **regroupe** la régulière haute sans sous-étage et, selon son sous-étage, le régulier bas non distingué ; une forêt fermée avec sous-étage est rendue « avec sous-étage » (`SV-AVEC`), qui regroupe la régulière haute avec sous-étage. L'irrégulière, **non distinguée**, est répartie dans les deux types selon son sous-étage : elle n'est pas rangée d'office dans `SV-AVEC`. Un jeune peuplement de 4 m est donc « sans sous-étage », pas « bas ». Aucun seuil n'est inventé pour les séparer.
 
 ## Outil de nuage : écart à l'ADR 0016
 

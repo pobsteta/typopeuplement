@@ -242,6 +242,7 @@ dalles_lidar_hd <- function(aoi, lire = lire_wfs_sf) {
   d <- lire(URL_LIDAR_HD, COUCHE_LIDAR_HD, cql_filter = NULL,
             bbox = c(b[["xmin"]], b[["ymin"]], b[["xmax"]], b[["ymax"]]))
   verifier_colonnes(d, "url_mnh", "l'index des dalles LiDAR HD")
+  if (isTRUE(attr(d, "tronque"))) arreter("index des dalles LiDAR HD tronqu\u00e9 par le plafond du service WFS : des dalles manqueraient")
   d <- d[!is.na(d$url_mnh), , drop = FALSE]
   d <- dalles_sur_aoi(d, zone)
   rownames(d) <- NULL

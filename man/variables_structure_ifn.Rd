@@ -12,6 +12,7 @@ variables_structure_ifn(
   dalles = NULL,
   conf = NULL,
   marge_seuil = 0.02,
+  part_lidar = NULL,
   declarations = character(0)
 )
 }
@@ -33,11 +34,15 @@ existe. \code{NULL} : tout pixel absent de \code{structure} est \code{sans_lidar
 
 \item{marge_seuil}{Largeur de la marque \code{pres_du_seuil}. \strong{Provisoire} : 0,02 (deux points).}
 
+\item{part_lidar}{Part de chaque pixel vue par le LiDAR (\code{\link[=structure_ifn_pixels]{structure_ifn_pixels()}}) : sous 0,5, le
+pixel porte \code{couverture_partielle}.}
+
 \item{declarations}{Phrases ajoutées à la fiche.}
 }
 \value{
 data.frame comme \code{\link[=variables_sans_onf]{variables_sans_onf()}}, plus \code{couvert_absolu}, \code{sous_etage_rel},
-\code{composition}, \code{tfv_g11}, \code{hors_foret}, \code{sans_lidar}, \code{sans_structure}, \code{pres_du_seuil}.
+\code{composition}, \code{composition_code} (1 feuillu, 2 conifère, 3 mixte, 0 non classée), \code{tfv_g11},
+\code{hors_foret}, \code{sans_lidar}, \code{sans_structure}, \code{pres_du_seuil}, \code{couverture_partielle}.
 }
 \description{
 Assemble les pixels de \code{\link[=structure_ifn_pixels]{structure_ifn_pixels()}} au format de \code{\link[=variables_sans_onf]{variables_sans_onf()}} :
@@ -50,7 +55,9 @@ drapeaux, chacun sa couche de confiance, et aucun ne passe par \code{non_precomp
 (\code{dalles}) ; pas de type, et ce n'est \strong{pas} un couvert de 0 ;
 \item \code{sans_structure} : en forêt, couvert absolu sous le seuil de la forêt ouverte (10 \%,
 IFN p. 10 et 28 : terrain momentanément déboisé ou couvert < 10 \%) ; pas de type ;
-\item \code{pres_du_seuil} : couvert absolu à moins de \code{marge_seuil} d'un seuil de la clé (10 \%,
+\item \code{couverture_partielle} : moins de la moitié du pixel est vue par le LiDAR ; le couvert est
+rapporté à la part vue ;
+\item \code{pres_du_seuil} (pixels de forêt typables seulement) : couvert absolu à moins de \code{marge_seuil} d'un seuil de la clé (10 \%,
 40 \%), ou couvert relatif du sous-étage à moins de \code{marge_seuil} de 25 \%. Ce n'est pas
 une marge de la clé (sa souplesse est nulle, \code{entre_deux} ne se lève jamais) : elle
 signale les pixels dont le type tient à un point de pourcentage près.

@@ -16,7 +16,7 @@ etiquettes_drapeaux <- function() {
   data.frame(
     couche = c("entre_deux", "hp_incertaine", "hors_cle", "non_precomptable",
                "part_pb_absente", "gb_interim", "sans_onf", "hors_foret", "sans_lidar",
-               "sans_structure", "pres_du_seuil", "part_retours_sous_s1"),
+               "sans_structure", "pres_du_seuil", "couverture_partielle", "part_retours_sous_s1"),
     drapeau = c("Entre deux types (\u00e9cart d'appartenance faible)",
                 "Hauteur potentielle incertaine",
                 "Hors cl\u00e9 (aucun type de la cl\u00e9 ne convient)",
@@ -26,8 +26,9 @@ etiquettes_drapeaux <- function() {
                 "Sans rasters de l'ONF (couches absentes dites dans la fiche)",
                 "Hors for\u00eat (BD For\u00eat V2)",
                 "Sans LiDAR (aucune surface du pixel dans l'emprise du LiDAR HD)",
-                "Sans structure (terrain momentan\u00e9ment d\u00e9bois\u00e9 ou couvert < 10 %, IFN p. 28)",
-                "Pr\u00e8s d'un seuil (\u00e0 moins de 2 points ; la cl\u00e9 n'a pas de marge)",
+                "Sans structure (terrain momentan\u00e9ment d\u00e9bois\u00e9 ou couvert < 10 %, IFN p. 10 et 28)",
+                "Pr\u00e8s d'un seuil (la marge est dite dans la fiche ; la cl\u00e9 elle-m\u00eame n'a pas de marge)",
+                "Couverture LiDAR partielle (moins de la moiti\u00e9 du pixel vue ; couvert rapport\u00e9 \u00e0 la part vue)",
                 "Part des retours sous la strate 1, m\u00e9diane (haute : strates basses bien mesur\u00e9es)"),
     stringsAsFactors = FALSE
   )
@@ -99,6 +100,13 @@ resume_drapeaux <- function(dossier) {
   do.call(rbind, unname(sortie))
 }
 
+# Vrai si les livrables viennent de la chaîne « structure IFN par LiDAR et BD Forêt, sans ONF
+# ni placettes » (la fiche porte sa description).
+chaine_ifn <- function(dossier) {
+  f <- file.path(dossier, "fiche_validation.md")
+  file.exists(f) && any(grepl("structure IFN", readLines(f, encoding = "UTF-8", warn = FALSE)))
+}
+
 # Types d'une legende que la configuration dit non exprimables (cle$non_exprimables).
 types_non_exprimables <- function(configuration, ser) {
   if (is.null(configuration) || !file.exists(configuration)) return(character())
@@ -123,6 +131,7 @@ types_non_exprimables <- function(configuration, ser) {
 #'   avec accents dans le rapport), `commentaire`.
 #' @export
 etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
+  ifn <- chaine_ifn(dossier)
   ligne <- function(chiffre, statut, commentaire)
     data.frame(chiffre = chiffre, statut = statut, commentaire = commentaire,
                stringsAsFactors = FALSE)
@@ -143,12 +152,18 @@ etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
     ligne("Nombre de pixels, part de chaque type, part de chaque drapeau", mesure,
           "Comptage direct sur les rasters livr\u00e9s ; ce n'est pas une exactitude."),
     ligne("Type d'un pixel", nv,
-          "Sortie de la cl\u00e9 appliqu\u00e9e aux variables mod\u00e9lis\u00e9es ; non confront\u00e9e \u00e0 des relev\u00e9s ind\u00e9pendants."),
+          if (ifn) paste0("Sortie de la cl\u00e9 g\u00e9n\u00e9rique IFN appliqu\u00e9e \u00e0 la structure mesur\u00e9e par LiDAR HD et ",
+                          "\u00e0 la composition de la BD For\u00eat V2 ; non confront\u00e9e \u00e0 des relev\u00e9s ind\u00e9pendants.")
+          else "Sortie de la cl\u00e9 appliqu\u00e9e aux variables mod\u00e9lis\u00e9es ; non confront\u00e9e \u00e0 des relev\u00e9s ind\u00e9pendants."),
     ligne("Appartenance au type", prov,
           "Non calibr\u00e9e : ce n'est pas une probabilit\u00e9 (arbitrage C12) ; \u00e0 lire en ordre, pas en valeur."),
-    ligne("Seuils de la cl\u00e9 (diam\u00e8tre, couvert, hauteur)", prov,
+    if (ifn) ligne("Seuils de la cl\u00e9 (couvert, sous-\u00e9tage, composition)", mesure,
+                   "Seuils de la m\u00e9thodologie IFN 2023 (p. 10, 28, 32), repris tels quels ; leur transposition au pixel est approch\u00e9e (ADR 0018).")
+    else ligne("Seuils de la cl\u00e9 (diam\u00e8tre, couvert, hauteur)", prov,
           "Seuils par r\u00e9f\u00e9rentiel (ADR 0007), certains encore provisoires dans la configuration."),
-    ligne("Hauteur potentielle", prov,
+    if (ifn) ligne("Hauteur de r\u00e9f\u00e9rence", prov,
+                   "Moyenne des 10 plus hautes cellules de 1 m du nuage LiDAR HD : approche de la hauteur de r\u00e9f\u00e9rence de l'IFN, pas mesur\u00e9e arbre par arbre.")
+    else ligne("Hauteur potentielle", prov,
           "Mod\u00e8le appris sur les adultes ferm\u00e9s ; H0 du jeu ONF non calibr\u00e9e (fiche ONF, p. 2).")))
   if (sans_placette) {
     lignes <- c(lignes, list(ligne(
@@ -297,6 +312,13 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
   tables_rapport(dossier, sortie, demo, configuration, ser, etiquette_types)
   qmd <- file.path(sortie, "rapport.qmd")
   file.copy(modele, qmd, overwrite = TRUE)
+  if (!isTRUE(calibre)) {
+    # Le titre du modèle est figé dans son en-tête : une carte non calibrée le dit aussi.
+    l <- readLines(qmd, encoding = "UTF-8")
+    i <- grep("^title:", l)[1]
+    l[i] <- sprintf("title: \"Type de peuplement : rapport de l'AOI, non calibr\u00e9 pour la SER %s\"", ser)
+    writeLines(l, qmd, useBytes = FALSE)
+  }
   legendes <- legendes_livrables(dossier, etiquette_types)
   quarto::quarto_render(qmd, output_format = "html", quiet = TRUE, execute_params = list(
     dossier = dossier, tables = sortie, demo = isTRUE(demo), titre_aoi = titre_aoi,

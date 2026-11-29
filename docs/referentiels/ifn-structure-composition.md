@@ -33,3 +33,7 @@ IGN, *BD Forêt version 2.0, descriptif de contenu*, janvier 2016 (sélection : 
 
 - **Publications IFN de l'IGN (la méthodologie 2023)** : la page 2 du PDF dit : « Ce document peut être reproduit ou diffusé **à des fins non commerciales** sans autorisation préalable spécifique de l'IGN, à condition que la mention « © IGN 2023 » soit indiquée de manière explicite. » **Ce n'est pas la Licence Ouverte Etalab** : l'usage commercial n'est pas couvert. La clé ne recopie pas le texte du document : elle en reprend des seuils chiffrés et les cite par page, avec la mention « © IGN 2023 ». Une réutilisation commerciale de la clé demande l'avis de l'IGN (à Pascal).
 - **BD Forêt V2** : la licence n'est pas dans le descriptif de contenu lu (aucune occurrence de « licence » ni d'« Etalab ») et je ne l'ai pas vérifiée sur la fiche de la Géoplateforme. À vérifier avant la première diffusion (ADR 0014).
+
+## Type combiné de la clé (décision de Pascal, 2026-11-29)
+
+Le type d'un pixel croise la composition (p. 32) et la structure (p. 10 et 28) : feuillu, conifère ou mixte, chacun en forêt ouverte, fermée sans sous-étage ou fermée avec sous-étage : 9 types, plus 3 types de structure seule quand la composition n'est pas classée. Les pages de chaque type sont dans `inst/extdata/config/generique-ifn.json` (champ `source`).

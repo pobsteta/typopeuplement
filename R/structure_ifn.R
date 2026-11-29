@@ -243,7 +243,9 @@ classer_bdforet <- function(x, y, bdforet) {
 #'   (`dalles`) ; pas de type, et ce n'est **pas** un couvert de 0 ;
 #' - `sans_structure` : en forêt, couvert absolu sous le seuil de la forêt ouverte (10 %,
 #'   IFN p. 10 et 28 : terrain momentanément déboisé ou couvert < 10 %) ; pas de type ;
-#' - `pres_du_seuil` : couvert absolu à moins de `marge_seuil` d'un seuil de la clé (10 %,
+#' - `couverture_partielle` : moins de la moitié du pixel est vue par le LiDAR ; le couvert est
+#'   rapporté à la part vue ;
+#' - `pres_du_seuil` (pixels de forêt typables seulement) : couvert absolu à moins de `marge_seuil` d'un seuil de la clé (10 %,
 #'   40 %), ou couvert relatif du sous-étage à moins de `marge_seuil` de 25 %. Ce n'est pas
 #'   une marge de la clé (sa souplesse est nulle, `entre_deux` ne se lève jamais) : elle
 #'   signale les pixels dont le type tient à un point de pourcentage près.
@@ -261,12 +263,16 @@ classer_bdforet <- function(x, y, bdforet) {
 #' @param conf Configuration effective ([lire_configuration()] de `generique-ifn.json`) ;
 #'   `NULL` : les seuils du fichier du paquet, SER `C20`.
 #' @param marge_seuil Largeur de la marque `pres_du_seuil`. **Provisoire** : 0,02 (deux points).
+#' @param part_lidar Part de chaque pixel vue par le LiDAR ([structure_ifn_pixels()]) : sous 0,5, le
+#'   pixel porte `couverture_partielle`.
 #' @param declarations Phrases ajoutées à la fiche.
 #' @return data.frame comme [variables_sans_onf()], plus `couvert_absolu`, `sous_etage_rel`,
-#'   `composition`, `tfv_g11`, `hors_foret`, `sans_lidar`, `sans_structure`, `pres_du_seuil`.
+#'   `composition`, `composition_code` (1 feuillu, 2 conifère, 3 mixte, 0 non classée), `tfv_g11`,
+#'   `hors_foret`, `sans_lidar`, `sans_structure`, `pres_du_seuil`, `couverture_partielle`.
 #' @export
 variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dalles = NULL,
-                                    conf = NULL, marge_seuil = 0.02, declarations = character(0)) {
+                                    conf = NULL, marge_seuil = 0.02, part_lidar = NULL,
+                                    declarations = character(0)) {
   verifier_colonnes(structure, c("cellule", "h_ref", "couvert_absolu", "sous_etage_rel"), "la structure")
   if (is.null(conf)) {
     conf <- lire_configuration(system.file("extdata", "config", "generique-ifn.json",
@@ -299,12 +305,23 @@ variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dal
   out$sans_lidar <- is.na(k)
   cl <- classer_bdforet(out$x, out$y, bdforet)
   out$composition <- cl$composition
+  # Code de la composition pour la clé (IFN p. 32) : 1 feuillu, 2 conifère, 3 mixte, 0 non classée ; vide hors forêt.
+  out$composition_code <- ifelse(!cl$foret, NA_real_, c(feuillu = 1, conifere = 2, mixte = 3)[cl$composition])
+  out$composition_code[cl$foret & is.na(out$composition_code)] <- 0
   out$tfv_g11 <- cl$tfv_g11
   out$hors_foret <- !cl$foret
   out$sans_structure <- cl$foret & !out$sans_lidar & out$couvert_absolu < seuil_ouverte
+  out$typable_ifn <- cl$foret & !out$sans_lidar & !out$sans_structure
   ca <- out$couvert_absolu; se <- out$sous_etage_rel
-  out$pres_du_seuil <- (!is.na(ca) & (abs(ca - seuil_ouverte) <= marge_seuil | abs(ca - seuil_fermee) <= marge_seuil)) |
-    (!is.na(se) & abs(se - seuil_sous) <= marge_seuil)
+  out$pres_du_seuil <- out$typable_ifn & (
+    (!is.na(ca) & (abs(ca - seuil_ouverte) <= marge_seuil | abs(ca - seuil_fermee) <= marge_seuil)) |
+    (!is.na(se) & abs(se - seuil_sous) <= marge_seuil))
+  # Pixel vu à moins de la moitié par le LiDAR : le couvert reste rapporté à la part vue.
+  pv <- if (is.null(part_lidar)) rep(1, length(tous)) else {
+    v <- part_lidar[as.character(tous)]; ifelse(is.na(v), 1, v)
+  }
+  out$couverture_partielle <- !out$sans_lidar & pv < 0.5
+  out$typable_ifn <- NULL
   out <- out[order(out$j, out$i), , drop = FALSE]
   rownames(out) <- NULL
   out$non_precomptable <- FALSE
@@ -318,7 +335,8 @@ variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dal
                                resolution = g$res, crs = gabarit$crs %||% terra::crs("EPSG:2154"))
   attr(out, "couches") <- couches_onf()[0, , drop = FALSE]
   attr(out, "couches_absentes") <- ab
-  attr(out, "declarations") <- c(declarations_structure_ifn(out, conf), declarations)
+  attr(out, "declarations") <- c(declarations_structure_ifn(out, conf, marge_seuil), declarations)
+  attr(out, "description_chaine") <- "structure IFN par LiDAR et BD For\u00eat, sans ONF ni placettes"
   out
 }
 
@@ -330,13 +348,13 @@ lidar_couvre <- function(centres, dalles) {
 }
 
 # Phrases de la fiche pour la chaîne à structure IFN : seuils, masque, licences.
-declarations_structure_ifn <- function(v, conf) {
+declarations_structure_ifn <- function(v, conf, marge_seuil = 0.02) {
   n <- nrow(v)
   pc <- function(x) fmt_pourcent(mean(x))
   c(sprintf(paste0("Cl\u00e9 g\u00e9n\u00e9rique nationale (structure IFN), non calibr\u00e9e ; seuils de ",
                    "la m\u00e9thodologie IFN 2023, \u00a9 IGN 2023, reproduction autoris\u00e9e \u00e0 des fins non commerciales ",
-                   "(p. 2 du document) : sous-\u00e9tage %s %%, for\u00eat ferm\u00e9e %s %%, for\u00eat ouverte \u00e0 partir de %s %% ",
-                   "(p. 10 et 28), composition %s %% (p. 32)."),
+                   "(p. 2 du document) : sous-\u00e9tage %s %% (p. 28), for\u00eat ferm\u00e9e %s %% et for\u00eat ouverte \u00e0 partir de %s %% ",
+                   "(p. 10), composition %s %% (p. 32). Le type croise la composition et la structure (9 types, 3 de plus pour une composition non class\u00e9e)."),
             100 * conf$structure_ifn$sous_etage$couvert_relatif,
             100 * conf$structure_ifn$foret_fermee$couvert_absolu_min,
             100 * conf$structure_ifn$foret_ouverte$couvert_absolu_min,
@@ -345,10 +363,12 @@ declarations_structure_ifn <- function(v, conf) {
            "unit\u00e9 de 50 ares et date de mise \u00e0 jour propres \u00e0 la BD For\u00eat, \u00e0 une autre date que le LiDAR."),
     sprintf("Hors for\u00eat (BD For\u00eat V2) : %s des pixels de l'AOI, sans type (drapeau hors_foret).", pc(v$hors_foret)),
     sprintf("Sans LiDAR : %s des pixels de l'AOI, sans type et sans couvert (drapeau sans_lidar).", pc(v$sans_lidar)),
-    sprintf("Sans structure (for\u00eat, couvert absolu < %s %%, IFN p. 28) : %s des pixels de l'AOI, sans type (drapeau sans_structure).",
+    sprintf("Sans structure (for\u00eat, couvert absolu < %s %%, IFN p. 10 ; p. 28 : pas de structure) : %s des pixels de l'AOI, sans type (drapeau sans_structure).",
             100 * conf$structure_ifn$foret_ouverte$couvert_absolu_min, pc(v$sans_structure)),
-    sprintf(paste0("Aucune marge de la cl\u00e9 : la souplesse est nulle, `entre_deux` ne se l\u00e8ve jamais ; les pixels \u00e0 moins de ",
-                   "2 points d'un seuil sont signal\u00e9s (drapeau pres_du_seuil) : %s des pixels de l'AOI."), pc(v$pres_du_seuil)),
+    sprintf(paste0("Aucune marge de la cl\u00e9 : la souplesse est nulle, `entre_deux` ne se l\u00e8ve jamais ; les pixels de for\u00eat \u00e0 moins de ",
+                   "%s points d'un seuil sont signal\u00e9s (drapeau pres_du_seuil) : %s des pixels de l'AOI."),
+            format(100 * marge_seuil, decimal.mark = ","), pc(v$pres_du_seuil)),
+    sprintf("Couverture LiDAR partielle (moins de la moiti\u00e9 du pixel vue, couvert rapport\u00e9 \u00e0 la part vue) : %s des pixels de l'AOI.", pc(v$couverture_partielle)),
     paste0("Composition : feuillu, conif\u00e8re ou mixte d'apr\u00e8s le poste de la BD For\u00eat V2, rendue dans composition.tif ; ",
            "les pixels sans composition (forêt sans couvert arbor\u00e9) n'ont pas de classe."))
 }

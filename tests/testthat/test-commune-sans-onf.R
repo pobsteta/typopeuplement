@@ -223,21 +223,31 @@ test_that("cle generique IFN : seuils et pages de la methodologie 2023", {
   expect_setequal(unlist(s$foret_ouverte$pages), c(10, 28))
   expect_match(c1$licence, "non commerciales")
   expect_equal(sum(!prod), 3L)
-  # Aucun type hors IFN, aucun seuil de capital : trois types, deux variables seulement.
-  expect_setequal(codes_cle(c1$cle), c("FO", "SV-SANS", "SV-AVEC"))
-  expect_setequal(variables_cle(c1$cle), c("couvert_absolu", "sous_etage_rel"))
+  # Aucun seuil de capital : 3 compositions x 3 structures, plus 3 types de structure seule
+  # (composition non classee) ; trois variables seulement.
+  expect_setequal(codes_cle(c1$cle), c(paste0(rep(c("FEU", "CON", "MIX", "NC"), each = 3), c("-FO", "-SANS", "-AVEC"))))
+  expect_setequal(variables_cle(c1$cle), c("composition_code", "couvert_absolu", "sous_etage_rel"))
+  expect_true(all(vapply(c1$cle$types, function(t) nzchar(t$source), logical(1))))
   # Valable pour toute SER du referentiel, pas pour un code inconnu.
   expect_silent(lire_configuration(chemin_generique(), "H10"))
   expect_erreur(lire_configuration(chemin_generique(), "Z99"), "inconnue")
 })
 
-test_that("cle generique IFN : forets ouverte, sans sous-etage, avec sous-etage (cas factices)", {
+test_that("cle generique IFN : les 9 types croisent composition et structure, la composition non classee garde la structure", {
   c1 <- lire_configuration(chemin_generique(), "C20")
-  v <- data.frame(couvert_absolu = c(0.2, 0.4, 0.9, 0.9, 0.9), sous_etage_rel = c(0.9, 0.1, 0.1, 0.25, 0.6))
+  couv <- c(0.2, 0.4, 0.9, 0.9)
+  sous <- c(0.5, 0.1, 0.1, 0.25)
+  v <- data.frame(composition_code = rep(c(1, 2, 3, 0), each = 4), couvert_absolu = rep(couv, 4),
+                  sous_etage_rel = rep(sous, 4))
   p <- appartenances_types(c1$cle, v)
   type <- names(p)[apply(as.matrix(p), 1, which.max)]
-  # 40 % : forêt fermée (p. 10 : « au moins égal à 40 % ») ; 25 % : avec sous-étage (limite incluse).
-  expect_identical(type, c("FO", "SV-SANS", "SV-SANS", "SV-AVEC", "SV-AVEC"))
+  # 40 % : forêt fermée (p. 10) ; 25 % : avec sous-étage ; couvert 0,2 : forêt ouverte.
+  struct <- rep(c("FO", "SANS", "SANS", "AVEC"), 4)
+  pref <- rep(c("FEU", "CON", "MIX", "NC"), each = 4)
+  expect_identical(type, paste0(pref, "-", struct))
+  expect_false(any(attr(p, "hors_cle")))
+  # Sous 10 % de couvert : aucun type ne convient.
+  expect_true(attr(appartenances_types(c1$cle, data.frame(composition_code = 1, couvert_absolu = 0.05, sous_etage_rel = 0.5)), "hors_cle"))
 })
 
 test_that("cellules et structure IFN : hauteur de reference, strates, sous-etage libre (cas factices)", {
@@ -319,6 +329,13 @@ test_that("variables IFN : hors foret, sans lidar, sans structure et pres du seu
   st2 <- data.frame(cellule = 1:3, h_ref = 20, couvert_absolu = c(0.41, 0.9, 0.9), sous_etage_rel = c(0.1, 0.26, 0.5))
   v2 <- variables_structure_ifn(st2, g, bdf, aoi = aoi, dalles = dalles)
   expect_equal(v2$pres_du_seuil[order(v2$x)][1:3], c(TRUE, TRUE, FALSE))
+  # Pas de pres_du_seuil hors foret (meme a 41 % de couvert).
+  bdf_hors <- sf::st_sf(tfv_g11 = "Formation herbac\u00e9e", geometry = zone)
+  expect_false(any(variables_structure_ifn(st2, g, bdf_hors, aoi = aoi, dalles = dalles)$pres_du_seuil))
+  # Couverture partielle : moins de la moitie du pixel vue.
+  vp <- variables_structure_ifn(st2, g, bdf, aoi = aoi, dalles = dalles, part_lidar = stats::setNames(c(0.3, 1, 1), 1:3))
+  expect_equal(sum(vp$couverture_partielle), 1L)
+  expect_equal(attr(vp, "description_chaine"), "structure IFN par LiDAR et BD For\u00eat, sans ONF ni placettes")
 })
 
 test_that("carte generique : composition et drapeaux dans les livrables, fiche juste", {
@@ -335,6 +352,7 @@ test_that("carte generique : composition et drapeaux dans les livrables, fiche j
   # Colonnes de structure et de composition presentes (B1) : le test echoue si elles manquent.
   expect_true(all(c("composition", "couvert_absolu", "sous_etage_rel", "hors_foret", "sans_lidar") %in% names(c)))
   expect_identical(c$composition[!is.na(c$composition)][1], "mixte")
+  expect_true(all(grepl("^MIX-", c$type[!is.na(c$type)])))
   expect_true(any(c$hors_foret)); expect_true(any(c$sans_lidar))
   expect_false(any(c$non_precomptable))
   # Hors foret et sans LiDAR : pas de type ; les pixels de foret en ont un.
@@ -442,4 +460,79 @@ test_that("rapport non calibre : ser explicite, etiquette generique, jamais GSM 
   cibles <- cibles_rapport(aoi = tempdir(), calibre = FALSE, ser = "C20")
   expect_false(grepl("GSM", paste(deparse(cibles[[3]]$command$expr), collapse = " ")))
   expect_match(paste(deparse(cibles[[3]]$command$expr), collapse = " "), "structure IFN")
+})
+
+lecteur_complet <- function(url, couche, cql_filter = NULL, bbox = NULL) {
+  if (grepl("metadata", couche)) {
+    b <- sf::st_bbox(lecteur_local(url, "ADMINEXPRESS"))
+    carre <- sf::st_as_sfc(sf::st_bbox(c(xmin = b[["xmin"]] - 100, xmax = b[["xmax"]] + 100,
+                                         ymin = b[["ymin"]] - 100, ymax = b[["ymax"]] + 100), crs = sf::st_crs(2154)))
+    return(sf::st_sf(url_mnh = "https://exemple.invalide/a_MNH.tif", url_mnt = "https://exemple.invalide/a_MNT.tif",
+                     url_npl = "https://exemple.invalide/LHD_FXX_0001_0001_PTS_x.copc.laz", geometry = carre))
+  }
+  if (grepl("FORESTINVENTORY", couche)) {
+    return(sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", geometry = sf::st_geometry(lecteur_local(url, "ADMINEXPRESS"))))
+  }
+  lecteur_local(url, couche, cql_filter, bbox)
+}
+
+test_that("carte_commune() de bout en bout avec des lecteurs injectes, cache indexe par les reglages", {
+  sortie <- file.path(tempdir(), "carte_commune_test")
+  unlink(sortie, recursive = TRUE)
+  b <- sf::st_bbox(lecteur_local("x", "ADMINEXPRESS"))
+  appels <- 0L
+  cellules <- function(npl, mnt, bas_m = 2, classes = c(2L, 3L, 4L, 5L)) {
+    appels <<- appels + 1L
+    # Un massif de 20 m partout dans la commune, avec un sous-etage de 8 m sur une moitie.
+    cx <- seq(floor(b[["xmin"]]), ceiling(b[["xmax"]]), by = 1); cy <- seq(floor(b[["ymin"]]), ceiling(b[["ymax"]]), by = 3)
+    g <- expand.grid(cx = as.integer(cx), cy = as.integer(cy))
+    g$zmax <- ifelse(g$cx %% 4 == 0, 8, 20)
+    g$lo <- 1L; g$hi <- 0L
+    g
+  }
+  tel <- function(d, dossier, champ) { f <- file.path(tempdir(), paste0("faux_", champ)); writeLines("x", f); f }
+  r <- carte_commune("21200", sortie, rapport = FALSE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
+  expect_equal(appels, 1L)
+  expect_true(all(file.exists(file.path(r$livrables, c("types.tif", "confiance.tif", "variables.tif", "composition.tif", "fiche_validation.md")))))
+  expect_equal(sum(r$surfaces$ha), sum(r$surfaces$pixels) * 26.6^2 / 1e4)
+  expect_true(any(grepl("^FEU-", r$surfaces$categorie)))
+  expect_true(all(c("categorie", "libelle", "pixels", "ha") %in% names(r$surfaces)))
+  fiche <- readLines(file.path(r$livrables, "fiche_validation.md"), encoding = "UTF-8")
+  expect_true(any(grepl("SER de l'AOI : C20 .* %, C51", fiche)))
+  expect_true(any(grepl("non calibr\u00e9 pour cette SER", fiche)))
+  expect_false(any(grepl("Niveau : producteur", fiche)))
+  # Meme reglages : le cache sert ; autre debut de strate basse : recalcul.
+  carte_commune("21200", sortie, rapport = FALSE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
+  expect_equal(appels, 1L)
+  carte_commune("21200", sortie, rapport = FALSE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules, bas_m = 3)
+  expect_equal(appels, 2L)
+  expect_length(list.files(file.path(sortie, "donnees", "cellules")), 2L)
+})
+
+test_that("part_lidar_pixels : part du pixel dans l'emprise des dalles", {
+  g <- list(xmin = 0, xmax = 26.6 * 2, ymin = 0, ymax = 26.6, resolution = c(26.6, 26.6), crs = terra::crs("EPSG:2154"))
+  d <- sf::st_sf(url_mnh = "x", geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 + 13.3, ymin = 0, ymax = 26.6), crs = sf::st_crs(2154))))
+  p <- part_lidar_pixels(g, d)
+  expect_equal(unname(p), c(1, 0.5), tolerance = 1e-6)
+  expect_equal(names(p), c("1", "2"))
+})
+
+test_that("rapport non calibre : titre, fiche et phrases vraies pour la chaine IFN (quarto)", {
+  skip_if_not_installed("quarto")
+  skip_if(is.null(quarto::quarto_path()), "quarto absent")
+  sortie <- file.path(tempdir(), "carte_commune_rapport")
+  unlink(sortie, recursive = TRUE)
+  b <- sf::st_bbox(lecteur_local("x", "ADMINEXPRESS"))
+  cellules <- function(npl, mnt, bas_m = 2, classes = c(2L, 3L, 4L, 5L)) {
+    g <- expand.grid(cx = as.integer(seq(floor(b[["xmin"]]), ceiling(b[["xmax"]]), by = 2)), cy = as.integer(seq(floor(b[["ymin"]]), ceiling(b[["ymax"]]), by = 4)))
+    g$zmax <- 20; g$lo <- 1L; g$hi <- 0L; g
+  }
+  tel <- function(d, dossier, champ) { f <- file.path(tempdir(), paste0("faux_", champ)); writeLines("x", f); f }
+  r <- carte_commune("21200", sortie, rapport = TRUE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
+  html <- paste(readLines(r$rapport, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  expect_match(html, "<title>[^<]*non calibr\u00e9 pour la SER C20")
+  for (faux in c("H0 du jeu ONF", "placettes de calibration", "viennent du producteur", "Niveau : producteur", "variables mod\u00e9lis\u00e9es", "diam\u00e8tre, couvert, hauteur", "GSM (H10)"))
+    expect_false(grepl(faux, html, fixed = TRUE), info = faux)
+  expect_match(html, "hauteur de r\u00e9f\u00e9rence", ignore.case = TRUE)
+  expect_match(html, "structure IFN")
 })

@@ -134,8 +134,9 @@ resume_resultat <- function(res) {
   if (identical(res$niveau_modele, "producteur")) {
     types_ok <- !is.na(c$type)
     return(c(
-      sprintf("SER %s : %d pixels, dont %d typ\u00e9s (variables du producteur, pas de validation)",
-              f$ser, nrow(c), sum(types_ok)),
+      sprintf("SER %s : %d pixels, dont %d typ\u00e9s (%s, pas de validation)",
+              f$ser, nrow(c), sum(types_ok),
+              if (is.null(f$description_chaine)) "variables du producteur" else f$description_chaine),
       sprintf("  pixels entre deux types : %s", fmt_pourcent(mean(c$entre_deux[types_ok]))),
       sprintf("  pixels non pr\u00e9comptables : %s", fmt_pourcent(mean(c$non_precomptable))),
       sprintf("  hauteur potentielle incertaine : %s", fmt_pourcent(mean(c$hp_incertaine))),
@@ -638,7 +639,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
   } else rep(FALSE, n)
   # Pixels sans type pour une autre raison que le précomptage (hors forêt, sans LiDAR, sans
   # structure) : ils ont chacun leur drapeau, distinct de non_precomptable.
-  drapeaux_extra <- intersect(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil"),
+  drapeaux_extra <- intersect(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil", "couverture_partielle"),
                               names(variables))
   non_prec_drapeau <- non_prec
   for (f in intersect(c("hors_foret", "sans_lidar", "sans_structure"), drapeaux_extra)) {
@@ -836,6 +837,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
     placette = NULL,
     grappe = NULL,
     niveau_modele = "producteur",
+    description_chaine = attr(variables, "description_chaine"),
     controle = controle,
     declarations = declarations
   )

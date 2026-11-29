@@ -66,13 +66,13 @@
      "code": "reguliere_haute_avec_sous_etage",
      "page": 28,
      "produite": true,
-     "regroupee_avec": "structure_verticale_irreguliere (non distinguée, répartie dans les deux types produits selon le sous-étage ; non rangée d'office dans SV-AVEC)"
+     "regroupee_avec": "structure_verticale_irreguliere (non distinguée, répartie dans SV-SANS et SV-AVEC selon son sous-étage)"
     },
     {
      "code": "reguliere_haute_sans_sous_etage",
      "page": 28,
      "produite": true,
-     "regroupee_avec": "futaie_reguliere_basse, autre_peuplement_regulier_bas (non distinguées)"
+     "regroupee_avec": "futaie_reguliere_basse, autre_peuplement_regulier_bas (non distinguées : le LiDAR ne voit pas l'origine des tiges et la méthodologie ne chiffre pas « bas »)"
     }
    ],
    "foret_ouverte": {
@@ -100,30 +100,49 @@
     "conifere": "Peuplement conifère",
     "mixte": "Peuplement de feuillus et conifères"
    },
-   "origine_des_donnees": "BD Forêt V2 de l'IGN (postes tfv_g11), WFS data.geopf.fr, couche LANDCOVER.FORESTINVENTORY.V2:formation_vegetale"
+   "origine_des_donnees": "BD Forêt V2 de l'IGN (postes tfv_g11), WFS data.geopf.fr, couche LANDCOVER.FORESTINVENTORY.V2:formation_vegetale",
+   "code_variable": {
+    "0": "non classée (aucune classe dans la BD Forêt)",
+    "1": "feuillu",
+    "2": "conifère",
+    "3": "mixte"
+   },
+   "regle_du_type_combine": "Le type d'un pixel croise la composition (p. 32) et la structure (p. 10, 28) : 3 compositions × 3 structures = 9 types ; un pixel de composition non classée garde la structure seule (3 types NC-…). Décision de Pascal, 2026-11-29."
   },
   "cle": {
    "marge_entre_deux": 0.15,
    "souplesse": {
     "couvert_absolu": 0,
-    "sous_etage_rel": 0
+    "sous_etage_rel": 0,
+    "composition_code": 0
    },
    "types": [
     {
-     "code": "FO",
-     "libelle": "Forêt ouverte, « structure de boisement ouvert » (IFN p. 28 ; couvert absolu de 10 % à 40 %, p. 10)",
+     "code": "FEU-FO",
+     "libelle": "Feuillu, forêt ouverte",
      "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 1,
+       "max": 2
+      },
       {
        "variable": "couvert_absolu",
        "min": 0.1,
        "max": 0.4
       }
-     ]
+     ],
+     "source": "composition : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
     },
     {
-     "code": "SV-SANS",
-     "libelle": "Forêt fermée, sans sous-étage (régulière haute sans sous-étage ; régulier bas et irrégulière non distingués)",
+     "code": "FEU-SANS",
+     "libelle": "Feuillu, forêt fermée, sans sous-étage",
      "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 1,
+       "max": 2
+      },
       {
        "variable": "couvert_absolu",
        "min": 0.4
@@ -132,12 +151,18 @@
        "variable": "sous_etage_rel",
        "max": 0.25
       }
-     ]
+     ],
+     "source": "composition : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
     },
     {
-     "code": "SV-AVEC",
-     "libelle": "Forêt fermée, avec sous-étage (régulière haute avec sous-étage ; régulier bas et irrégulière non distingués)",
+     "code": "FEU-AVEC",
+     "libelle": "Feuillu, forêt fermée, avec sous-étage",
      "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 1,
+       "max": 2
+      },
       {
        "variable": "couvert_absolu",
        "min": 0.4
@@ -146,7 +171,179 @@
        "variable": "sous_etage_rel",
        "min": 0.25
       }
-     ]
+     ],
+     "source": "composition : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+    },
+    {
+     "code": "CON-FO",
+     "libelle": "Conifère, forêt ouverte",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.1,
+       "max": 0.4
+      }
+     ],
+     "source": "composition : conifères ≥ 75 % ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+    },
+    {
+     "code": "CON-SANS",
+     "libelle": "Conifère, forêt fermée, sans sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ],
+     "source": "composition : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+    },
+    {
+     "code": "CON-AVEC",
+     "libelle": "Conifère, forêt fermée, avec sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ],
+     "source": "composition : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+    },
+    {
+     "code": "MIX-FO",
+     "libelle": "Mixte (feuillus et conifères), forêt ouverte",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 3,
+       "max": 4
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.1,
+       "max": 0.4
+      }
+     ],
+     "source": "composition : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+    },
+    {
+     "code": "MIX-SANS",
+     "libelle": "Mixte (feuillus et conifères), forêt fermée, sans sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 3,
+       "max": 4
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ],
+     "source": "composition : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+    },
+    {
+     "code": "MIX-AVEC",
+     "libelle": "Mixte (feuillus et conifères), forêt fermée, avec sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 3,
+       "max": 4
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ],
+     "source": "composition : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+    },
+    {
+     "code": "NC-FO",
+     "libelle": "Composition non classée, forêt ouverte (composition non classée : structure seule)",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.1,
+       "max": 0.4
+      }
+     ],
+     "source": "composition : BD Forêt sans couvert arboré : structure seule ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+    },
+    {
+     "code": "NC-SANS",
+     "libelle": "Composition non classée, forêt fermée, sans sous-étage (composition non classée : structure seule)",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ],
+     "source": "composition : BD Forêt sans couvert arboré : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+    },
+    {
+     "code": "NC-AVEC",
+     "libelle": "Composition non classée, forêt fermée, avec sous-étage (composition non classée : structure seule)",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ],
+     "source": "composition : BD Forêt sans couvert arboré : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
     }
    ]
   },

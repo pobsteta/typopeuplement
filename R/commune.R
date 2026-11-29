@@ -18,6 +18,11 @@ lire_wfs_sf <- function(url, couche, cql_filter = NULL, bbox = NULL, pas = 1000L
     base[["bbox"]] <- paste0(paste(format(bbox, scientific = FALSE, trim = TRUE), collapse = ","),
                              ",urn:ogc:def:crs:EPSG::2154")
   }
+  # Pagination stable : tri par un attribut propre à la couche (sinon l'ordre du service).
+  tri <- c("LANDCOVER.FORESTINVENTORY.V2:formation_vegetale" = "id",
+           "IGNF_LIDAR-HD_METADONNEE:metadata" = "coordonnees_nw",
+           "inrae:ser_l93" = "codeser", "ADMINEXPRESS-COG-CARTO.LATEST:commune" = "cleabs")[couche]
+  if (!is.na(tri)) base[["sortBy"]] <- unname(tri)
   morceaux <- list(); debut <- 0L; attendu <- NA_real_
   repeat {
     requete <- c(base, count = as.character(pas), startIndex = as.character(debut))
@@ -111,6 +116,7 @@ ser_de_aoi <- function(aoi, lire = lire_wfs_sf) {
   ser <- lire(URL_SER_INRAE, COUCHE_SER_INRAE, cql_filter = NULL,
               bbox = c(b[["xmin"]], b[["ymin"]], b[["xmax"]], b[["ymax"]]))
   verifier_colonnes(ser, c("codeser", "NomSER"), "la couche des SER")
+  if (isTRUE(attr(ser, "tronque"))) arreter("couche des SER tronqu\u00e9e par le plafond du service WFS : la SER serait fausse")
   ser <- sf::st_make_valid(sf::st_transform(ser, 2154))
   # Le code -1 de la couche (hors SER) n'est pas écarté en silence : sa part est rendue.
   morceaux_tous <- suppressWarnings(sf::st_intersection(ser, sf::st_sf(geometry = zone)))

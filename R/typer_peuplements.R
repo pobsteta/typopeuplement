@@ -323,7 +323,7 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   )
   for (drapeau in c("non_precomptable", "part_pb_absente", "gb_interim", "sans_onf",
                     "hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil",
-                    "part_retours_sous_s1")) {
+                    "couverture_partielle", "part_retours_sous_s1")) {
     if (drapeau %in% names(carte)) confiance[[drapeau]] <- as.numeric(carte[[drapeau]])
   }
   couches <- list(types.tif = types, variables.tif = variables, confiance.tif = confiance)
@@ -347,7 +347,8 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
                      file.path(dossier, "fiche_validation.md"))
   ecrire_csv_utf8(carte, file.path(dossier, "carte_types.csv"))
   ecrire_csv_utf8(corr, file.path(dossier, "correspondance_types.csv"))
-  ecrire_csv_utf8(table_niveau_modele(), file.path(dossier, "correspondance_niveau_modele.csv"))
+  ecrire_csv_utf8(table_niveau_modele(resultat$fiche_validation$description_chaine),
+                  file.path(dossier, "correspondance_niveau_modele.csv"))
   if (!is.null(resultat$temps)) {
     temps <- rbind(resultat$temps,
                    data.frame(etage = c("ecriture_rasters", "ecriture_tables"),
@@ -360,11 +361,12 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
 }
 
 # Table des codes de niveau_modele (confiance.tif), livrée à côté de lui.
-table_niveau_modele <- function() {
+table_niveau_modele <- function(description = NULL) {
   data.frame(
     valeur = c(0, 1, 2),
     niveau = c("producteur", "ser", "grande_region"),
-    sens = c("variables du producteur, pas de mod\u00e8le ajust\u00e9",
+    sens = c(if (is.null(description)) "variables du producteur, pas de mod\u00e8le ajust\u00e9" else
+               paste0("aucun mod\u00e8le ajust\u00e9 : ", description),
              "mod\u00e8le ajust\u00e9 sur la SER",
              paste0("grande r\u00e9gion requise (trop peu de placettes par type) ; la bascule n'est ",
                     "pas \u00e9crite, c'est le mod\u00e8le de la SER qui a servi")),

@@ -140,8 +140,16 @@ fmt_pourcent <- function(x) {
 #' @return Vecteur de lignes de texte.
 #' @export
 fiche_en_markdown <- function(fiche) {
-  lignes <- c(paste0("# Fiche de validation \u2014 SER ", fiche$ser), "")
-  if (identical(fiche$mode, "variables fournies")) {
+  ifn <- !is.null(fiche$description_chaine)
+  lignes <- c(paste0("# Fiche de validation \u2014 SER ", fiche$ser,
+                     if (ifn) ", non calibr\u00e9 pour cette SER" else ""), "")
+  if (ifn) {
+    lignes <- c(lignes,
+                paste0("Carte \u00ab ", fiche$description_chaine, " \u00bb : les variables viennent du nuage de points LiDAR HD ",
+                       "et de la BD For\u00eat V2, les seuils de la m\u00e9thodologie IFN ;"),
+                "sans placettes, **pas de validation** (ni \u00e0 la placette ni \u00e0 la grappe).",
+                "")
+  } else if (identical(fiche$mode, "variables fournies")) {
     lignes <- c(lignes,
                 "Mode \u00ab variables fournies \u00bb : les variables viennent du producteur ;",
                 "sans placettes, **pas de validation** (ni \u00e0 la placette ni \u00e0 la grappe).",
@@ -187,7 +195,10 @@ fiche_en_markdown <- function(fiche) {
     }
     lignes <- c(lignes, "")
   }
-  if (identical(fiche$niveau_modele, "producteur")) {
+  if (ifn) {
+    lignes <- c(lignes, "## Niveau du mod\u00e8le", "",
+                "- Aucun mod\u00e8le ajust\u00e9 : les seuils de l'IFN sont appliqu\u00e9s \u00e0 des mesures (pas de placettes, pas d'ajustement)", "")
+  } else if (identical(fiche$niveau_modele, "producteur")) {
     lignes <- c(lignes, "## Niveau du mod\u00e8le", "",
                 "- Niveau : producteur (variables du producteur, pas de mod\u00e8le ajust\u00e9)", "")
   } else if (!is.null(fiche$niveau_modele)) {

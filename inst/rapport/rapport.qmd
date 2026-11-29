@@ -141,7 +141,16 @@ if (!is.null(dr)) {
 
 ## Fiche de validation
 
-> **Ces chiffres ne sont pas une validation indépendante** : ils viennent de placettes de calibration ou de placettes synthétiques.
+```{r}
+#| results: asis
+f0 <- file.path(dossier, "fiche_validation.md")
+sans_placette <- file.exists(f0) && any(grepl("pas de validation", readLines(f0, encoding = "UTF-8", warn = FALSE)))
+if (sans_placette) {
+  cat("> **Aucune validation** : il n'y a pas de placettes. Seul un contrôle de cohérence est donné, quand il existe ; la carte est produite, non validée.\n")
+} else {
+  cat("> **Ces chiffres ne sont pas une validation indépendante** : ils viennent de placettes de calibration ou de placettes synthétiques.\n")
+}
+```
 
 ```{r}
 #| results: asis

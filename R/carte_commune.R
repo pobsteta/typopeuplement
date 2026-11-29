@@ -30,11 +30,20 @@ part_lidar_pixels <- function(gabarit, dalles) {
 #' @param max_dalles `NULL` ou nombre de dalles gardées, pour un essai (les autres pixels
 #'   sont alors `sans_lidar`).
 #' @param lire Voir [contour_commune()].
+#' @param bas_m,classes_lidar Début de la strate basse et classes de points gardées
+#'   ([cellules_dalle_lidar()]) ; ils indexent le cache des cellules.
+#' @param marge_seuil Marge de `pres_du_seuil` ([variables_structure_ifn()]).
+#' @param telecharger,lire_cellules Fonctions injectables (essais sans réseau ni nuage) :
+#'   `function(dalle, dossier, champ)` rend le chemin du fichier ; `function(npl, mnt, bas_m,
+#'   classes)` rend les cellules.
 #' @return Liste : `aoi`, `resultat`, `livrables`, `rapport` (chemin ou `NULL`), `surfaces`
 #'   (data.frame : `categorie`, `ha`, `pixels`), `temps` (secondes).
 #' @export
 carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL, rapport = TRUE,
-                          max_dalles = NULL, lire = lire_wfs_sf) {
+                          max_dalles = NULL, lire = lire_wfs_sf, bas_m = 2,
+                          classes_lidar = c(2L, 3L, 4L, 5L), marge_seuil = 0.02,
+                          telecharger = function(d, dossier, champ) telecharger_mnh_lidar_hd(d, dossier, champ = champ),
+                          lire_cellules = cellules_dalle_lidar) {
   t0 <- proc.time()[["elapsed"]]
   if (is.null(configuration)) {
     configuration <- system.file("extdata", "config", "generique-ifn.json", package = "typopeuplement")
@@ -48,18 +57,21 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
   for (k in seq_len(nrow(dalles))) {
     d1 <- dalles[k, , drop = FALSE]
     nom <- sub("_PTS_.*", "", basename(sub("\\?.*", "", d1$url_npl)))
-    rds <- file.path(donnees, "cellules", paste0(nom, ".rds"))
+    # Le cache est indexé par la dalle, les classes gardées et le début de la strate basse :
+    # un autre réglage ne relit pas des cellules calculées avec celui-ci.
+    rds <- file.path(donnees, "cellules", sprintf("%s_c%s_b%s.rds", nom,
+                                                  paste(classes_lidar, collapse = ""), format(bas_m)))
     if (!file.exists(rds)) {
-      mnt <- telecharger_mnh_lidar_hd(d1, file.path(donnees, "mnt"), champ = "url_mnt")
-      npl <- telecharger_mnh_lidar_hd(d1, file.path(donnees, "npl"), champ = "url_npl")
-      saveRDS(cellules_dalle_lidar(npl, mnt), rds)
+      mnt <- telecharger(d1, file.path(donnees, "mnt"), "url_mnt")
+      npl <- telecharger(d1, file.path(donnees, "npl"), "url_npl")
+      saveRDS(lire_cellules(npl, mnt, bas_m = bas_m, classes = classes_lidar), rds)
       unlink(npl)  # le nuage pèse 100 à 300 Mo : seules les cellules sont gardées
     }
     cellules[[k]] <- readRDS(rds)
   }
   cel <- do.call(rbind, cellules)
   part <- part_lidar_pixels(g, dalles)
-  st <- structure_ifn_pixels(cel, g, part_lidar = part)
+  st <- structure_ifn_pixels(cel, g, bas_m = bas_m, part_lidar = part)
   bdf <- lire_bdforet(aoi, lire)
   conf <- lire_configuration(configuration, aoi$ser)
   decl <- c(sprintf("AOI : commune de %s (INSEE %s), contour Admin Express de l'IGN, tampon de %s m ; %d dalles LiDAR HD.",
@@ -67,7 +79,8 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
             phrase_parts_ser(aoi),
             sprintf("Sources : %s ; %s.", aoi$source_contour, aoi$source_ser),
             "Aucune validation : pas de placette ; contrôle de cohérence seulement.")
-  v <- variables_structure_ifn(st, g, bdf, aoi = aoi, dalles = dalles, conf = conf, declarations = decl)
+  v <- variables_structure_ifn(st, g, bdf, aoi = aoi, dalles = dalles, conf = conf, marge_seuil = marge_seuil,
+                               part_lidar = part, declarations = decl)
   res <- executer_chaine_fournie(v, conf)
   livrables <- file.path(sortie, "livrables")
   ecrire_livrables(res, livrables, taille_pixel = 26.6)
@@ -75,8 +88,13 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
   cat_pixel <- ifelse(!is.na(c$type), c$type, ifelse(c$hors_foret, "hors_foret",
                 ifelse(c$sans_lidar, "sans_lidar", ifelse(c$sans_structure, "sans_structure", "sans_type"))))
   tab <- table(cat_pixel)
-  surfaces <- data.frame(categorie = names(tab), pixels = as.integer(tab),
-                         ha = as.numeric(tab) * 26.6^2 / 1e4, stringsAsFactors = FALSE)
+  corr <- correspondance_types(res$cle)
+  libelles <- c(stats::setNames(corr$libelle, corr$code),
+                hors_foret = "Hors for\u00eat (BD For\u00eat V2)", sans_lidar = "Sans LiDAR",
+                sans_structure = "Sans structure (couvert < 10 %)", sans_type = "Sans type")
+  surfaces <- data.frame(categorie = names(tab), libelle = unname(libelles[names(tab)]),
+                         pixels = as.integer(tab), ha = as.numeric(tab) * 26.6^2 / 1e4,
+                         stringsAsFactors = FALSE)
   ecrire_csv_utf8(surfaces, file.path(livrables, "surface_par_type.csv"))
   html <- NULL
   if (isTRUE(rapport)) {

@@ -11,7 +11,13 @@ carte_commune(
   configuration = NULL,
   rapport = TRUE,
   max_dalles = NULL,
-  lire = lire_wfs_sf
+  lire = lire_wfs_sf,
+  bas_m = 2,
+  classes_lidar = c(2L, 3L, 4L, 5L),
+  marge_seuil = 0.02,
+  telecharger = function(d, dossier, champ) telecharger_mnh_lidar_hd(d, dossier, champ =
+    champ),
+  lire_cellules = cellules_dalle_lidar
 )
 }
 \arguments{
@@ -29,6 +35,14 @@ carte_commune(
 sont alors \code{sans_lidar}).}
 
 \item{lire}{Voir \code{\link[=contour_commune]{contour_commune()}}.}
+
+\item{bas_m, classes_lidar}{Début de la strate basse et classes de points gardées
+(\code{\link[=cellules_dalle_lidar]{cellules_dalle_lidar()}}) ; ils indexent le cache des cellules.}
+
+\item{marge_seuil}{Marge de \code{pres_du_seuil} (\code{\link[=variables_structure_ifn]{variables_structure_ifn()}}).}
+
+\item{telecharger, lire_cellules}{Fonctions injectables (essais sans réseau ni nuage) :
+\verb{function(dalle, dossier, champ)} rend le chemin du fichier ; \verb{function(npl, mnt, bas_m, classes)} rend les cellules.}
 }
 \value{
 Liste : \code{aoi}, \code{resultat}, \code{livrables}, \code{rapport} (chemin ou \code{NULL}), \code{surfaces}
