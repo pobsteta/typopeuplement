@@ -184,7 +184,7 @@ pixels_dans_aoi <- function(variables, aoi) {
 
 # Sous-ensemble de lignes qui garde les attributs de lecture (gabarit, couches, temps).
 garder_lignes <- function(variables, garde) {
-  a <- attributes(variables)[c("gabarit", "couches", "temps_lecture")]
+  a <- attributes(variables)[c("gabarit", "couches", "couches_absentes", "temps_lecture")]
   out <- variables[garde, , drop = FALSE]
   rownames(out) <- NULL
   for (k in names(a)) if (!is.null(a[[k]])) attr(out, k) <- a[[k]]
@@ -266,7 +266,8 @@ correspondance_types <- function(cle, types = NULL) {
 #'   variables du producteur, 1 : SER, 2 : grande région *requise* — la bascule vers le
 #'   modèle de grande région n'est pas encore écrite, c'est le modèle de la SER qui a
 #'   servi) ; en mode « variables fournies », aussi `non_precomptable`, `part_pb_absente`
-#'   et `gb_interim` (0 ou 1), et `part_retours_sous_s1` (de 0 à 1 : part des retours
+#'   `gb_interim` et `sans_onf` (0 ou 1 ; `sans_onf` : les couches de l'ONF manquent,
+#'   voir [variables_sans_onf()]), et `part_retours_sous_s1` (de 0 à 1 : part des retours
 #'   du pixel qui passent sous la strate 1 et servent aux strates 2 à 4, estimées ; vide
 #'   sans comptes de retours) quand le couvert des strates a été calculé par la chaîne ;
 #' - `fiche_validation.md` ; `carte_types.csv` (la carte, une ligne par pixel) ;
@@ -316,7 +317,8 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
     hors_cle = as.numeric(carte$hors_cle),
     niveau_modele = rep(code_niveau_modele(resultat$niveau_modele), nrow(carte))
   )
-  for (drapeau in c("non_precomptable", "part_pb_absente", "gb_interim", "part_retours_sous_s1")) {
+  for (drapeau in c("non_precomptable", "part_pb_absente", "gb_interim", "sans_onf",
+                    "part_retours_sous_s1")) {
     if (drapeau %in% names(carte)) confiance[[drapeau]] <- as.numeric(carte[[drapeau]])
   }
   couches <- list(types.tif = types, variables.tif = variables, confiance.tif = confiance)

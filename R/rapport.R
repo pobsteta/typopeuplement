@@ -15,13 +15,14 @@ phrase_sans_placette <- function(ser) {
 etiquettes_drapeaux <- function() {
   data.frame(
     couche = c("entre_deux", "hp_incertaine", "hors_cle", "non_precomptable",
-               "part_pb_absente", "gb_interim", "part_retours_sous_s1"),
+               "part_pb_absente", "gb_interim", "sans_onf", "part_retours_sous_s1"),
     drapeau = c("Entre deux types (\u00e9cart d'appartenance faible)",
                 "Hauteur potentielle incertaine",
                 "Hors cl\u00e9 (aucun type de la cl\u00e9 ne convient)",
                 "Non pr\u00e9comptable (tiges sous le seuil de pr\u00e9comptage)",
                 "Part de petits bois absente",
                 "Gros bois provisoire (interim)",
+                "Sans rasters de l'ONF (couches absentes dites dans la fiche)",
                 "Part des retours sous la strate 1, m\u00e9diane (haute : strates basses bien mesur\u00e9es)"),
     stringsAsFactors = FALSE
   )
@@ -265,11 +266,16 @@ tables_rapport <- function(dossier, sortie, demo = FALSE, configuration = NULL, 
 #' @param etiquette_types Titre de la légende de `types.tif` ; `NULL` : « Type GSM (H10) » en
 #'   mode réel, « clé d'exemple » en démonstration.
 #' @param modele Modèle `.qmd` (par défaut [modele_rapport()]).
+#' @param calibre `TRUE` (défaut) : la clé est celle de la SER. `FALSE` : le titre porte
+#'   « non calibré pour la SER <code> » ([titre_non_calibre()]) et l'étiquette des types
+#'   dit qu'il s'agit de la clé générique non calibrée (mission 019).
 #' @return Chemin du `rapport.html`.
 #' @export
 rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
                            titre_aoi = "AOI", etiquette_types = NULL,
-                           configuration = NULL, ser = "H10", modele = modele_rapport()) {
+                           configuration = NULL, ser = "H10", modele = modele_rapport(),
+                           calibre = TRUE) {
+  titre_aoi <- titre_non_calibre(titre_aoi, ser, calibre)
   if (!requireNamespace("quarto", quietly = TRUE) || is.null(quarto::quarto_path()))
     stop("Quarto est requis pour rendre le rapport (paquet quarto et CLI quarto).", call. = FALSE)
   if (!nzchar(modele) || !file.exists(modele)) stop("Mod\u00e8le de rapport introuvable.", call. = FALSE)
@@ -278,7 +284,8 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
   dir.create(sortie, recursive = TRUE, showWarnings = FALSE)
   dossier <- normalizePath(dossier); sortie <- normalizePath(sortie)
   if (is.null(etiquette_types))
-    etiquette_types <- if (isTRUE(demo)) "Type (cl\u00e9 d'exemple, pas une typologie)" else "Type GSM (H10)"
+    etiquette_types <- if (isTRUE(demo)) "Type (cl\u00e9 d'exemple, pas une typologie)" else
+      if (!isTRUE(calibre)) sprintf("Type (cl\u00e9 g\u00e9n\u00e9rique, non calibr\u00e9e pour la SER %s)", ser) else "Type GSM (H10)"
   tables_rapport(dossier, sortie, demo, configuration, ser, etiquette_types)
   qmd <- file.path(sortie, "rapport.qmd")
   file.copy(modele, qmd, overwrite = TRUE)
@@ -301,13 +308,13 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
 #' @param aoi `NULL` (démonstration) ou chemin des livrables d'une AOI déjà calculée.
 #' @param sortie Dossier de travail du pipeline (rapport et, en démonstration, livrables).
 #' @param modele Chemin du modèle `.qmd`.
-#' @param titre_aoi,etiquette_types,configuration,ser Voir [rendre_rapport()].
+#' @param titre_aoi,etiquette_types,configuration,ser,calibre Voir [rendre_rapport()].
 #' @return Une liste de cibles.
 #' @export
 cibles_rapport <- function(aoi = NULL, sortie = "sorties/rapport", modele = modele_rapport(),
                            titre_aoi = if (is.null(aoi)) "D\u00e9monstration (jeu synth\u00e9tique)" else "AOI",
                            etiquette_types = if (is.null(aoi)) "Type (cl\u00e9 d'exemple, pas une typologie)" else "Type GSM (H10)",
-                           configuration = NULL, ser = "H10") {
+                           configuration = NULL, ser = "H10", calibre = TRUE) {
   demo <- is.null(aoi)
   livr <- if (demo) file.path(sortie, "livrables") else aoi
   if (!requireNamespace("targets", quietly = TRUE)) stop("Le paquet targets est requis.", call. = FALSE)
@@ -329,7 +336,7 @@ cibles_rapport <- function(aoi = NULL, sortie = "sorties/rapport", modele = mode
       typopeuplement::rendre_rapport(
         .(livr), sortie = .(sortie), demo = .(demo), titre_aoi = .(titre_aoi),
         etiquette_types = .(etiquette_types), configuration = .(configuration),
-        ser = .(ser), modele = modele)
+        ser = .(ser), modele = modele, calibre = .(calibre))
     }), format = "file")
   )
 }
