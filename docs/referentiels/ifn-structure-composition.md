@@ -15,7 +15,8 @@ IGN, *Résultats d'inventaire forestier – Pour bien comprendre les résultats 
 | Strate basse | arbres et arbustes à partir de 2 m | 28 |
 | Sous-étage | « avec » : couvert relatif supérieur à 25 % ; « sans » : inférieur à 25 % | 28 |
 | Forêt fermée | taux de couvert absolu supérieur à 40 % (p. 28) ; « au moins égal à 40 % » (p. 10, avec 5 ares et 20 m de large au moins) | 10, 28 |
-| Forêt ouverte | taux de couvert absolu d'au moins 10 % et inférieur à 40 % | 10 |
+| Forêt ouverte | taux de couvert absolu d'au moins 10 % et strictement inférieur à 40 % ; modalité de structure « structure de boisement ouvert » | 10, 28 |
+| Terrain momentanément déboisé | pas de structure (« pas de structure ») ; couvert absolu < 10 % : pas de forêt ouverte | 10, 28 |
 | Composition | feuillu : feuillus ≥ 75 % du couvert libre relatif ; conifère : conifères ≥ 75 % ; sinon feuillus et conifères | 32 |
 
 Les cinq modalités de la structure depuis 2014 (p. 28) : futaie régulière basse ; autre peuplement régulier bas ; structure verticale irrégulière ; structure verticale régulière haute avec sous-étage ; structure verticale régulière haute sans sous-étage.

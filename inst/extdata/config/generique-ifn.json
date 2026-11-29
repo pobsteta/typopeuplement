@@ -66,15 +66,29 @@
      "code": "reguliere_haute_avec_sous_etage",
      "page": 28,
      "produite": true,
-     "regroupee_avec": "structure_verticale_irreguliere"
+     "regroupee_avec": "structure_verticale_irreguliere (non distinguée, répartie dans les deux types produits selon le sous-étage ; non rangée d'office dans SV-AVEC)"
     },
     {
      "code": "reguliere_haute_sans_sous_etage",
      "page": 28,
      "produite": true,
-     "regroupee_avec": "futaie_reguliere_basse, autre_peuplement_regulier_bas"
+     "regroupee_avec": "futaie_reguliere_basse, autre_peuplement_regulier_bas (non distinguées)"
     }
-   ]
+   ],
+   "foret_ouverte": {
+    "couvert_absolu_min": 0.1,
+    "couvert_absolu_max": 0.4,
+    "pages": [
+     10,
+     28
+    ],
+    "texte": "couverture boisée ouverte : couvert absolu d'au moins 10 % et inférieur à 40 % (p. 10) ; modalité « structure de boisement ouvert » (p. 28)"
+   },
+   "sans_structure": {
+    "couvert_absolu_max": 0.1,
+    "page": 28,
+    "texte": "terrains momentanément déboisés : « pas de structure » (p. 28) ; couvert < 10 % : pas de forêt ouverte (p. 10). Aucun type, drapeau sans_structure"
+   }
   },
   "composition": {
    "source": "IGN, Résultats d'inventaire forestier, méthodologie 2023 (octobre 2023)",
@@ -97,17 +111,18 @@
    "types": [
     {
      "code": "FO",
-     "libelle": "Forêt ouverte, hors structure IFN (couvert absolu ≤ 40 %)",
+     "libelle": "Forêt ouverte, « structure de boisement ouvert » (IFN p. 28 ; couvert absolu de 10 % à 40 %, p. 10)",
      "conditions": [
       {
        "variable": "couvert_absolu",
+       "min": 0.1,
        "max": 0.4
       }
      ]
     },
     {
      "code": "SV-SANS",
-     "libelle": "Forêt fermée, sans sous-étage (régulière haute sans sous-étage ; régulier bas non distingué)",
+     "libelle": "Forêt fermée, sans sous-étage (régulière haute sans sous-étage ; régulier bas et irrégulière non distingués)",
      "conditions": [
       {
        "variable": "couvert_absolu",
@@ -121,7 +136,7 @@
     },
     {
      "code": "SV-AVEC",
-     "libelle": "Forêt fermée, avec sous-étage (régulière haute avec sous-étage ; irrégulière non distinguée)",
+     "libelle": "Forêt fermée, avec sous-étage (régulière haute avec sous-étage ; régulier bas et irrégulière non distingués)",
      "conditions": [
       {
        "variable": "couvert_absolu",
@@ -134,7 +149,16 @@
      ]
     }
    ]
-  }
+  },
+  "origine_parametres_hors_ifn": {
+   "note": "Ces paramètres sont ceux de la chaîne, pas de l'IFN ; aucun ne définit un type de la clé générique.",
+   "marge_entre_deux": "paramètre de la chaîne (clé floue, config/exemple.json) ; sans effet ici : souplesse nulle",
+   "souplesse": "0 : seuils durs, comme l'IFN",
+   "lissage_fenetre": "1 : pas de lissage (les seuils IFN sont des seuils de pixel)",
+   "grappe_cote_m / placettes_min_par_type / transition_demi_largeur_m / graine": "paramètres de la chaîne (validation, bande de transition), inutilisés ici",
+   "variables_milieu": "unique entrée de la hauteur potentielle, non utilisée par cette clé"
+  },
+  "licence": "Seuils de la méthodologie IFN 2023 : © IGN 2023, reproduction autorisée à des fins non commerciales (p. 2 du document), ce n'est pas la Licence Ouverte. BD Forêt V2 : licence non vérifiée."
  },
  "ser": {
   "A11": {},

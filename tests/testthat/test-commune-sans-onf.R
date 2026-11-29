@@ -218,6 +218,10 @@ test_that("cle generique IFN : seuils et pages de la methodologie 2023", {
   # Les trois modalites sans seuil chiffre ne sont pas produites ; les deux autres le sont.
   prod <- vapply(s$modalites, function(m) isTRUE(m$produite), logical(1))
   expect_equal(sum(prod), 2L)
+  expect_equal(s$foret_ouverte$couvert_absolu_min, 0.1)
+  expect_equal(s$foret_ouverte$couvert_absolu_max, 0.4)
+  expect_setequal(unlist(s$foret_ouverte$pages), c(10, 28))
+  expect_match(c1$licence, "non commerciales")
   expect_equal(sum(!prod), 3L)
   # Aucun type hors IFN, aucun seuil de capital : trois types, deux variables seulement.
   expect_setequal(codes_cle(c1$cle), c("FO", "SV-SANS", "SV-AVEC"))
@@ -276,30 +280,166 @@ test_that("composition et masque forestier d'apres la BD Foret V2", {
   expect_identical(cl$ouverte_bdforet, c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE))
 })
 
-test_that("carte generique : hors foret sans type, foret ouverte FO, titre non calibre", {
-  p <- pixels_lidar_synthetiques()
-  g <- grille_strates(p$gabarit)
-  # Trois groupes de pixels : couvert faible, fermé sans sous-étage, fermé avec sous-étage.
-  n <- 90
-  cel <- p$metriques$cellule[seq_len(n)]
-  st <- data.frame(cellule = cel, h_ref = 20, couvert_absolu = rep(c(0.2, 0.9, 0.9), each = 30),
-                   sous_etage_rel = rep(c(0.5, 0.1, 0.6), each = 30))
-  xy <- cbind(g$xmin + ((cel - 1) %% g$ncol + 0.5) * g$res[1], g$ymax - ((cel - 1) %/% g$ncol + 0.5) * g$res[2])
-  # BD Forêt : un polygone qui couvre la moitié des pixels (les 45 premiers), le reste hors forêt.
-  zone <- sf::st_as_sfc(sf::st_bbox(c(xmin = min(xy[1:45, 1]) - 1, xmax = max(xy[1:45, 1]) + 1,
-                                      ymin = min(xy[1:45, 2]) - 1, ymax = max(xy[1:45, 2]) + 1), crs = sf::st_crs(2154)))
-  bdf <- sf::st_sf(tfv_g11 = "Forêt fermée feuillus", geometry = zone)
-  v <- variables_structure_ifn(st, p$gabarit, bdf)
-  expect_true(all(c("couvert_absolu", "sous_etage_rel", "composition") %in% names(v)))
+
+grille_test <- function() list(xmin = 0, xmax = 26.6 * 4, ymin = 0, ymax = 26.6 * 4, resolution = c(26.6, 26.6),
+                               crs = terra::crs("EPSG:2154"))
+
+# Quatre pixels factices en ligne (cellules 1 à 4 de la ligne du haut), deux groupes de forêt.
+structure_test <- function() {
+  data.frame(cellule = 1:4, h_ref = 20, couvert_absolu = c(0.05, 0.2, 0.9, 0.9),
+             sous_etage_rel = c(NA, 0.5, 0.1, 0.6))
+}
+
+test_that("variables IFN : hors foret, sans lidar, sans structure et pres du seuil ont leur drapeau", {
+  g <- grille_test()
+  zone <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 3, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
+  aoi <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 4, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
+  # BD Foret sur les pixels 1 a 3 seulement : le 4e est hors foret.
+  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", geometry = zone)
+  # Lidar sur les trois premiers pixels : le 4e n'a pas de couvert 0, il n'a pas de LiDAR.
+  dalles <- sf::st_sf(url_mnh = "x", geometry = zone)
+  st <- structure_test()[1:2, ]
+  v <- variables_structure_ifn(st, g, bdf, aoi = aoi, dalles = dalles)
+  expect_equal(nrow(v), 4L)
+  v <- v[order(v$x), ]
+  # Pixel 3 : dans le LiDAR et la foret, sans cellule de 2 m : couvert 0, sans structure.
+  expect_equal(v$couvert_absolu[3], 0)
+  expect_true(v$sans_structure[3]); expect_false(v$sans_lidar[3])
+  # Pixel 4 : ni LiDAR ni foret.
+  expect_true(v$sans_lidar[4]); expect_true(v$hors_foret[4])
+  expect_true(is.na(v$couvert_absolu[4]))
+  # Pixel 1 : couvert 0,05, sans structure ; pixel 2 : foret ouverte, pas de drapeau.
+  expect_true(v$sans_structure[1]); expect_false(v$sans_structure[2])
+  # hors_foret n'est pas non_precomptable.
+  expect_false(any(v$non_precomptable))
+  # Sans dalles : tout pixel absent de la structure est sans LiDAR (voie prudente).
+  v0 <- variables_structure_ifn(st, g, bdf, aoi = aoi)
+  expect_equal(sum(v0$sans_lidar), 2L)
+  # Pres du seuil : couvert a 1 point de 40 %, ou sous-etage a 1 point de 25 %.
+  st2 <- data.frame(cellule = 1:3, h_ref = 20, couvert_absolu = c(0.41, 0.9, 0.9), sous_etage_rel = c(0.1, 0.26, 0.5))
+  v2 <- variables_structure_ifn(st2, g, bdf, aoi = aoi, dalles = dalles)
+  expect_equal(v2$pres_du_seuil[order(v2$x)][1:3], c(TRUE, TRUE, FALSE))
+})
+
+test_that("carte generique : composition et drapeaux dans les livrables, fiche juste", {
+  g <- grille_test()
+  zone <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 3, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
+  aoi <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 4, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
+  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e mixte", geometry = zone)
+  dalles <- sf::st_sf(url_mnh = "x", geometry = zone)
+  v <- variables_structure_ifn(structure_test()[2:3, ], g, bdf, aoi = aoi, dalles = dalles,
+                               declarations = "AOI factice.")
   conf <- lire_configuration(chemin_generique(), "C20")
   res <- executer_chaine_fournie(v, conf)
-  tout <- res$carte
-  # Un pixel hors BD Foret n'a pas de type ; un pixel en foret en a un.
-  expect_true(all(is.na(tout$type[tout$non_precomptable])))
-  expect_true(all(!is.na(tout$type[!tout$non_precomptable])))
-  expect_true(any(tout$non_precomptable))
-  expect_true(all(tout$type[!tout$non_precomptable & tout$couvert_absolu <= 0.4] == "FO"))
-  expect_true(all(tout$sans_onf))
-  expect_match(titre_non_calibre("Type générique national (structure IFN)", "C20"),
-               "non calibré pour la SER C20")
+  c <- res$carte
+  # Colonnes de structure et de composition presentes (B1) : le test echoue si elles manquent.
+  expect_true(all(c("composition", "couvert_absolu", "sous_etage_rel", "hors_foret", "sans_lidar") %in% names(c)))
+  expect_identical(c$composition[!is.na(c$composition)][1], "mixte")
+  expect_true(any(c$hors_foret)); expect_true(any(c$sans_lidar))
+  expect_false(any(c$non_precomptable))
+  # Hors foret et sans LiDAR : pas de type ; les pixels de foret en ont un.
+  expect_true(all(is.na(c$type[c$hors_foret | c$sans_lidar | c$sans_structure])))
+  expect_true(all(!is.na(c$type[!(c$hors_foret | c$sans_lidar | c$sans_structure)])))
+  decl <- res$fiche_validation$declarations
+  expect_false(any(grepl("Pas de masque forestier", decl)))
+  expect_true(any(grepl("\u00a9 IGN 2023", decl)))
+  expect_true(any(grepl("licence non v\u00e9rifi\u00e9e", decl)))
+  expect_true(any(grepl("AOI factice", decl)))
+  expect_true(any(grepl("souplesse est nulle", decl)))
+  dossier <- file.path(tempdir(), "generique_livrables")
+  ecrire_livrables(res, dossier, taille_pixel = 26.6)
+  expect_true(file.exists(file.path(dossier, "composition.tif")))
+  expect_true(file.exists(file.path(dossier, "correspondance_composition.csv")))
+  var <- terra::rast(file.path(dossier, "variables.tif"))
+  expect_true(all(c("couvert_absolu", "sous_etage_rel") %in% names(var)))
+  conf_tif <- terra::rast(file.path(dossier, "confiance.tif"))
+  expect_true(all(c("hors_foret", "sans_lidar", "pres_du_seuil") %in% names(conf_tif)))
+  expect_false("non_precomptable" %in% names(conf_tif) && max(terra::values(conf_tif[["non_precomptable"]]), na.rm = TRUE) > 0)
+  expect_match(readLines(file.path(dossier, "carte_types.csv"), n = 1), "composition")
+  expect_true(all(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil") %in% etiquettes_drapeaux()$couche))
+  expect_match(etiquettes_drapeaux()$drapeau[etiquettes_drapeaux()$couche == "hors_foret"], "BD For\u00eat V2")
+})
+
+test_that("H10 et Leoncel : pas de couche ajoutee a confiance.tif sans les drapeaux de la chaine IFN", {
+  res <- resultat_chaine()
+  dossier <- file.path(tempdir(), "h10_inchange")
+  ecrire_livrables(res, dossier)
+  noms <- names(terra::rast(file.path(dossier, "confiance.tif")))
+  expect_false(any(c("sans_onf", "hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil") %in% noms))
+  expect_false(file.exists(file.path(dossier, "composition.tif")))
+})
+
+test_that("cellules : un doublon entre dalles garde le maximum et l'union des classes", {
+  a <- data.frame(cx = 5L, cy = 5L, zmax = 10, lo = 4L, hi = 0L)
+  b <- data.frame(cx = 5L, cy = 5L, zmax = 20, lo = 1L, hi = 2L)
+  f <- fusionner_cellules(rbind(a, b, data.frame(cx = 6L, cy = 5L, zmax = 3, lo = 8L, hi = 0L)))
+  expect_equal(nrow(f), 2L)
+  m <- f[f$cx == 5, ]
+  expect_equal(m$zmax, 20); expect_equal(m$lo, 5L); expect_equal(m$hi, 2L)
+})
+
+test_that("couvert rapporte a la part vue du pixel", {
+  g <- grille_test()
+  cel <- cellules_depuis_hauteurs(data.frame(cx = 0:9, cy = 0L, Z = 20))
+  tout <- structure_ifn_pixels(cel, g)
+  moitie <- structure_ifn_pixels(cel, g, part_lidar = stats::setNames(0.5, tout$cellule))
+  expect_equal(moitie$couvert_absolu, 2 * tout$couvert_absolu)
+})
+
+test_that("cellules_dalle_lidar : classes 2 a 5 seulement, une ligne non classee ne change pas h_ref", {
+  skip_if_not_installed("lidR")
+  set.seed(1)
+  n <- 4000
+  stand <- data.frame(X = runif(n, 0, 25), Y = runif(n, 0, 25), Z = runif(n, 2, 8), Classification = 5L)
+  sol <- data.frame(X = runif(500, 0, 25), Y = runif(500, 0, 25), Z = 0, Classification = 2L)
+  ligne <- data.frame(X = seq(0, 25, length.out = 200), Y = 12, Z = 25, Classification = 1L)
+  mnt <- terra::rast(xmin = -5, xmax = 30, ymin = -5, ymax = 30, resolution = 1, crs = "EPSG:2154")
+  terra::values(mnt) <- 0
+  ecrire <- function(d) {
+    d$X <- round(d$X, 2); d$Y <- round(d$Y, 2); d$Z <- round(d$Z, 2)
+    d$ReturnNumber <- 1L; d$NumberOfReturns <- 1L
+    las <- lidR::LAS(d, header = lidR::LASheader(d), crs = sf::st_crs(2154), check = FALSE)
+    f <- tempfile(fileext = ".laz"); suppressWarnings(lidR::writeLAS(las, f)); f
+  }
+  sans <- cellules_dalle_lidar(ecrire(rbind(stand, sol)), mnt, bandes = 2L)
+  avec <- cellules_dalle_lidar(ecrire(rbind(stand, sol, ligne)), mnt, bandes = 2L)
+  expect_lte(max(avec$zmax), 8.01)
+  expect_equal(max(avec$zmax), max(sans$zmax))
+  g <- list(xmin = 0, xmax = 26.6, ymin = 0, ymax = 26.6, resolution = c(26.6, 26.6), crs = terra::crs("EPSG:2154"))
+  expect_equal(structure_ifn_pixels(avec, g)$h_ref, structure_ifn_pixels(sans, g)$h_ref)
+  expect_gt(nrow(sans), 100L)
+})
+
+test_that("reseau : un refus de lire_wfs_sf est dit, une BD Foret tronquee est refusee, un lecteur injecte passe", {
+  expect_erreur(lire_wfs_sf("http://127.0.0.1:9/wfs", "couche", cql_filter = "a=1"), "refus")
+  expect_erreur(lire_wfs_sf("http://127.0.0.1:9/wfs", "couche"), "sans filtre")
+  a <- aoi_commune("21200", 0, lecteur_local)
+  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", geometry = sf::st_geometry(a))
+  ok <- lire_bdforet(a, function(url, couche, cql_filter = NULL, bbox = NULL) bdf)
+  expect_equal(nrow(ok), 1L)
+  tronque <- bdf; attr(tronque, "tronque") <- TRUE
+  expect_erreur(lire_bdforet(a, function(url, couche, cql_filter = NULL, bbox = NULL) tronque), "tronqu")
+  expect_erreur(lire_bdforet(a, function(url, couche, cql_filter = NULL, bbox = NULL) sf::st_sf(autre = 1, geometry = sf::st_geometry(a))),
+                "tfv_g11")
+})
+
+test_that("SER : le code -1 est dit hors SER, les parts sont dans une phrase", {
+  hors <- function(url, couche, cql_filter = NULL, bbox = NULL) {
+    x <- lecteur_local(url, couche, cql_filter, bbox)
+    if (grepl("ser_l93", couche)) x$codeser[x$codeser == "C51"] <- "-1"
+    x
+  }
+  a <- aoi_commune("21200", 0, hors)
+  expect_gt(attr(attr(a, "parts_ser"), "hors_ser_part"), 0.05)
+  expect_match(phrase_parts_ser(a), "hors SER")
+  b <- aoi_commune("21200", 0, lecteur_local)
+  expect_match(phrase_parts_ser(b), "C20 [0-9,]+ %, C51 [0-9,]+ %")
+})
+
+test_that("rapport non calibre : ser explicite, etiquette generique, jamais GSM H10", {
+  expect_erreur(rendre_rapport(tempdir(), calibre = FALSE), "ser")
+  expect_erreur(cibles_rapport(aoi = tempdir(), calibre = FALSE), "ser")
+  cibles <- cibles_rapport(aoi = tempdir(), calibre = FALSE, ser = "C20")
+  expect_false(grepl("GSM", paste(deparse(cibles[[3]]$command$expr), collapse = " ")))
+  expect_match(paste(deparse(cibles[[3]]$command$expr), collapse = " "), "structure IFN")
 })

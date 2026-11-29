@@ -45,6 +45,8 @@ reference:
   - title: "AOI par commune, chaîne sans ONF et structure IFN"
     contents:
       - aoi_commune
+      - carte_commune
+      - phrase_parts_ser
       - contour_commune
       - ser_de_aoi
       - grille_aoi

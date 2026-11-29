@@ -9,7 +9,10 @@ ser_de_aoi(aoi, lire = lire_wfs_sf)
 \arguments{
 \item{aoi}{\code{sf} ou \code{sfc} (une AOI).}
 
-\item{lire}{Voir \code{\link[=contour_commune]{contour_commune()}}.}
+\item{lire}{Voir \code{\link[=contour_commune]{contour_commune()}}.
+Le code \code{-1} de la couche (hors SER) et les parties de l'AOI qu'aucune SER ne couvre sont
+rendus dans les attributs \code{hors_ser_ha} et \code{hors_ser_part} (part de l'AOI), pas écartés en
+silence ; les \code{part} des SER sont rapportées à la surface couverte par une SER.}
 }
 \value{
 data.frame, une ligne par SER, de la plus étendue à la moins étendue :

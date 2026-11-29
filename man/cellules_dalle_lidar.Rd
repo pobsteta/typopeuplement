@@ -8,7 +8,7 @@ cellules_dalle_lidar(
   fichier,
   mnt,
   bas_m = 2,
-  classes = c(1L, 3L, 4L, 5L),
+  classes = c(2L, 3L, 4L, 5L),
   bandes = 6L
 )
 }
@@ -20,7 +20,7 @@ cellules_dalle_lidar(
 \item{bas_m}{Hauteur minimale d'un retour retenu. \strong{Source} : strate basse « à partir de
 2 mètres » (méthodologie IFN 2023, p. 28).}
 
-\item{classes}{Classes de points gardées. \strong{Provisoire} : 1, 3, 4, 5.}
+\item{classes}{Classes de points gardées : 2 (sol), 3, 4, 5 (végétation) ; la 1 (non classé) est exclue (ADR 0018).}
 
 \item{bandes}{Nombre de bandes en x où la dalle est lue (mémoire). \strong{Provisoire} : 6.}
 }
@@ -29,7 +29,8 @@ data.frame : \code{cx}, \code{cy} (coin sud-ouest de la cellule, m, Lambert-93, 
 \code{zmax}, \code{lo}, \code{hi}. Attribut \code{n_points}.
 }
 \description{
-Lit une dalle LiDAR HD (LAZ, COPC) avec lidR, garde les retours de classes 1, 3, 4 et 5,
+Lit une dalle LiDAR HD (LAZ, COPC) avec lidR, garde les retours de classes 2 (sol) et 3, 4, 5
+(végétation) ; la classe 1 (non classé : lignes électriques, bruit, objets) est exclue, comme les bâtiments, l'eau et les ponts,
 les normalise avec le modèle de terrain \code{mnt} (0,5 m, IGN, même dalle) et rend, pour
 chaque cellule de 1 m qui porte un retour d'au moins \code{bas_m} de hauteur : la hauteur
 maximale et deux masques de bits (\code{lo}, \code{hi}) des classes de 1 m de hauteur où il y a

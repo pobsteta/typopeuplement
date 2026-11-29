@@ -629,11 +629,21 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
   # Couches de l'ONF absentes (chaîne sans ONF, mission 019) : chacune est dite.
   absentes_onf <- attr(variables, "couches_absentes")
   sans_onf <- !is.null(absentes_onf) && nrow(absentes_onf) > 0
-  if (sans_onf) declarations <- c(declarations, declarations_sans_onf(absentes_onf))
+  masque_foret <- "hors_foret" %in% names(variables)
+  if (sans_onf) declarations <- c(declarations, declarations_sans_onf(absentes_onf, masque_foret))
+  declarations <- c(declarations, as.character(attr(variables, "declarations")))
 
   non_prec <- if ("non_precomptable" %in% names(variables)) {
     as.logical(variables$non_precomptable) %in% TRUE
   } else rep(FALSE, n)
+  # Pixels sans type pour une autre raison que le précomptage (hors forêt, sans LiDAR, sans
+  # structure) : ils ont chacun leur drapeau, distinct de non_precomptable.
+  drapeaux_extra <- intersect(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil"),
+                              names(variables))
+  non_prec_drapeau <- non_prec
+  for (f in intersect(c("hors_foret", "sans_lidar", "sans_structure"), drapeaux_extra)) {
+    non_prec <- non_prec | (as.logical(variables[[f]]) %in% TRUE)
+  }
   pb_absente <- if ("part_pb_absente" %in% names(variables)) {
     as.logical(variables$part_pb_absente) %in% TRUE
   } else if ("part_pb" %in% names(variables)) is.na(variables$part_pb) else rep(TRUE, n)
@@ -791,15 +801,19 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
       data.frame(x = variables$x, y = variables$y)
     } else NULL
     gardees <- intersect(c("G", "part_resineux", "part_pb", "part_bm", "part_gb", "N", "h_dom",
-                           "couvert", "famille", "typo_etage"), names(variables))
+                           "couvert", "famille", "typo_etage", "couvert_absolu", "sous_etage_rel",
+                           "composition", "tfv_g11"), names(variables))
     morceaux <- list(data.frame(i = variables$i, j = variables$j), xy, tout,
                      as.data.frame(variables)[, gardees, drop = FALSE],
                      hp[, c("h_pot", "hpot", "h_pot_sd", "rapport_h", "hp_incertaine", "sd_arbres")],
                      couverts,
                      estimees,
-                     data.frame(non_precomptable = non_prec, part_pb_absente = pb_absente,
-                                gb_interim = gb_interim & !non_prec,
-                                sans_onf = rep(sans_onf, n)),
+                     data.frame(non_precomptable = non_prec_drapeau, part_pb_absente = pb_absente,
+                                gb_interim = gb_interim & !non_prec),
+                     if (sans_onf) data.frame(sans_onf = rep(TRUE, n)),
+                     if (length(drapeaux_extra) > 0) {
+                       as.data.frame(lapply(variables[drapeaux_extra], function(v) as.logical(v) %in% TRUE))
+                     },
                      p_cols)
     out <- do.call(cbind, morceaux[!vapply(morceaux, is.null, logical(1))])
     rownames(out) <- NULL
@@ -863,12 +877,13 @@ declarations_repartition <- function(types, hors_cle) {
 }
 
 # Déclarations de la fiche pour les couches de l'ONF absentes : une phrase par couche.
-declarations_sans_onf <- function(absentes) {
+declarations_sans_onf <- function(absentes, masque_foret = FALSE) {
   lignes <- ifelse(is.na(absentes$remplacement),
                    sprintf("Couche ONF absente : %s (%s), rien ne la remplace ; ses conditions sont neutralis\u00e9es.",
                            absentes$fichier, absentes$variable),
                    sprintf("Couche ONF absente : %s (%s), remplac\u00e9e par %s.",
                            absentes$fichier, absentes$variable, absentes$remplacement))
   c("Cha\u00eene sans rasters de l'ONF (drapeau sans_onf) : aucune variable du producteur.", lignes,
-    "Pas de masque forestier : tout pixel mesur\u00e9 est typ\u00e9, for\u00eat ou non (BD For\u00eat non branch\u00e9e).")
+    if (masque_foret) character(0) else
+      "Pas de masque forestier : tout pixel mesur\u00e9 est typ\u00e9, for\u00eat ou non (BD For\u00eat non branch\u00e9e).")
 }

@@ -258,6 +258,8 @@ correspondance_types <- function(cle, types = NULL) {
 #' - `types.tif` : `type` (valeur entière, voir la table de correspondance : un groupe de
 #'   types, quand une variable manque, a sa propre valeur), `proba`, `type_second`,
 #'   `entre_deux` (0 ou 1) ;
+#' - `composition.tif` (si la carte porte `composition`) : 1 feuillu, 2 conifère, 3 mixte, avec
+#'   `correspondance_composition.csv` ;
 #' - `variables.tif` : `G`, `part_resineux`, `part_pb`, `part_bm`, `part_gb`, `N` (si
 #'   lue), `h_dom`, `h_pot`, `hpot` (h_pot sans l'enveloppe, mode « variables fournies »),
 #'   `h_pot_sd`, `rapport_h`, les couverts des strates `c1_<ref>` à `c4_<ref>` s'ils
@@ -266,8 +268,9 @@ correspondance_types <- function(cle, types = NULL) {
 #'   variables du producteur, 1 : SER, 2 : grande région *requise* — la bascule vers le
 #'   modèle de grande région n'est pas encore écrite, c'est le modèle de la SER qui a
 #'   servi) ; en mode « variables fournies », aussi `non_precomptable`, `part_pb_absente`
-#'   `gb_interim` et `sans_onf` (0 ou 1 ; `sans_onf` : les couches de l'ONF manquent,
-#'   voir [variables_sans_onf()]), et `part_retours_sous_s1` (de 0 à 1 : part des retours
+#'   `gb_interim` (0 ou 1) et, quand la chaîne les porte : `sans_onf` (les couches de l'ONF
+#'   manquent, voir [variables_sans_onf()]), `hors_foret`, `sans_lidar`, `sans_structure` et
+#'   `pres_du_seuil` (voir [variables_structure_ifn()]), et `part_retours_sous_s1` (de 0 à 1 : part des retours
 #'   du pixel qui passent sous la strate 1 et servent aux strates 2 à 4, estimées ; vide
 #'   sans comptes de retours) quand le couvert des strates a été calculé par la chaîne ;
 #' - `fiche_validation.md` ; `carte_types.csv` (la carte, une ligne par pixel) ;
@@ -309,7 +312,8 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
     entre_deux = as.numeric(carte$entre_deux)
   )
   noms_var <- c("G", "part_resineux", "part_pb", "part_bm", "part_gb", "N", "h_dom", "h_pot",
-                "hpot", "h_pot_sd", "rapport_h", grep("^c[1-4]_", names(carte), value = TRUE),
+                "hpot", "h_pot_sd", "rapport_h", "couvert_absolu", "sous_etage_rel",
+                grep("^c[1-4]_", names(carte), value = TRUE),
                 "densite_houppiers")
   variables <- carte[, intersect(noms_var, names(carte)), drop = FALSE]
   confiance <- data.frame(
@@ -318,6 +322,7 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
     niveau_modele = rep(code_niveau_modele(resultat$niveau_modele), nrow(carte))
   )
   for (drapeau in c("non_precomptable", "part_pb_absente", "gb_interim", "sans_onf",
+                    "hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil",
                     "part_retours_sous_s1")) {
     if (drapeau %in% names(carte)) confiance[[drapeau]] <- as.numeric(carte[[drapeau]])
   }
@@ -325,6 +330,17 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   for (f in names(couches)) {
     r <- raster_couches(xy, couches[[f]], taille_pixel, crs, gabarit)
     terra::writeRaster(r, file.path(dossier, f), overwrite = TRUE)
+  }
+  # Composition (IFN p. 32), classe lue dans la BD Forêt : couche à part, valeurs 1 à 3.
+  if ("composition" %in% names(carte)) {
+    comp <- data.frame(valeur = 1:3, code = c("feuillu", "conifere", "mixte"),
+                       libelle = c("Peuplement feuillu", "Peuplement conif\u00e8re",
+                                   "Peuplement de feuillus et conif\u00e8res"),
+                       stringsAsFactors = FALSE)
+    r <- raster_couches(xy, data.frame(composition = match(carte$composition, comp$code)),
+                        taille_pixel, crs, gabarit)
+    terra::writeRaster(r, file.path(dossier, "composition.tif"), overwrite = TRUE)
+    ecrire_csv_utf8(comp, file.path(dossier, "correspondance_composition.csv"))
   }
   fin_rasters <- proc.time()[["elapsed"]]
   ecrire_lignes_utf8(fiche_en_markdown(resultat$fiche_validation),

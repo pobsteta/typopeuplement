@@ -15,7 +15,8 @@ phrase_sans_placette <- function(ser) {
 etiquettes_drapeaux <- function() {
   data.frame(
     couche = c("entre_deux", "hp_incertaine", "hors_cle", "non_precomptable",
-               "part_pb_absente", "gb_interim", "sans_onf", "part_retours_sous_s1"),
+               "part_pb_absente", "gb_interim", "sans_onf", "hors_foret", "sans_lidar",
+               "sans_structure", "pres_du_seuil", "part_retours_sous_s1"),
     drapeau = c("Entre deux types (\u00e9cart d'appartenance faible)",
                 "Hauteur potentielle incertaine",
                 "Hors cl\u00e9 (aucun type de la cl\u00e9 ne convient)",
@@ -23,6 +24,10 @@ etiquettes_drapeaux <- function() {
                 "Part de petits bois absente",
                 "Gros bois provisoire (interim)",
                 "Sans rasters de l'ONF (couches absentes dites dans la fiche)",
+                "Hors for\u00eat (BD For\u00eat V2)",
+                "Sans LiDAR (aucune surface du pixel dans l'emprise du LiDAR HD)",
+                "Sans structure (terrain momentan\u00e9ment d\u00e9bois\u00e9 ou couvert < 10 %, IFN p. 28)",
+                "Pr\u00e8s d'un seuil (\u00e0 moins de 2 points ; la cl\u00e9 n'a pas de marge)",
                 "Part des retours sous la strate 1, m\u00e9diane (haute : strates basses bien mesur\u00e9es)"),
     stringsAsFactors = FALSE
   )
@@ -275,6 +280,9 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
                            titre_aoi = "AOI", etiquette_types = NULL,
                            configuration = NULL, ser = "H10", modele = modele_rapport(),
                            calibre = TRUE) {
+  if (!isTRUE(calibre) && missing(ser)) {
+    arreter("calibre = FALSE : donner `ser` explicitement (aucune SER par d\u00e9faut pour une carte non calibr\u00e9e)")
+  }
   titre_aoi <- titre_non_calibre(titre_aoi, ser, calibre)
   if (!requireNamespace("quarto", quietly = TRUE) || is.null(quarto::quarto_path()))
     stop("Quarto est requis pour rendre le rapport (paquet quarto et CLI quarto).", call. = FALSE)
@@ -285,7 +293,7 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
   dossier <- normalizePath(dossier); sortie <- normalizePath(sortie)
   if (is.null(etiquette_types))
     etiquette_types <- if (isTRUE(demo)) "Type (cl\u00e9 d'exemple, pas une typologie)" else
-      if (!isTRUE(calibre)) sprintf("Type (cl\u00e9 g\u00e9n\u00e9rique, non calibr\u00e9e pour la SER %s)", ser) else "Type GSM (H10)"
+      if (!isTRUE(calibre)) "Type g\u00e9n\u00e9rique national (structure IFN), non calibr\u00e9" else "Type GSM (H10)"
   tables_rapport(dossier, sortie, demo, configuration, ser, etiquette_types)
   qmd <- file.path(sortie, "rapport.qmd")
   file.copy(modele, qmd, overwrite = TRUE)
@@ -313,8 +321,12 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
 #' @export
 cibles_rapport <- function(aoi = NULL, sortie = "sorties/rapport", modele = modele_rapport(),
                            titre_aoi = if (is.null(aoi)) "D\u00e9monstration (jeu synth\u00e9tique)" else "AOI",
-                           etiquette_types = if (is.null(aoi)) "Type (cl\u00e9 d'exemple, pas une typologie)" else "Type GSM (H10)",
+                           etiquette_types = if (is.null(aoi)) "Type (cl\u00e9 d'exemple, pas une typologie)" else
+                             if (!isTRUE(calibre)) "Type g\u00e9n\u00e9rique national (structure IFN), non calibr\u00e9" else "Type GSM (H10)",
                            configuration = NULL, ser = "H10", calibre = TRUE) {
+  if (!isTRUE(calibre) && missing(ser)) {
+    arreter("calibre = FALSE : donner `ser` explicitement (aucune SER par d\u00e9faut pour une carte non calibr\u00e9e)")
+  }
   demo <- is.null(aoi)
   livr <- if (demo) file.path(sortie, "livrables") else aoi
   if (!requireNamespace("targets", quietly = TRUE)) stop("Le paquet targets est requis.", call. = FALSE)

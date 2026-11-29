@@ -9,29 +9,41 @@ COUCHE_SER_INRAE <- "inrae:ser_l93"
 
 # Lecture d'une requête WFS GetFeature en GeoJSON, rendue en `sf` en Lambert-93. C'est le
 # seul accès réseau de ce fichier ; les tests le remplacent par un lecteur local (`lire`).
-lire_wfs_sf <- function(url, couche, cql_filter = NULL, bbox = NULL) {
-  requete <- c(service = "WFS", version = "2.0.0", request = "GetFeature", typeNames = couche,
-               outputFormat = "application/json")
-  if (!is.null(cql_filter)) requete[["cql_filter"]] <- cql_filter
+lire_wfs_sf <- function(url, couche, cql_filter = NULL, bbox = NULL, pas = 1000L) {
+  if (is.null(bbox) && is.null(cql_filter)) arreter("requ\u00eate WFS sans filtre : refus\u00e9e")
+  base <- c(service = "WFS", version = "2.0.0", request = "GetFeature", typeNames = couche,
+            outputFormat = "application/json")
+  if (!is.null(cql_filter)) { base[["cql_filter"]] <- cql_filter; base[["srsName"]] <- "EPSG:2154" }
   if (!is.null(bbox)) {
-    requete[["bbox"]] <- paste0(paste(format(bbox, scientific = FALSE, trim = TRUE), collapse = ","),
-                                ",urn:ogc:def:crs:EPSG::2154")
+    base[["bbox"]] <- paste0(paste(format(bbox, scientific = FALSE, trim = TRUE), collapse = ","),
+                             ",urn:ogc:def:crs:EPSG::2154")
   }
-  if (is.null(bbox) && is.null(cql_filter)) arreter("requête WFS sans filtre : refusée")
-  if (!is.null(cql_filter)) requete[["srsName"]] <- "EPSG:2154"
-  q <- paste(names(requete), vapply(requete, utils::URLencode, "", reserved = TRUE), sep = "=",
-             collapse = "&")
-  tmp <- tempfile(fileext = ".json")
-  on.exit(unlink(tmp), add = TRUE)
-  ok <- tryCatch(utils::download.file(paste0(url, "?", q), tmp, mode = "wb", quiet = TRUE),
-                 error = function(e) conditionMessage(e))
-  if (!identical(ok, 0L)) {
-    arreter(sprintf("requête WFS refusée (%s, couche %s) : %s", url, couche,
-                    if (is.character(ok)) ok else paste("code", ok)))
+  morceaux <- list(); debut <- 0L; attendu <- NA_real_
+  repeat {
+    requete <- c(base, count = as.character(pas), startIndex = as.character(debut))
+    q <- paste(names(requete), vapply(requete, utils::URLencode, "", reserved = TRUE), sep = "=",
+               collapse = "&")
+    tmp <- tempfile(fileext = ".json")
+    ok <- tryCatch(utils::download.file(paste0(url, "?", q), tmp, mode = "wb", quiet = TRUE),
+                   error = function(e) conditionMessage(e), warning = function(w) conditionMessage(w))
+    if (!identical(ok, 0L)) {
+      unlink(tmp)
+      arreter(sprintf("requ\u00eate WFS refus\u00e9e (%s, couche %s) : %s", url, couche,
+                      if (is.character(ok)) ok else paste("code", ok)))
+    }
+    nm <- tryCatch(jsonlite::fromJSON(tmp, simplifyVector = FALSE)$numberMatched, error = function(e) NULL)
+    if (is.numeric(nm)) attendu <- nm
+    x <- sf::st_read(tmp, quiet = TRUE)
+    unlink(tmp)
+    if (is.na(sf::st_crs(x))) sf::st_crs(x) <- 2154
+    morceaux[[length(morceaux) + 1]] <- sf::st_transform(x, 2154)
+    debut <- debut + as.integer(pas)
+    if (nrow(x) < pas) break
   }
-  x <- sf::st_read(tmp, quiet = TRUE)
-  if (is.na(sf::st_crs(x))) sf::st_crs(x) <- 2154
-  sf::st_transform(x, 2154)
+  out <- if (length(morceaux) == 1) morceaux[[1]] else do.call(rbind, morceaux)
+  # Troncature : moins d'objets lus que le service n'en annonce (plafond silencieux).
+  attr(out, "tronque") <- is.finite(attendu) && nrow(out) < attendu
+  out
 }
 
 #' Contour d'une commune, depuis son code INSEE
@@ -85,6 +97,10 @@ contour_commune <- function(code_insee, lire = lire_wfs_sf) {
 #'
 #' @param aoi `sf` ou `sfc` (une AOI).
 #' @param lire Voir [contour_commune()].
+#' Le code `-1` de la couche (hors SER) et les parties de l'AOI qu'aucune SER ne couvre sont
+#' rendus dans les attributs `hors_ser_ha` et `hors_ser_part` (part de l'AOI), pas écartés en
+#' silence ; les `part` des SER sont rapportées à la surface couverte par une SER.
+#'
 #' @return data.frame, une ligne par SER, de la plus étendue à la moins étendue :
 #'   `code_ser`, `nom_ser`, `code_greco`, `ha`, `part` (0 à 1). Attribut `source`.
 #' @export
@@ -95,11 +111,14 @@ ser_de_aoi <- function(aoi, lire = lire_wfs_sf) {
   ser <- lire(URL_SER_INRAE, COUCHE_SER_INRAE, cql_filter = NULL,
               bbox = c(b[["xmin"]], b[["ymin"]], b[["xmax"]], b[["ymax"]]))
   verifier_colonnes(ser, c("codeser", "NomSER"), "la couche des SER")
-  ser <- ser[!is.na(ser$codeser) & ser$codeser != "-1", , drop = FALSE]
   ser <- sf::st_make_valid(sf::st_transform(ser, 2154))
-  morceaux <- suppressWarnings(sf::st_intersection(ser, sf::st_sf(geometry = zone)))
+  # Le code -1 de la couche (hors SER) n'est pas écarté en silence : sa part est rendue.
+  morceaux_tous <- suppressWarnings(sf::st_intersection(ser, sf::st_sf(geometry = zone)))
+  morceaux_tous$ha <- as.numeric(sf::st_area(morceaux_tous)) / 1e4
+  aire_aoi <- as.numeric(sf::st_area(zone)) / 1e4
+  morceaux <- morceaux_tous[!is.na(morceaux_tous$codeser) & morceaux_tous$codeser != "-1", , drop = FALSE]
+  hors_ser_ha <- max(0, aire_aoi - sum(morceaux$ha))
   if (nrow(morceaux) == 0) arreter("AOI hors de toute SER")
-  morceaux$ha <- as.numeric(sf::st_area(morceaux)) / 1e4
   tab <- stats::aggregate(ha ~ codeser, data = sf::st_drop_geometry(morceaux), FUN = sum)
   tab$nom_ser <- as.character(ser$NomSER[match(tab$codeser, ser$codeser)])
   tab <- tab[order(-tab$ha), , drop = FALSE]
@@ -109,6 +128,8 @@ ser_de_aoi <- function(aoi, lire = lire_wfs_sf) {
                     code_greco = unname(greco), ha = tab$ha, part = tab$ha / sum(tab$ha),
                     stringsAsFactors = FALSE)
   rownames(out) <- NULL
+  attr(out, "hors_ser_ha") <- hors_ser_ha
+  attr(out, "hors_ser_part") <- hors_ser_ha / aire_aoi
   attr(out, "source") <- paste0("INRAE, GeoData, WFS ", URL_SER_INRAE, ", couche ",
                                 COUCHE_SER_INRAE, " (fiche 67044273-ec7e-4487-afe7-fa5dda5fa2bd)")
   out
@@ -146,4 +167,20 @@ aoi_commune <- function(code_insee, tampon_m = 0, lire = lire_wfs_sf) {
     geometry = geom)
   attr(out, "parts_ser") <- parts
   out
+}
+
+#' Phrase des parts de SER d'une AOI, pour la fiche et le rapport
+#'
+#' @param aoi `sf` de [aoi_commune()].
+#' @return Une chaîne : « SER de l'AOI : C20 88,7 %, C51 11,3 % ».
+#' @export
+phrase_parts_ser <- function(aoi) {
+  parts <- attr(aoi, "parts_ser")
+  if (is.null(parts)) arreter("aoi sans parts de SER : utiliser aoi_commune()")
+  txt <- paste(sprintf("%s %s %%", parts$code_ser, format(round(100 * parts$part, 1), decimal.mark = ",")),
+               collapse = ", ")
+  hs <- attr(parts, "hors_ser_part")
+  if (!is.null(hs) && hs > 1e-4) txt <- paste0(txt, sprintf(" ; hors SER : %s %% de l'AOI",
+                                                          format(round(100 * hs, 1), decimal.mark = ",")))
+  sprintf("SER de l'AOI : %s (la plus \u00e9tendue, %s, est celle de la carte).", txt, parts$code_ser[1])
 }
