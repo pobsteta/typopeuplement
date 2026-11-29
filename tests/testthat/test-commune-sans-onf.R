@@ -236,33 +236,33 @@ test_that("cle generique IFN : forets ouverte, sans sous-etage, avec sous-etage 
   expect_identical(type, c("FO", "SV-SANS", "SV-SANS", "SV-AVEC", "SV-AVEC"))
 })
 
-test_that("cellules et structure IFN : hauteur de reference, strates, sous-etage (cas factices)", {
-  # Pixel de 26,6 m dans une grille a l'origine : cellules de 1 m, x de 0 a 25.
+test_that("cellules et structure IFN : hauteur de reference, strates, sous-etage libre (cas factices)", {
+  # Pixel de 26,6 m dans une grille a l'origine : cellules de 1 m.
   g <- list(xmin = 0, xmax = 26.6, ymin = 0, ymax = 26.6, resolution = c(26.6, 26.6), crs = terra::crs("EPSG:2154"))
-  # 100 cellules a 30 m, 100 cellules a 10 m (sous-etage), 20 cellules a 18 m (> 2/3 de 25 = 16,7 ? non, voir H).
   pts <- rbind(
     data.frame(cx = 0:9, cy = 0L, Z = 30), data.frame(cx = 0:9, cy = 1L, Z = 30),
-    # Sous-etage sous le houppier : meme cellules, retours a 8 m.
+    # Retours a 8 m sous le houppier : le sous-etage cache n'est pas du couvert libre.
     data.frame(cx = 0:9, cy = 0L, Z = 8), data.frame(cx = 0:9, cy = 1L, Z = 8),
-    # Cellules a 8 m seul (sous-etage sans houppier).
+    # Cellules dont le sommet est a 8 m (vues du dessus) : sous-etage libre.
     data.frame(cx = 0:9, cy = 5L, Z = 8))
   cel <- cellules_depuis_hauteurs(pts)
   expect_equal(nrow(cel), 30L)
   expect_equal(max(cel$zmax), 30)
   s <- structure_ifn_pixels(cel, g)
-  # 20 cellules a 30 m : les 10 plus hauts font 30 m, h_ref = 30 ; 2/3 -> 20 m.
+  # 20 cellules a 30 m : h_ref = 30 ; 2/3 -> 20 m.
   expect_equal(s$h_ref, 30)
   expect_equal(s$couvert_haute, 20 / 26.6^2)
-  # Sous-etage : classes 2 a 19 m ; les 20 cellules sous houppier + 10 cellules a 8 m : 30 cellules.
-  expect_equal(s$couvert_basse, 30 / 26.6^2)
+  expect_equal(s$couvert_basse, 10 / 26.6^2)
   expect_equal(s$couvert_absolu, 30 / 26.6^2)
-  expect_equal(s$sous_etage_rel, 30 / 50)
+  expect_equal(s$sous_etage_rel, 10 / 30)
   # Hauteur de reference : les cellules de moins de 2/3 du plus haut sont ecartees.
-  pts2 <- rbind(data.frame(cx = 0:2, cy = 0L, Z = c(30, 25, 10)))
-  s2 <- structure_ifn_pixels(cellules_depuis_hauteurs(pts2), g)
-  expect_equal(s2$h_ref, mean(c(30, 25)))  # 10 m < 20 m : écarté
+  s2 <- structure_ifn_pixels(cellules_depuis_hauteurs(data.frame(cx = 0:2, cy = 0L, Z = c(30, 25, 10))), g)
+  expect_equal(s2$h_ref, mean(c(30, 25)))
   # Retour sous 2 m : ignore.
   expect_equal(nrow(cellules_depuis_hauteurs(data.frame(cx = 0L, cy = 0L, Z = 1.5))), 0L)
+  # Seuil du sous-etage : 25 % de couvert relatif, sur un pixel factice 3 cellules hautes, 1 basse.
+  s3 <- structure_ifn_pixels(cellules_depuis_hauteurs(data.frame(cx = 0:3, cy = 0L, Z = c(30, 30, 30, 8))), g)
+  expect_equal(s3$sous_etage_rel, 0.25)
 })
 
 test_that("composition et masque forestier d'apres la BD Foret V2", {

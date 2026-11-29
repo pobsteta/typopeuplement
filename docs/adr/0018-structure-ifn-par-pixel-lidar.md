@@ -25,7 +25,7 @@ L'IFN décrit la structure sur une placette de 25 m de rayon (environ 20 ares), 
 |---|---|---|
 | Moyenne des 10 plus hauts **arbres** (p. 28) | moyenne des 10 plus hautes **cellules de 1 m** (hauteur maximale du nuage normalisé), celles sous les 2/3 de la plus haute écartées | une cellule n'est pas un arbre : un houppier large compte plusieurs fois ; sur 707 m² il y a peu d'arbres, la référence est bruitée |
 | Taux de couvert absolu (projection des houppiers) | part des cellules de 1 m dont un retour atteint 2 m | arbustes compris ; une cellule vide est comptée sans couvert |
-| Couvert relatif du sous-étage | part des cellules avec un retour entre 2 m et les 2/3 de la référence, rapportée à la somme des couverts de la strate haute et du sous-étage | tous les retours sont comptés, mais l'occlusion sous le houppier sous-estime le sous-étage ; une cellule peut compter dans les deux strates |
+| Couvert relatif du sous-étage | part des cellules dont le sommet vu du dessus est entre 2 m et les 2/3 de la référence, rapportée à la somme des couverts de la strate haute et du sous-étage (couvert **libre**, p. 32 : houppiers accédant à la lumière) | le sous-étage caché sous un houppier plus haut n'est pas compté : il est sous-estimé. Essayé et écarté : compter tous les retours entre 2 m et les 2/3 de la référence, qui prend les branches basses des grands arbres pour un sous-étage (94 % des pixels de Couchey « avec sous-étage ») |
 | Hauteur des arbres | hauteur du nuage au-dessus du modèle de terrain de l'IGN (0,5 m, même dalle) | pas de triangulation des sols propre à la chaîne |
 | Classes de points | 1, 3, 4, 5 | les bâtiments, l'eau, les ponts sont exclus |
 

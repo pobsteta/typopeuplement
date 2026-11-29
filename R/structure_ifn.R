@@ -15,32 +15,47 @@ CLASSES_PAR_MASQUE <- 31L  # classes de 1 m par entier : lo = 0 à 30 m, hi = 31
 #' chaque cellule de 1 m qui porte un retour d'au moins `bas_m` de hauteur : la hauteur
 #' maximale et deux masques de bits (`lo`, `hi`) des classes de 1 m de hauteur où il y a
 #' au moins un retour (classe `k` = hauteur de `k` à `k + 1` m ; 0 à 30 dans `lo`, 31 à 61
-#' dans `hi`, au-delà ramenés à 61). Tous les retours comptent (pas seulement les
-#' premiers) : c'est ce qui voit le sous-étage sous le houppier.
+#' dans `hi`, au-delà ramenés à 61). Tous les retours comptent. Les masques ne servent pas
+#' à [structure_ifn_pixels()] (qui lit le couvert libre, vu du dessus, avec `zmax`) ; ils
+#' sont gardés pour un calcul du sous-étage sous le houppier, non retenu (ADR 0018).
 #'
 #' @param fichier Chemin de la dalle.
 #' @param mnt Chemin du modèle de terrain (GeoTIFF) ou `SpatRaster`.
 #' @param bas_m Hauteur minimale d'un retour retenu. **Source** : strate basse « à partir de
 #'   2 mètres » (méthodologie IFN 2023, p. 28).
 #' @param classes Classes de points gardées. **Provisoire** : 1, 3, 4, 5.
+#' @param bandes Nombre de bandes en x où la dalle est lue (mémoire). **Provisoire** : 6.
 #' @return data.frame : `cx`, `cy` (coin sud-ouest de la cellule, m, Lambert-93, entiers),
 #'   `zmax`, `lo`, `hi`. Attribut `n_points`.
 #' @export
-cellules_dalle_lidar <- function(fichier, mnt, bas_m = 2, classes = c(1L, 3L, 4L, 5L)) {
+cellules_dalle_lidar <- function(fichier, mnt, bas_m = 2, classes = c(1L, 3L, 4L, 5L), bandes = 6L) {
   if (!requireNamespace("lidR", quietly = TRUE)) {
     arreter("lidR n'est pas installé : le nuage de points ne peut pas être lu")
   }
   if (!file.exists(fichier)) arreter(sprintf("dalle introuvable : %s", fichier))
   if (is.character(mnt)) mnt <- terra::rast(mnt)
   filtre <- paste("-keep_class", paste(classes, collapse = " "))
-  las <- suppressWarnings(lidR::readLAS(fichier, select = "xyzc", filter = filtre))
-  if (lidR::is.empty(las)) return(data.frame(cx = integer(0), cy = integer(0), zmax = numeric(0),
-                                             lo = integer(0), hi = integer(0)))
-  n <- lidR::npoints(las)
-  las <- suppressWarnings(lidR::normalize_height(las, mnt, na.rm = TRUE))
-  d <- data.frame(cx = floor(las$X), cy = floor(las$Y), Z = las$Z)
-  rm(las)
-  cellules_depuis_hauteurs(d, bas_m, n)
+  # La dalle est lue par bandes de largeur entière en x (cellules de 1 m disjointes d'une
+  # bande à l'autre) pour borner la mémoire : une dalle dépasse 30 millions de points.
+  ent <- lidR::readLASheader(fichier)
+  x0 <- floor(ent@PHB[["Min X"]]); x1 <- floor(ent@PHB[["Max X"]]) + 1
+  bornes <- unique(round(seq(x0, x1, length.out = bandes + 1)))
+  morceaux <- list(); n <- 0L
+  for (b in seq_len(length(bornes) - 1)) {
+    f <- sprintf("%s -keep_xy %s %s %s %s", filtre, bornes[b], -1e9, bornes[b + 1], 1e10)
+    las <- suppressWarnings(lidR::readLAS(fichier, select = "xyzc", filter = f))
+    if (lidR::is.empty(las)) next
+    n <- n + lidR::npoints(las)
+    las <- suppressWarnings(lidR::normalize_height(las, mnt, na.rm = TRUE))
+    d <- data.frame(cx = floor(las$X), cy = floor(las$Y), Z = las$Z)
+    rm(las)
+    morceaux[[length(morceaux) + 1]] <- cellules_depuis_hauteurs(d, bas_m, nrow(d))
+    rm(d)
+  }
+  if (length(morceaux) == 0) return(cellules_depuis_hauteurs(data.frame(cx = integer(0), cy = integer(0), Z = numeric(0)), bas_m, 0L))
+  out <- do.call(rbind, morceaux)
+  attr(out, "n_points") <- n
+  out
 }
 
 # Cellules de 1 m depuis des points normalisés (cx, cy, Z) : testable sans nuage.
@@ -76,14 +91,6 @@ cellules_depuis_hauteurs <- function(d, bas_m = 2, n_points = nrow(d)) {
   out
 }
 
-# Masque de bits des classes de hauteur k0 à k1 (entiers) : c(lo, hi).
-masque_classes <- function(k0, k1) {
-  if (k1 < k0) return(c(0L, 0L))
-  k <- k0:k1
-  lo <- k[k < CLASSES_PAR_MASQUE]; hi <- k[k >= CLASSES_PAR_MASQUE] - CLASSES_PAR_MASQUE
-  c(as.integer(sum(2^lo)), as.integer(sum(2^hi)))
-}
-
 #' Structure verticale à la manière de l'IFN, par pixel
 #'
 #' Calcule, pour chaque pixel de `gabarit` qui porte des cellules ([cellules_dalle_lidar()]) :
@@ -93,10 +100,11 @@ masque_classes <- function(k0, k1) {
 #'   haut ») ; **approchée** : une cellule de 1 m n'est pas un arbre ;
 #' - `couvert_absolu` : part de la surface du pixel dont la hauteur maximale atteint `bas_m`
 #'   (0 à 1 ; **approchée** : la surface vue du dessus, arbustes compris) ;
-#' - `couvert_haute` : part des cellules dont un retour dépasse les 2/3 de `h_ref` (strate
-#'   haute) ; `couvert_basse` : part des cellules où un retour tombe entre `bas_m` et les
-#'   2/3 de `h_ref` (strate basse, sous-étage ; voit sous le houppier, mais l'occlusion
-#'   la sous-estime) ;
+#' - `couvert_haute` : part de la surface dont le sommet vu du dessus dépasse les 2/3 de
+#'   `h_ref` (strate haute) ; `couvert_basse` : part dont le sommet est entre `bas_m` et les
+#'   2/3 de `h_ref` (strate basse, sous-étage). Les deux sont du couvert **libre** (IFN,
+#'   p. 32 : houppiers qui accèdent à la lumière) : un sous-étage caché sous un houppier plus
+#'   haut n'est pas compté, et les branches basses d'un grand arbre ne le sont pas non plus ;
 #' - `sous_etage_rel` : `couvert_basse / (couvert_haute + couvert_basse)`, couvert relatif du
 #'   sous-étage (IFN, p. 28 : seuil de 25 %).
 #'
@@ -125,8 +133,11 @@ structure_ifn_pixels <- function(cellules, gabarit, n_arbres = 10L, ratio = 2 / 
     h <- mean(top)
     seuil <- ratio * h
     haute <- sum(z > seuil)
-    m <- masque_classes(as.integer(ceiling(bas_m)), as.integer(ceiling(seuil)) - 1L)
-    basse <- sum(bitwAnd(cellules$lo[ix], m[1]) != 0L | bitwAnd(cellules$hi[ix], m[2]) != 0L)
+    # Couvert libre (IFN, p. 32 : surface projetée des houppiers qui accèdent à la lumière) :
+    # une cellule est de la strate haute si son sommet dépasse les 2/3 de h_ref, de la strate
+    # basse si son sommet est entre bas_m et les 2/3 ; le sous-étage masqué par un houppier
+    # plus haut n'est pas compté.
+    basse <- sum(z >= bas_m & z <= seuil)
     c(h, sum(z >= bas_m) / surface, haute / surface, basse / surface)
   })
   m <- do.call(rbind, lignes)
@@ -208,6 +219,21 @@ classer_bdforet <- function(x, y, bdforet) {
 #' @export
 variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL) {
   verifier_colonnes(structure, c("cellule", "h_ref", "couvert_absolu", "sous_etage_rel"), "la structure")
+  # Un pixel sans aucune cellule de 2 m ou plus n'est pas dans `structure` : c'est un pixel
+  # sans couvert (0), pas un pixel manquant. On le rétablit sur toute la grille de l'AOI.
+  if (!is.null(aoi)) {
+    g0 <- grille_strates(gabarit)
+    tous <- seq_len(g0$ncol * g0$nrow)
+    lig <- (tous - 1L) %/% g0$ncol; col <- (tous - 1L) %% g0$ncol
+    dedans <- pixels_dans_aoi(data.frame(x = g0$xmin + (col + 0.5) * g0$res[1],
+                                         y = g0$ymax - (lig + 0.5) * g0$res[2]), aoi)
+    manquants <- setdiff(tous[dedans], structure$cellule)
+    if (length(manquants) > 0) {
+      structure <- rbind(structure[, c("cellule", "h_ref", "couvert_absolu", "sous_etage_rel")],
+                         data.frame(cellule = manquants, h_ref = NA_real_, couvert_absolu = 0,
+                                    sous_etage_rel = NA_real_))
+    }
+  }
   base <- variables_sans_onf(data.frame(cellule = structure$cellule, h_dom = ifelse(is.na(structure$h_ref), 0, structure$h_ref),
                                         couvert = structure$couvert_absolu), gabarit, aoi)
   g <- grille_strates(gabarit)

@@ -4,7 +4,13 @@
 \alias{cellules_dalle_lidar}
 \title{Cellules de 1 m d'une dalle de nuage de points}
 \usage{
-cellules_dalle_lidar(fichier, mnt, bas_m = 2, classes = c(1L, 3L, 4L, 5L))
+cellules_dalle_lidar(
+  fichier,
+  mnt,
+  bas_m = 2,
+  classes = c(1L, 3L, 4L, 5L),
+  bandes = 6L
+)
 }
 \arguments{
 \item{fichier}{Chemin de la dalle.}
@@ -15,6 +21,8 @@ cellules_dalle_lidar(fichier, mnt, bas_m = 2, classes = c(1L, 3L, 4L, 5L))
 2 mètres » (méthodologie IFN 2023, p. 28).}
 
 \item{classes}{Classes de points gardées. \strong{Provisoire} : 1, 3, 4, 5.}
+
+\item{bandes}{Nombre de bandes en x où la dalle est lue (mémoire). \strong{Provisoire} : 6.}
 }
 \value{
 data.frame : \code{cx}, \code{cy} (coin sud-ouest de la cellule, m, Lambert-93, entiers),
@@ -26,6 +34,7 @@ les normalise avec le modèle de terrain \code{mnt} (0,5 m, IGN, même dalle) et
 chaque cellule de 1 m qui porte un retour d'au moins \code{bas_m} de hauteur : la hauteur
 maximale et deux masques de bits (\code{lo}, \code{hi}) des classes de 1 m de hauteur où il y a
 au moins un retour (classe \code{k} = hauteur de \code{k} à \code{k + 1} m ; 0 à 30 dans \code{lo}, 31 à 61
-dans \code{hi}, au-delà ramenés à 61). Tous les retours comptent (pas seulement les
-premiers) : c'est ce qui voit le sous-étage sous le houppier.
+dans \code{hi}, au-delà ramenés à 61). Tous les retours comptent. Les masques ne servent pas
+à \code{\link[=structure_ifn_pixels]{structure_ifn_pixels()}} (qui lit le couvert libre, vu du dessus, avec \code{zmax}) ; ils
+sont gardés pour un calcul du sous-étage sous le houppier, non retenu (ADR 0018).
 }

@@ -32,10 +32,11 @@ hauts arbres en excluant les arbres de hauteur inférieure aux 2/3 de l'arbre le
 haut ») ; \strong{approchée} : une cellule de 1 m n'est pas un arbre ;
 \item \code{couvert_absolu} : part de la surface du pixel dont la hauteur maximale atteint \code{bas_m}
 (0 à 1 ; \strong{approchée} : la surface vue du dessus, arbustes compris) ;
-\item \code{couvert_haute} : part des cellules dont un retour dépasse les 2/3 de \code{h_ref} (strate
-haute) ; \code{couvert_basse} : part des cellules où un retour tombe entre \code{bas_m} et les
-2/3 de \code{h_ref} (strate basse, sous-étage ; voit sous le houppier, mais l'occlusion
-la sous-estime) ;
+\item \code{couvert_haute} : part de la surface dont le sommet vu du dessus dépasse les 2/3 de
+\code{h_ref} (strate haute) ; \code{couvert_basse} : part dont le sommet est entre \code{bas_m} et les
+2/3 de \code{h_ref} (strate basse, sous-étage). Les deux sont du couvert \strong{libre} (IFN,
+p. 32 : houppiers qui accèdent à la lumière) : un sous-étage caché sous un houppier plus
+haut n'est pas compté, et les branches basses d'un grand arbre ne le sont pas non plus ;
 \item \code{sous_etage_rel} : \code{couvert_basse / (couvert_haute + couvert_basse)}, couvert relatif du
 sous-étage (IFN, p. 28 : seuil de 25 \%).
 }
