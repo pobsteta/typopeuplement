@@ -40,3 +40,9 @@ arbitrages, sous de nouveaux numéros.
 Les renvois internes de B (« ADR 0003 », « A14 », « I4 »…) ne valent plus : lire cette table.
 Les arbitrages eux-mêmes sont inscrits au journal (`pilotage/journal.md`, lignes du
 2026-11-23 « · Pascal · — · »).
+
+## ADR 0018 : la clé générique nationale (2026-11-29)
+
+| ADR | Sujet | Décision de Pascal |
+|---|---|---|
+| [0018](0018-structure-ifn-par-pixel-lidar.md) | Structure IFN en pixels LiDAR : fidèle, approché, non produit | « IFN maintenant, CNPF ensuite » (2026-11-29, mission 019) ; ADR proposée, à valider |

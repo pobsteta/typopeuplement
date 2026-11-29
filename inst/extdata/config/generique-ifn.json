@@ -1,0 +1,232 @@
+{
+ "_avertissement": "Clé GÉNÉRIQUE NATIONALE, calibrée sur aucune SER : elle applique les définitions de l'IFN à des mesures LiDAR, sans typologie locale. Toute carte qui l'emploie porte « non calibré pour la SER <code> ». Chaque seuil cite sa page de IGN, Résultats d'inventaire forestier, méthodologie 2023 (octobre 2023) (docs/referentiels/ifn-structure-composition.md). Aucun seuil de capital, aucun nom de type hors IFN. Trois des cinq modalités de structure de l'IFN (futaie régulière basse, autre peuplement régulier bas, structure verticale irrégulière) n'ont pas de seuil chiffré dans la méthodologie : elles ne sont pas produites (ADR 0018).",
+ "national": {
+  "graine": 0,
+  "predicteurs": [],
+  "variables_milieu": [
+   "altitude",
+   "pente"
+  ],
+  "variables_cibles": [],
+  "lissage_fenetre": 1,
+  "grappe_cote_m": 70.7,
+  "placettes_min_par_type": 30,
+  "transition_demi_largeur_m": 500,
+  "structure_ifn": {
+   "source": "IGN, Résultats d'inventaire forestier, méthodologie 2023 (octobre 2023)",
+   "hauteur_reference": {
+    "nombre_plus_hauts_arbres": 10,
+    "rapport_exclusion": 0.6666666666666666,
+    "page": 28,
+    "texte": "hauteur moyenne des 10 plus hauts arbres en excluant les arbres de hauteur inférieure aux 2/3 de l'arbre le plus haut"
+   },
+   "strate_haute": {
+    "rapport_hauteur_reference": 0.6666666666666666,
+    "page": 28,
+    "texte": "arbres dont la hauteur est supérieure aux 2/3 de la hauteur de référence"
+   },
+   "strate_basse": {
+    "hauteur_min_m": 2,
+    "page": 28,
+    "texte": "arbres et arbustes, à partir de 2 mètres de hauteur"
+   },
+   "sous_etage": {
+    "couvert_relatif": 0.25,
+    "page": 28,
+    "texte": "avec sous-étage : couvert relatif supérieur à 25 % ; sans sous-étage : inférieur à 25 %"
+   },
+   "foret_fermee": {
+    "couvert_absolu_min": 0.4,
+    "pages": [
+     10,
+     28
+    ],
+    "texte": "forêt fermée : taux de couvert absolu supérieur à 40 % (p. 28), au moins égal à 40 % (p. 10)"
+   },
+   "modalites": [
+    {
+     "code": "futaie_reguliere_basse",
+     "page": 28,
+     "produite": false,
+     "raison": "définie par l'origine des tiges (franc pied) et un stade jeune, sans seuil de hauteur : non vu par le LiDAR"
+    },
+    {
+     "code": "autre_peuplement_regulier_bas",
+     "page": 28,
+     "produite": false,
+     "raison": "définie par l'origine des tiges (rejet) : non vu par le LiDAR"
+    },
+    {
+     "code": "structure_verticale_irreguliere",
+     "page": 28,
+     "produite": false,
+     "raison": "aucun seuil chiffré de régularité dans la méthodologie"
+    },
+    {
+     "code": "reguliere_haute_avec_sous_etage",
+     "page": 28,
+     "produite": true,
+     "regroupee_avec": "structure_verticale_irreguliere"
+    },
+    {
+     "code": "reguliere_haute_sans_sous_etage",
+     "page": 28,
+     "produite": true,
+     "regroupee_avec": "futaie_reguliere_basse, autre_peuplement_regulier_bas"
+    }
+   ]
+  },
+  "composition": {
+   "source": "IGN, Résultats d'inventaire forestier, méthodologie 2023 (octobre 2023)",
+   "page": 32,
+   "part_min": 0.75,
+   "texte": "feuillu si les feuillus ont un taux de couvert libre relatif d'au moins 75 % ; conifère si les conifères, au moins 75 % ; sinon feuillus et conifères (mixte)",
+   "classes": {
+    "feuillu": "Peuplement feuillu",
+    "conifere": "Peuplement conifère",
+    "mixte": "Peuplement de feuillus et conifères"
+   },
+   "origine_des_donnees": "BD Forêt V2 de l'IGN (postes tfv_g11), WFS data.geopf.fr, couche LANDCOVER.FORESTINVENTORY.V2:formation_vegetale"
+  },
+  "cle": {
+   "marge_entre_deux": 0.15,
+   "souplesse": {
+    "couvert_absolu": 0,
+    "sous_etage_rel": 0
+   },
+   "types": [
+    {
+     "code": "FO",
+     "libelle": "Forêt ouverte, hors structure IFN (couvert absolu ≤ 40 %)",
+     "conditions": [
+      {
+       "variable": "couvert_absolu",
+       "max": 0.4
+      }
+     ]
+    },
+    {
+     "code": "SV-SANS",
+     "libelle": "Forêt fermée, sans sous-étage (régulière haute sans sous-étage ; régulier bas non distingué)",
+     "conditions": [
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ]
+    },
+    {
+     "code": "SV-AVEC",
+     "libelle": "Forêt fermée, avec sous-étage (régulière haute avec sous-étage ; irrégulière non distinguée)",
+     "conditions": [
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ser": {
+  "A11": {},
+  "A12": {},
+  "A13": {},
+  "A21": {},
+  "A22": {},
+  "A30": {},
+  "B10": {},
+  "B21": {},
+  "B22": {},
+  "B23": {},
+  "B31": {},
+  "B32": {},
+  "B33": {},
+  "B41": {},
+  "B42": {},
+  "B43": {},
+  "B44": {},
+  "B51": {},
+  "B52": {},
+  "B53": {},
+  "B61": {},
+  "B62": {},
+  "B70": {},
+  "B81": {},
+  "B82": {},
+  "B91": {},
+  "B92": {},
+  "C11": {},
+  "C12": {},
+  "C20": {},
+  "C30": {},
+  "C41": {},
+  "C42": {},
+  "C51": {},
+  "C52": {},
+  "D11": {},
+  "D12": {},
+  "E10": {},
+  "E20": {},
+  "F11": {},
+  "F12": {},
+  "F13": {},
+  "F14": {},
+  "F15": {},
+  "F21": {},
+  "F22": {},
+  "F23": {},
+  "F30": {},
+  "F40": {},
+  "F51": {},
+  "F52": {},
+  "G11": {},
+  "G12": {},
+  "G13": {},
+  "G21": {},
+  "G22": {},
+  "G23": {},
+  "G30": {},
+  "G41": {},
+  "G42": {},
+  "G50": {},
+  "G60": {},
+  "G70": {},
+  "G80": {},
+  "G90": {},
+  "H10": {},
+  "H21": {},
+  "H22": {},
+  "H30": {},
+  "H41": {},
+  "H42": {},
+  "I11": {},
+  "I12": {},
+  "I13": {},
+  "I21": {},
+  "I22": {},
+  "J10": {},
+  "J21": {},
+  "J22": {},
+  "J23": {},
+  "J24": {},
+  "J30": {},
+  "J40": {},
+  "K11": {},
+  "K12": {},
+  "K13": {},
+  "L1": {},
+  "L2": {},
+  "L3": {},
+  "L4": {},
+  "L5": {}
+ }
+}

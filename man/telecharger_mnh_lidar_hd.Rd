@@ -4,12 +4,15 @@
 \alias{telecharger_mnh_lidar_hd}
 \title{Télécharger les MNH LiDAR HD d'une liste de dalles}
 \usage{
-telecharger_mnh_lidar_hd(dalles, dossier)
+telecharger_mnh_lidar_hd(dalles, dossier, champ = "url_mnh")
 }
 \arguments{
 \item{dalles}{\code{sf} de \code{\link[=dalles_lidar_hd]{dalles_lidar_hd()}}.}
 
 \item{dossier}{Dossier de téléchargement, \strong{hors du dépôt}.}
+
+\item{champ}{Colonne d'adresses à télécharger : \code{"url_mnh"} (défaut), \code{"url_mnt"} (modèle
+de terrain 0,5 m) ou \code{"url_npl"} (nuage de points COPC, environ 100 Mo la dalle).}
 }
 \value{
 Chemins des fichiers, avec l'attribut \code{octets} (volume total) et \code{hotes}.

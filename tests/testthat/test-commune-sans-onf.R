@@ -191,3 +191,115 @@ test_that("MNH : une cellule compte dans le pixel qui contient son centre", {
   expect_equal(m$cellule[which.max(m$h_dom)], 1L)
   expect_erreur(hauteurs_mnh(tempfile(fileext = ".tif"), g), "introuvable")
 })
+
+# --- Clé générique nationale (structure IFN), mission 019 reprise ---
+
+chemin_generique <- function() {
+  racine <- normalizePath(testthat::test_path("..", ".."))
+  f <- file.path(racine, "inst", "extdata", "config", "generique-ifn.json")
+  if (!file.exists(f)) f <- system.file("extdata", "config", "generique-ifn.json", package = "typopeuplement")
+  f
+}
+
+test_that("cle generique IFN : seuils et pages de la methodologie 2023", {
+  c1 <- lire_configuration(chemin_generique(), "C20")
+  s <- c1$structure_ifn
+  expect_equal(s$hauteur_reference$nombre_plus_hauts_arbres, 10)
+  expect_equal(s$hauteur_reference$rapport_exclusion, 2 / 3)
+  expect_equal(s$hauteur_reference$page, 28)
+  expect_equal(s$strate_haute$rapport_hauteur_reference, 2 / 3)
+  expect_equal(s$strate_basse$hauteur_min_m, 2)
+  expect_equal(s$sous_etage$couvert_relatif, 0.25)
+  expect_equal(s$sous_etage$page, 28)
+  expect_equal(s$foret_fermee$couvert_absolu_min, 0.4)
+  expect_setequal(unlist(s$foret_fermee$pages), c(10, 28))
+  expect_equal(c1$composition$part_min, 0.75)
+  expect_equal(c1$composition$page, 32)
+  # Les trois modalites sans seuil chiffre ne sont pas produites ; les deux autres le sont.
+  prod <- vapply(s$modalites, function(m) isTRUE(m$produite), logical(1))
+  expect_equal(sum(prod), 2L)
+  expect_equal(sum(!prod), 3L)
+  # Aucun type hors IFN, aucun seuil de capital : trois types, deux variables seulement.
+  expect_setequal(codes_cle(c1$cle), c("FO", "SV-SANS", "SV-AVEC"))
+  expect_setequal(variables_cle(c1$cle), c("couvert_absolu", "sous_etage_rel"))
+  # Valable pour toute SER du referentiel, pas pour un code inconnu.
+  expect_silent(lire_configuration(chemin_generique(), "H10"))
+  expect_erreur(lire_configuration(chemin_generique(), "Z99"), "inconnue")
+})
+
+test_that("cle generique IFN : forets ouverte, sans sous-etage, avec sous-etage (cas factices)", {
+  c1 <- lire_configuration(chemin_generique(), "C20")
+  v <- data.frame(couvert_absolu = c(0.2, 0.4, 0.9, 0.9, 0.9), sous_etage_rel = c(0.9, 0.1, 0.1, 0.25, 0.6))
+  p <- appartenances_types(c1$cle, v)
+  type <- names(p)[apply(as.matrix(p), 1, which.max)]
+  # 40 % : forêt fermée (p. 10 : « au moins égal à 40 % ») ; 25 % : avec sous-étage (limite incluse).
+  expect_identical(type, c("FO", "SV-SANS", "SV-SANS", "SV-AVEC", "SV-AVEC"))
+})
+
+test_that("cellules et structure IFN : hauteur de reference, strates, sous-etage (cas factices)", {
+  # Pixel de 26,6 m dans une grille a l'origine : cellules de 1 m, x de 0 a 25.
+  g <- list(xmin = 0, xmax = 26.6, ymin = 0, ymax = 26.6, resolution = c(26.6, 26.6), crs = terra::crs("EPSG:2154"))
+  # 100 cellules a 30 m, 100 cellules a 10 m (sous-etage), 20 cellules a 18 m (> 2/3 de 25 = 16,7 ? non, voir H).
+  pts <- rbind(
+    data.frame(cx = 0:9, cy = 0L, Z = 30), data.frame(cx = 0:9, cy = 1L, Z = 30),
+    # Sous-etage sous le houppier : meme cellules, retours a 8 m.
+    data.frame(cx = 0:9, cy = 0L, Z = 8), data.frame(cx = 0:9, cy = 1L, Z = 8),
+    # Cellules a 8 m seul (sous-etage sans houppier).
+    data.frame(cx = 0:9, cy = 5L, Z = 8))
+  cel <- cellules_depuis_hauteurs(pts)
+  expect_equal(nrow(cel), 30L)
+  expect_equal(max(cel$zmax), 30)
+  s <- structure_ifn_pixels(cel, g)
+  # 20 cellules a 30 m : les 10 plus hauts font 30 m, h_ref = 30 ; 2/3 -> 20 m.
+  expect_equal(s$h_ref, 30)
+  expect_equal(s$couvert_haute, 20 / 26.6^2)
+  # Sous-etage : classes 2 a 19 m ; les 20 cellules sous houppier + 10 cellules a 8 m : 30 cellules.
+  expect_equal(s$couvert_basse, 30 / 26.6^2)
+  expect_equal(s$couvert_absolu, 30 / 26.6^2)
+  expect_equal(s$sous_etage_rel, 30 / 50)
+  # Hauteur de reference : les cellules de moins de 2/3 du plus haut sont ecartees.
+  pts2 <- rbind(data.frame(cx = 0:2, cy = 0L, Z = c(30, 25, 10)))
+  s2 <- structure_ifn_pixels(cellules_depuis_hauteurs(pts2), g)
+  expect_equal(s2$h_ref, mean(c(30, 25)))  # 10 m < 20 m : écarté
+  # Retour sous 2 m : ignore.
+  expect_equal(nrow(cellules_depuis_hauteurs(data.frame(cx = 0L, cy = 0L, Z = 1.5))), 0L)
+})
+
+test_that("composition et masque forestier d'apres la BD Foret V2", {
+  carre <- function(x0) sf::st_polygon(list(rbind(c(x0, 0), c(x0 + 100, 0), c(x0 + 100, 100), c(x0, 100), c(x0, 0))))
+  noms <- c("Forêt fermée feuillus", "Forêt fermée conifères", "Forêt fermée mixte",
+            "Forêt ouverte feuillus", "Peupleraie", "Forêt fermée sans couvert arboré")
+  bdf <- sf::st_sf(tfv_g11 = noms, geometry = sf::st_sfc(lapply(100 * (0:5), carre), crs = 2154))
+  cl <- classer_bdforet(x = 100 * (0:6) + 50, y = rep(50, 7), bdf)
+  expect_identical(cl$composition, c("feuillu", "conifere", "mixte", "feuillu", NA, NA, NA))
+  expect_identical(cl$foret, c(TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE))
+  expect_identical(cl$ouverte_bdforet, c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE))
+})
+
+test_that("carte generique : hors foret sans type, foret ouverte FO, titre non calibre", {
+  p <- pixels_lidar_synthetiques()
+  g <- grille_strates(p$gabarit)
+  # Trois groupes de pixels : couvert faible, fermé sans sous-étage, fermé avec sous-étage.
+  n <- 90
+  cel <- p$metriques$cellule[seq_len(n)]
+  st <- data.frame(cellule = cel, h_ref = 20, couvert_absolu = rep(c(0.2, 0.9, 0.9), each = 30),
+                   sous_etage_rel = rep(c(0.5, 0.1, 0.6), each = 30))
+  xy <- cbind(g$xmin + ((cel - 1) %% g$ncol + 0.5) * g$res[1], g$ymax - ((cel - 1) %/% g$ncol + 0.5) * g$res[2])
+  # BD Forêt : un polygone qui couvre la moitié des pixels (les 45 premiers), le reste hors forêt.
+  zone <- sf::st_as_sfc(sf::st_bbox(c(xmin = min(xy[1:45, 1]) - 1, xmax = max(xy[1:45, 1]) + 1,
+                                      ymin = min(xy[1:45, 2]) - 1, ymax = max(xy[1:45, 2]) + 1), crs = sf::st_crs(2154)))
+  bdf <- sf::st_sf(tfv_g11 = "Forêt fermée feuillus", geometry = zone)
+  v <- variables_structure_ifn(st, p$gabarit, bdf)
+  expect_true(all(c("couvert_absolu", "sous_etage_rel", "composition") %in% names(v)))
+  conf <- lire_configuration(chemin_generique(), "C20")
+  res <- executer_chaine_fournie(v, conf)
+  tout <- res$carte
+  # Un pixel hors BD Foret n'a pas de type ; un pixel en foret en a un.
+  expect_true(all(is.na(tout$type[tout$non_precomptable])))
+  expect_true(all(!is.na(tout$type[!tout$non_precomptable])))
+  expect_true(any(tout$non_precomptable))
+  expect_true(all(tout$type[!tout$non_precomptable & tout$couvert_absolu <= 0.4] == "FO"))
+  expect_true(all(tout$sans_onf))
+  expect_match(titre_non_calibre("Type générique national (structure IFN)", "C20"),
+               "non calibré pour la SER C20")
+})

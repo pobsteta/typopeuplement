@@ -256,10 +256,13 @@ dalles_lidar_hd <- function(aoi, lire = lire_wfs_sf) {
 #'
 #' @param dalles `sf` de [dalles_lidar_hd()].
 #' @param dossier Dossier de téléchargement, **hors du dépôt**.
+#' @param champ Colonne d'adresses à télécharger : `"url_mnh"` (défaut), `"url_mnt"` (modèle
+#'   de terrain 0,5 m) ou `"url_npl"` (nuage de points COPC, environ 100 Mo la dalle).
 #' @return Chemins des fichiers, avec l'attribut `octets` (volume total) et `hotes`.
 #' @export
-telecharger_mnh_lidar_hd <- function(dalles, dossier) {
-  verifier_colonnes(dalles, "url_mnh", "les dalles")
+telecharger_mnh_lidar_hd <- function(dalles, dossier, champ = "url_mnh") {
+  verifier_colonnes(dalles, champ, "les dalles")
+  dalles$url_mnh <- dalles[[champ]]
   dir.create(dossier, recursive = TRUE, showWarnings = FALSE)
   nom <- sub("\\?.*$", "", basename(dalles$url_mnh))
   chemins <- file.path(dossier, nom)

@@ -19,13 +19,15 @@
 
 ## Validé
 
-- [019-carte-commune-couchey](missions/019-carte-commune-couchey.md) · depuis le cycle 4 · **arrêtée avant la carte** : la clé générique nationale n'existe pas dans `config/` (AOI par commune, SER et chaîne sans ONF livrées)
+- [019-carte-commune-couchey](missions/019-carte-commune-couchey.md) · depuis le cycle 4 · AOI par commune, SER et chaîne sans ONF livrées ; clé générique IFN (décision de Pascal du 2026-11-29), carte de Couchey (voir journal)
 
 - [013-couvert-houppiers](missions/013-couvert-houppiers.md) · depuis le cycle 3
 
 - [011-incertitude-locale-hpot](missions/011-incertitude-locale-hpot.md) · depuis le cycle 2
 
 ## Planifié
+
+- CNPF chênes prépondérants, après accord du CNPF (décision de Pascal du 2026-11-29 : « IFN maintenant, CNPF ensuite »)
 
 ## Terminé
 
