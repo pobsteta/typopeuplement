@@ -42,6 +42,26 @@ reference:
       - etat_de_preuve
       - limites_rapport
       - modele_rapport
+  - title: "AOI par commune, chaîne sans ONF et structure IFN"
+    contents:
+      - aoi_commune
+      - contour_commune
+      - ser_de_aoi
+      - grille_aoi
+      - couches_onf_absentes
+      - dalles_lidar_hd
+      - telecharger_mnh_lidar_hd
+      - hauteurs_mnh
+      - hauteurs_dalle
+      - cellules_dalle_lidar
+      - comptes_hauteurs
+      - metriques_hauteur
+      - variables_sans_onf
+      - lire_bdforet
+      - classer_bdforet
+      - structure_ifn_pixels
+      - variables_structure_ifn
+      - titre_non_calibre
   - title: "Autres fonctions"
     contents:
       - agreger_grappes
