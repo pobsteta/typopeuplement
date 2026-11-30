@@ -279,22 +279,60 @@ test_that("cellules et structure IFN : hauteur de reference, strates, sous-etage
   expect_equal(s3$sous_etage_rel, 0.25)
 })
 
-test_that("composition et masque forestier d'apres la BD Foret V2", {
+test_that("composition et masque forestier d'apres la BD Foret V2, par code (mission 022)", {
   carre <- function(x0) sf::st_polygon(list(rbind(c(x0, 0), c(x0 + 100, 0), c(x0 + 100, 100), c(x0, 100), c(x0, 0))))
-  noms <- c("Forêt fermée feuillus", "Forêt fermée conifères", "Forêt fermée mixte",
-            "Forêt ouverte feuillus", "Peupleraie", "Forêt fermée sans couvert arboré")
-  codes <- c("FF1-00-00", "FF2-00-00", "FF31", "FO1", "FP", "FF0")
-  bdf <- sf::st_sf(tfv_g11 = noms, code_tfv = codes, geometry = sf::st_sfc(lapply(100 * (0:5), carre), crs = 2154))
-  cl <- expect_no_warning(classer_bdforet(x = 100 * (0:6) + 50, y = rep(50, 7), bdf))
+  # Libelles volontairement faux ou vides : seul le code compte.
+  noms <- c("Lande", "For\u00eat ferm\u00e9e feuillus", NA, "x", "Peupleraie", "For\u00eat ferm\u00e9e sans couvert arbor\u00e9", "y", "z")
+  codes <- c("FF1-00-00", "FF2-00-00", "FF31", "FO1", "FP", "FF0", "LA4", "LA6")
+  bdf <- sf::st_sf(tfv_g11 = noms, code_tfv = codes, geometry = sf::st_sfc(lapply(100 * (0:7), carre), crs = 2154))
+  cl <- expect_no_warning(classer_bdforet(x = 100 * (0:8) + 50, y = rep(50, 9), bdf))
   expect_identical(cl$code_tfv, c(codes, NA))
-  expect_identical(cl$composition, c("feuillu", "conifere", "mixte", "feuillu", NA, NA, NA))
-  expect_identical(cl$foret, c(TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE))
-  expect_identical(cl$ouverte_bdforet, c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE))
-  # Sans colonne code_tfv : codes vides et avertissement qui compte les points en forêt, pas de remplacement muet.
+  expect_identical(cl$composition, c("feuillu", "conifere", "mixte", "feuillu", "feuillu", NA, NA, NA, NA))
+  expect_identical(cl$foret, c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE))
+  expect_identical(cl$ouverte_bdforet, c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE))
+  expect_identical(cl$peupleraie, c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, FALSE))
+  expect_identical(cl$tfv_g11, c(noms, NA))
+  # Code inconnu : avertissement qui le nomme, points hors foret sans composition.
+  bdf$code_tfv[2] <- "ZZ9"
+  expect_warning(cl1 <- classer_bdforet(x = 150, y = 50, bdf), "ZZ9 \\(1\\)")
+  expect_false(cl1$foret)
+  expect_true(is.na(cl1$composition))
+  # Formation sans code : avertissement, hors foret.
+  bdf$code_tfv[2] <- NA
+  expect_warning(cl2 <- classer_bdforet(x = 150, y = 50, bdf), "1 points dans une formation sans code")
+  expect_false(cl2$foret)
+  # Sans colonne code_tfv : erreur, pas de repli sur le libelle.
   bdf$code_tfv <- NULL
-  expect_warning(cl0 <- classer_bdforet(x = 100 * (0:6) + 50, y = rep(50, 7), bdf), "pas de colonne code_tfv ; 5 points")
-  expect_true(all(is.na(cl0$code_tfv)))
-  expect_identical(cl0$composition, cl$composition)
+  expect_error(classer_bdforet(x = 50, y = 50, bdf), "pas de colonne code_tfv")
+})
+
+test_that("table BD Foret V2 : statut foret de chaque poste, avec sa source (mission 022)", {
+  t <- table_essences("bdforet_v2")
+  expect_true(all(t$foret %in% c("TRUE", "FALSE")))
+  expect_true(all(nzchar(t$source_foret)))
+  fo <- stats::setNames(t$foret == "TRUE", t$code_source)
+  expect_true(all(fo[grepl("^F[FO]", names(fo))]))
+  expect_true(fo[["FP"]])
+  expect_false(fo[["LA4"]]); expect_false(fo[["LA6"]])
+  # Peupleraie, landes et formations herbacees : decisions de Pascal du 2026-11-30.
+  expect_match(t$source_foret[t$code_source == "FP"], "Pascal du 2026-11-30")
+  expect_true(all(grepl("^d\u00e9cision de Pascal du 2026-11-30 ; d\u00e9finition IFN", t$source_foret[t$code_source %in% c("LA4", "LA6")])))
+  expect_false(any(grepl("\u00e0 v\u00e9rifier", t$source_foret)))
+  expect_identical(t$groupe[t$code_source == "FP"], "feuillus")
+  expect_identical(t$code_source[t$ouverte == "TRUE"], c("FO0", "FO1", "FO2", "FO3"))
+  expect_match(t$source_foret[t$code_source == "FP"], "page du descriptif BD For\u00eat V2 encore \u00e0 citer")
+})
+
+test_that("table BD Foret V2 : groupe ou statut hors des valeurs attendues = erreur (mission 022)", {
+  bdf <- sf::st_sf(tfv_g11 = "x", code_tfv = "FF1-00-00",
+                   geometry = sf::st_sfc(sf::st_polygon(list(rbind(c(0, 0), c(100, 0), c(100, 100), c(0, 100), c(0, 0)))), crs = 2154))
+  t <- table_essences("bdforet_v2")
+  t1 <- t; t1$groupe[t1$code_source == "FF1-00-00"] <- "feuillu"
+  expect_erreur(classer_bdforet(50, 50, bdf, t1), "groupe inattendu \\(feuillu\\)")
+  t2 <- t; t2$foret[1] <- "oui"
+  expect_erreur(classer_bdforet(50, 50, bdf, t2), "colonne foret")
+  t3 <- t; t3$ouverte[1] <- NA
+  expect_erreur(classer_bdforet(50, 50, bdf, t3), "colonne ouverte")
 })
 
 
@@ -393,6 +431,30 @@ test_that("carte generique : composition et drapeaux dans les livrables, fiche j
   expect_false(any(c("non_precomptable", "gb_interim", "part_pb_absente") %in% names(terra::rast(file.path(dossier, "confiance.tif")))))
   expect_true(all(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil") %in% etiquettes_drapeaux()$couche))
   expect_match(etiquettes_drapeaux()$drapeau[etiquettes_drapeaux()$couche == "hors_foret"], "BD For\u00eat V2")
+})
+
+test_that("peupleraie : en foret, composition feuillu, typee, drapeau dans confiance.tif et la fiche (mission 022)", {
+  g <- grille_test()
+  zone <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 3, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
+  aoi <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 4, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
+  bdf <- sf::st_sf(tfv_g11 = "Peupleraie", code_tfv = "FP", geometry = zone)
+  dalles <- sf::st_sf(url_mnh = "x", geometry = zone)
+  v <- variables_structure_ifn(structure_test()[2:3, ], g, bdf, aoi = aoi, dalles = dalles)
+  v <- v[order(v$x), ]
+  expect_identical(v$peupleraie, c(TRUE, TRUE, TRUE, FALSE))
+  expect_identical(v$hors_foret, c(FALSE, FALSE, FALSE, TRUE))
+  expect_identical(v$composition[1:3], rep("feuillu", 3))
+  expect_true(any(grepl("Peupleraies \\(poste FP.*75,0 %", attr(v, "declarations"))))
+  res <- executer_chaine_fournie(v, lire_configuration(chemin_generique(), "C20"))
+  c <- res$carte
+  expect_true(all(grepl("^FEU-", c$type[c$peupleraie & !c$sans_structure])))
+  expect_true(any(!is.na(c$type[c$peupleraie])))
+  dossier <- file.path(tempdir(), "peupleraie_livrables")
+  ecrire_livrables(res, dossier, taille_pixel = 26.6)
+  conf_tif <- terra::rast(file.path(dossier, "confiance.tif"))
+  expect_true("peupleraie" %in% names(conf_tif))
+  expect_equal(sum(terra::values(conf_tif[["peupleraie"]]) %in% 1), 3)
+  expect_true("peupleraie" %in% resume_drapeaux(dossier)$couche)
 })
 
 test_that("H10 et Leoncel : pas de couche ajoutee a confiance.tif sans les drapeaux de la chaine IFN", {

@@ -325,7 +325,7 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   )
   for (drapeau in c("non_precomptable", "part_pb_absente", "gb_interim", "sans_onf",
                     "hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil",
-                    "couverture_partielle", "part_retours_sous_s1")) {
+                    "couverture_partielle", "peupleraie", "part_retours_sous_s1")) {
     if (drapeau %in% names(carte)) confiance[[drapeau]] <- as.numeric(carte[[drapeau]])
   }
   # Chaîne IFN : la couche d'appartenance porte son vrai nom (arbitrage C12) ; la colonne `proba`
@@ -336,7 +336,7 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   couches <- list(types.tif = types, variables.tif = variables, confiance.tif = confiance)
   titres <- c(types.tif = "Type g\u00e9n\u00e9rique national (structure IFN)",
               variables.tif = "Variables de la cl\u00e9 g\u00e9n\u00e9rique (couvert absolu, sous-\u00e9tage relatif) et hauteur potentielle (prototype)",
-              confiance.tif = "Couche de confiance : drapeaux (hors for\u00eat, sans LiDAR, sans structure, pr\u00e8s d'un seuil, hauteur potentielle incertaine)")
+              confiance.tif = "Couche de confiance : drapeaux (hors for\u00eat, sans LiDAR, sans structure, pr\u00e8s d'un seuil, peupleraie, hauteur potentielle incertaine)")
   for (f in names(couches)) {
     r <- raster_couches(xy, couches[[f]], taille_pixel, crs, gabarit)
     if (ifn) {

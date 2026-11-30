@@ -106,7 +106,7 @@
     "conifere": "Peuplement conifère",
     "mixte": "Peuplement de feuillus et conifères"
    },
-   "origine_des_donnees": "BD Forêt V2 de l'IGN (postes tfv_g11), WFS data.geopf.fr, couche LANDCOVER.FORESTINVENTORY.V2:formation_vegetale",
+   "origine_des_donnees": "BD Forêt V2 de l'IGN (code de poste code_tfv, lu dans inst/extdata/essences/bdforet_v2_taxref_v18.csv, colonnes foret et groupe ; mission 022), WFS data.geopf.fr, couche LANDCOVER.FORESTINVENTORY.V2:formation_vegetale",
    "code_variable": {
     "0": "non classée (aucune classe dans la BD Forêt)",
     "1": "feuillu",

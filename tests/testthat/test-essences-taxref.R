@@ -19,7 +19,9 @@ test_that("tables : une ligne par code, colonnes attendues, cd_ref et noms tires
   for (s in names(attendu)) {
     t <- table_essences(s)
     expect_equal(nrow(t), attendu[[s]], info = s)
-    expect_equal(names(t), c("code_source", "libelle_source", "cd_ref", "nom_latin", "groupe", "source", "remarque"))
+    # La BD Foret porte en plus le statut foret de chaque poste et sa source (mission 022).
+    expect_equal(names(t), c("code_source", "libelle_source", "cd_ref", "nom_latin", "groupe", "source", "remarque",
+                             if (s == "bdforet_v2") c("foret", "source_foret", "ouverte")))
     expect_true(all(t$groupe %in% c("feuillus", "resineux", "mixte", NA)), info = s)
     avec <- !is.na(t$cd_ref)
     expect_true(all(t$cd_ref[avec] %in% tx$CD_NOM), info = s)
