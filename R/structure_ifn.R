@@ -195,7 +195,7 @@ lire_bdforet <- function(aoi, lire = lire_wfs_sf) {
   b <- sf::st_bbox(sf::st_transform(sf::st_geometry(aoi), 2154))
   x <- lire(URL_BDFORET, COUCHE_BDFORET_V2, cql_filter = NULL,
             bbox = c(b[["xmin"]], b[["ymin"]], b[["xmax"]], b[["ymax"]]))
-  verifier_colonnes(x, c("tfv_g11"), "la BD For\u00eat V2")
+  verifier_colonnes(x, c("code_tfv", "tfv_g11"), "la BD For\u00eat V2")
   if (isTRUE(attr(x, "tronque"))) {
     arreter(sprintf(paste0("BD For\u00eat V2 tronqu\u00e9e par le plafond du service WFS (%d objets lus, ",
                            "plus attendus) : la carte serait fausse"), nrow(x)))
@@ -205,44 +205,72 @@ lire_bdforet <- function(aoi, lire = lire_wfs_sf) {
 
 #' Masque forêt et composition d'après la BD Forêt V2
 #'
-#' Pour chaque point (centre de pixel), la formation végétale qui le contient :
-#' - `foret` : vrai pour les postes « Forêt fermée … », « Forêt ouverte … » du `tfv_g11` ;
-#'   faux ailleurs (peupleraie, lande, formation herbacée, hors BD Forêt) ;
-#' - `composition` : `"feuillu"`, `"conifere"` ou `"mixte"` d'après le poste (les trois
-#'   classes à 75 % de l'IFN, p. 32 : la BD Forêt V2 définit ses postes par les mêmes taux
-#'   de couvert libre relatif) ; `NA` pour « sans couvert arboré » ;
-#' - `ouverte_bdforet` : vrai pour « Forêt ouverte … ».
+#' Pour chaque point (centre de pixel), la formation végétale qui le contient. Tout se lit
+#' **par le code du poste** (`code_tfv`) dans la table de [table_essences()] (`"bdforet_v2"`),
+#' jamais par un libellé (mission 022) :
+#' - `foret` : colonne `foret` de la table (forêt fermée, forêt ouverte et peupleraie ; landes et
+#'   formations herbacées hors forêt, décision de Pascal du 2026-11-30, voir `source_foret`) ; faux hors BD
+#'   Forêt et pour un code inconnu ;
+#' - `composition` : `"feuillu"`, `"conifere"` ou `"mixte"` d'après la colonne `groupe` de la table
+#'   (les trois classes à 75 % de l'IFN, p. 32 : la BD Forêt V2 définit ses postes par les mêmes
+#'   taux de couvert libre relatif) ; `NA` hors forêt et pour « sans couvert arboré » ;
+#' - `ouverte_bdforet` : colonne `ouverte` de la table (postes « Forêt ouverte … ») ;
+#' - `peupleraie` : vrai pour le poste `FP`. La peupleraie est de la forêt, composition feuillus
+#'   (décision de Pascal du 2026-11-30).
+#'
+#' Un code absent de la table produit un avertissement qui le nomme ; ses points sont hors forêt.
+#' Un `groupe` hors de `feuillus`, `resineux`, `mixte` (ou vide), ou une colonne `foret` ou
+#' `ouverte` hors de `TRUE`/`FALSE`, est une erreur.
 #'
 #' @param x,y Coordonnées des points (m, Lambert-93).
-#' @param bdforet `sf` de [lire_bdforet()].
-#' @return data.frame : `foret`, `composition`, `ouverte_bdforet`, `tfv_g11`, `essence` (libellé,
-#'   affichage seulement), `code_tfv` (code du poste ; si la couche n'a pas la colonne : `NA` et un
-#'   avertissement).
+#' @param bdforet `sf` de [lire_bdforet()], avec la colonne `code_tfv` (sinon : erreur).
+#' @param table Table des postes ([table_essences()] `"bdforet_v2"`).
+#' @return data.frame : `foret`, `composition`, `ouverte_bdforet`, `peupleraie`, `tfv_g11` et
+#'   `essence` (libellés, affichage seulement), `code_tfv` (code du poste).
 #' @export
-classer_bdforet <- function(x, y, bdforet) {
+classer_bdforet <- function(x, y, bdforet, table = table_essences("bdforet_v2")) {
+  if (!"code_tfv" %in% names(bdforet)) {
+    arreter("la BD For\u00eat n'a pas de colonne code_tfv : le masque for\u00eat et la composition se lisent par code")
+  }
+  verifier_colonnes(table, c("code_source", "groupe", "foret", "ouverte"), "la table des postes de la BD For\u00eat V2")
+  # Valeurs attendues de la table : toute autre valeur est une erreur, pas une classe muette.
+  mauvais_groupe <- setdiff(stats::na.omit(table$groupe), c("feuillus", "resineux", "mixte"))
+  if (length(mauvais_groupe) > 0) {
+    arreter(sprintf("table des postes de la BD For\u00eat V2 : groupe inattendu (%s), attendu feuillus, resineux, mixte ou vide",
+                    paste(mauvais_groupe, collapse = ", ")))
+  }
+  for (col in c("foret", "ouverte")) {
+    mauvais <- setdiff(as.character(table[[col]]), c("TRUE", "FALSE"))
+    if (length(mauvais) > 0) {
+      arreter(sprintf("table des postes de la BD For\u00eat V2 : colonne %s hors de TRUE/FALSE (%s)", col,
+                      paste(mauvais, collapse = ", ")))
+    }
+  }
   pts <- sf::st_as_sf(data.frame(x = x, y = y), coords = c("x", "y"), crs = 2154)
   bdf <- sf::st_transform(bdforet, 2154)
   idx <- vapply(sf::st_intersects(pts, bdf), function(i) if (length(i) == 0) NA_integer_ else i[1], 1L)
-  g11 <- as.character(bdf$tfv_g11)[idx]
-  est_foret <- !is.na(g11) & grepl("^For.t (ferm|ouverte)", g11)
-  compo <- ifelse(!est_foret, NA_character_,
-           ifelse(grepl("feuillus", g11), "feuillu",
-           ifelse(grepl("conif", g11), "conifere",
-           ifelse(grepl("mixte", g11), "mixte", NA_character_))))
-  ess <- if ("essence" %in% names(bdf)) as.character(bdf$essence)[idx] else rep(NA_character_, length(idx))
-  # Le code du poste (CODE_TFV) porte l'essence pour les calculs ; le libellé `essence` sert à l'affichage.
-  if ("code_tfv" %in% names(bdf)) {
-    code <- as.character(bdf$code_tfv)[idx]
-  } else {
-    # Sans code de poste, l'essence ne peut pas être lue : on le dit, plutôt que remplacer en silence.
-    code <- rep(NA_character_, length(idx))
-    warning(sprintf(paste0("classer_bdforet : la BD For\u00eat n'a pas de colonne code_tfv ; %d points en for\u00eat ",
-                           "sans code de poste prendront l'essence par d\u00e9faut de leur composition"), sum(est_foret)),
-            call. = FALSE)
+  colonne <- function(n) if (n %in% names(bdf)) as.character(bdf[[n]])[idx] else rep(NA_character_, length(idx))
+  code <- colonne("code_tfv")
+  k <- match(code, table$code_source)
+  # Un code hors de la table n'est ni forêt ni hors forêt par défaut silencieux : il est nommé.
+  inconnu <- !is.na(code) & is.na(k)
+  if (any(inconnu)) {
+    warning(sprintf(paste0("classer_bdforet : code(s) de poste absent(s) de la table de la BD For\u00eat V2, ",
+                           "points class\u00e9s hors for\u00eat et sans composition : %s"),
+                    effectifs_codes(code[inconnu])$texte), call. = FALSE)
   }
+  sans_code <- !is.na(idx) & is.na(code)
+  if (any(sans_code)) {
+    warning(sprintf(paste0("classer_bdforet : %d points dans une formation sans code de poste, ",
+                           "class\u00e9s hors for\u00eat"), sum(sans_code)), call. = FALSE)
+  }
+  est_foret <- !is.na(k) & as.character(table$foret[k]) %in% "TRUE"
+  compo <- unname(c(feuillus = "feuillu", resineux = "conifere", mixte = "mixte")[table$groupe[k]])
+  compo[!est_foret] <- NA_character_
   data.frame(foret = est_foret, composition = compo,
-             ouverte_bdforet = !is.na(g11) & grepl("^For.t ouverte", g11), tfv_g11 = g11,
-             essence = ess, code_tfv = code, stringsAsFactors = FALSE)
+             ouverte_bdforet = est_foret & as.character(table$ouverte[k]) %in% "TRUE",
+             peupleraie = est_foret & code %in% "FP", tfv_g11 = colonne("tfv_g11"),
+             essence = colonne("essence"), code_tfv = code, stringsAsFactors = FALSE)
 }
 
 #' Variables de la chaîne : structure IFN, masque forêt de la BD Forêt
@@ -258,6 +286,8 @@ classer_bdforet <- function(x, y, bdforet) {
 #'   IFN p. 10 et 28 : terrain momentanément déboisé ou couvert < 10 %) ; pas de type ;
 #' - `couverture_partielle` : moins de la moitié du pixel est vue par le LiDAR ; le couvert est
 #'   rapporté à la part vue ;
+#' - `peupleraie` : le pixel est dans une peupleraie de la BD Forêt V2 (poste `FP`) ; il est en
+#'   forêt, composition feuillus, et typé comme les autres ;
 #' - `pres_du_seuil` (pixels de forêt typables seulement) : couvert absolu à moins de `marge_seuil` d'un seuil de la clé (10 %,
 #'   40 %), ou couvert relatif du sous-étage à moins de `marge_seuil` de 25 %. Ce n'est pas
 #'   une marge de la clé (sa souplesse est nulle, `entre_deux` ne se lève jamais) : elle
@@ -282,7 +312,7 @@ classer_bdforet <- function(x, y, bdforet) {
 #' @return data.frame comme [variables_sans_onf()], plus `couvert_absolu`, `sous_etage_rel`,
 #'   `composition`, `composition_code` (1 feuillu, 2 conifère, 3 mixte, 0 non classée), `tfv_g11`,
 #'   `essence` (libellé), `code_tfv` (code du poste de la BD Forêt V2),
-#'   `hors_foret`, `sans_lidar`, `sans_structure`, `pres_du_seuil`, `couverture_partielle`.
+#'   `hors_foret`, `sans_lidar`, `sans_structure`, `pres_du_seuil`, `couverture_partielle`, `peupleraie`.
 #' @export
 variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dalles = NULL,
                                     conf = NULL, marge_seuil = 0.02, part_lidar = NULL,
@@ -327,6 +357,8 @@ variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dal
   out$code_tfv <- cl$code_tfv
   out$ouverte_bdforet <- cl$ouverte_bdforet
   out$hors_foret <- !cl$foret
+  # Peupleraie (poste FP) : en forêt, composition feuillus, signalée (décision de Pascal du 2026-11-30).
+  out$peupleraie <- cl$peupleraie
   out$sans_structure <- cl$foret & !out$sans_lidar & out$couvert_absolu < seuil_ouverte
   out$typable_ifn <- cl$foret & !out$sans_lidar & !out$sans_structure
   ca <- out$couvert_absolu; se <- out$sous_etage_rel
@@ -380,7 +412,11 @@ declarations_structure_ifn <- function(v, conf, marge_seuil = 0.02) {
            "IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93, adresses de l'index IGNF_LIDAR-HD_METADONNEE:metadata) : Licence Ouverte 2.0 (Etalab) d'apr\u00e8s ",
            "des pages tierces (data.gouv.fr, cabinet d'avocats), non confirm\u00e9e sur la page officielle de l'IGN ; zones ZICAD exclues."),
     paste0("Masque for\u00eat et composition : BD For\u00eat V2 de l'IGN (WFS data.geopf.fr), licence non v\u00e9rifi\u00e9e ; ",
-           "unit\u00e9 de 50 ares et date de mise \u00e0 jour propres \u00e0 la BD For\u00eat, \u00e0 une autre date que le LiDAR."),
+           "unit\u00e9 de 50 ares et date de mise \u00e0 jour propres \u00e0 la BD For\u00eat, \u00e0 une autre date que le LiDAR. ",
+           "Lus par le code du poste (code_tfv) dans la table inst/extdata/essences/bdforet_v2_taxref_v18.csv (colonnes foret, groupe et ouverte), ",
+           "jamais par le libell\u00e9 ; landes (LA4) et formations herbac\u00e9es (LA6) hors for\u00eat (d\u00e9cision de Pascal du 2026-11-30 ; d\u00e9finition IFN, couvert arbor\u00e9 \u2265 10 %)."),
+    sprintf(paste0("Peupleraies (poste FP de la BD For\u00eat V2) : %s des pixels de l'AOI, en for\u00eat, composition feuillu, ",
+                   "typ\u00e9es comme le reste (d\u00e9cision de Pascal du 2026-11-30 ; drapeau peupleraie)."), pc(v$peupleraie %in% TRUE)),
     sprintf("Hors for\u00eat (BD For\u00eat V2) : %s des pixels de l'AOI, sans type (drapeau hors_foret).", pc(v$hors_foret)),
     sprintf("Sans LiDAR : %s des pixels de l'AOI, sans type et sans couvert (drapeau sans_lidar).", pc(v$sans_lidar)),
     sprintf("Sans structure (for\u00eat, couvert absolu < %s %%, IFN p. 10 ; p. 28 : pas de structure) : %s des pixels de l'AOI, sans type (drapeau sans_structure).",

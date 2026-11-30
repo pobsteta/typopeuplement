@@ -16,7 +16,7 @@ etiquettes_drapeaux <- function() {
   data.frame(
     couche = c("entre_deux", "hp_incertaine", "hors_cle", "non_precomptable",
                "part_pb_absente", "gb_interim", "sans_onf", "hors_foret", "sans_lidar",
-               "sans_structure", "pres_du_seuil", "couverture_partielle", "part_retours_sous_s1"),
+               "sans_structure", "pres_du_seuil", "couverture_partielle", "peupleraie", "part_retours_sous_s1"),
     drapeau = c("Entre deux types (\u00e9cart d'appartenance faible)",
                 "Hauteur potentielle incertaine",
                 "Hors cl\u00e9 (aucun type de la cl\u00e9 ne convient)",
@@ -29,6 +29,7 @@ etiquettes_drapeaux <- function() {
                 "Sans structure (terrain momentan\u00e9ment d\u00e9bois\u00e9 ou couvert < 10 %, IFN p. 10 et 28)",
                 "Pr\u00e8s d'un seuil (la marge est dite dans la fiche ; la cl\u00e9 elle-m\u00eame n'a pas de marge)",
                 "Couverture LiDAR partielle (moins de la moiti\u00e9 du pixel vue ; couvert rapport\u00e9 \u00e0 la part vue)",
+                "Peupleraie (poste FP de la BD For\u00eat V2 : en for\u00eat, composition feuillu, typ\u00e9e)",
                 "Part des retours sous la strate 1, m\u00e9diane (haute : strates basses bien mesur\u00e9es)"),
     stringsAsFactors = FALSE
   )

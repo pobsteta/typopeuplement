@@ -149,3 +149,27 @@ test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif,
   expect_equal(surf$ha, surf$pixels * 26.6^2 / 1e4)
   expect_false(file.exists(file.path(d, "types.tif")))
 })
+
+test_that("classe indicative : les peupleraies (FP) sont exclues et comptees dans la fiche, codes signales (mission 022)", {
+  conf <- lire_configuration(chemin_generique2(), "C20")
+  v <- data.frame(x = 850000 + 30 * (0:4), y = 6686000, composition = "feuillu",
+                  code_tfv = c("FP", "FP", "FF1G01-01", "ZZ9", "FF1-09-09"),
+                  h_dom = 20, hors_foret = FALSE, sans_lidar = FALSE, sans_structure = FALSE,
+                  peupleraie = c(TRUE, TRUE, FALSE, FALSE, FALSE))
+  # Le code inconnu ZZ9 est signale ; FP n'arrive plus jusqu'a essence_hd (pas d'avertissement sur FP).
+  expect_warning(cd <- classe_diametre_indicative(v, conf), "ZZ9 \\(1\\)")
+  expect_true(all(is.na(cd$classe[1:2])))
+  expect_true(all(is.na(cd$essence_hd[1:2])))
+  expect_false(any(is.na(cd$classe[3:5])))
+  expect_equal(attr(cd, "n_peupleraie"), 2L)
+  expect_equal(as.integer(attr(cd, "inconnus")[["ZZ9"]]), 1L)
+  expect_length(attr(cd, "sans_essence_modele"), 0L)
+  decl <- attr(cd, "declarations")
+  expect_true(any(grepl("Peupleraies \\(poste FP.*: 2 pixels exclus.*Populus", decl)))
+  expect_true(any(grepl("absents de la table.*: ZZ9 \\(1\\)\\.", decl)))
+  expect_true(any(grepl("sans essence du mod\u00e8le utilisable.*: aucun\\.", decl)))
+  # Sans colonne peupleraie, le code FP suffit.
+  v$peupleraie <- NULL
+  cd2 <- suppressWarnings(classe_diametre_indicative(v, conf))
+  expect_equal(attr(cd2, "n_peupleraie"), 2L)
+})

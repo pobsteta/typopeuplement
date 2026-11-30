@@ -4,26 +4,37 @@
 \alias{classer_bdforet}
 \title{Masque forêt et composition d'après la BD Forêt V2}
 \usage{
-classer_bdforet(x, y, bdforet)
+classer_bdforet(x, y, bdforet, table = table_essences("bdforet_v2"))
 }
 \arguments{
 \item{x, y}{Coordonnées des points (m, Lambert-93).}
 
-\item{bdforet}{\code{sf} de \code{\link[=lire_bdforet]{lire_bdforet()}}.}
+\item{bdforet}{\code{sf} de \code{\link[=lire_bdforet]{lire_bdforet()}}, avec la colonne \code{code_tfv} (sinon : erreur).}
+
+\item{table}{Table des postes (\code{\link[=table_essences]{table_essences()}} \code{"bdforet_v2"}).}
 }
 \value{
-data.frame : \code{foret}, \code{composition}, \code{ouverte_bdforet}, \code{tfv_g11}, \code{essence} (libellé,
-affichage seulement), \code{code_tfv} (code du poste ; si la couche n'a pas la colonne : \code{NA} et un
-avertissement).
+data.frame : \code{foret}, \code{composition}, \code{ouverte_bdforet}, \code{peupleraie}, \code{tfv_g11} et
+\code{essence} (libellés, affichage seulement), \code{code_tfv} (code du poste).
 }
 \description{
-Pour chaque point (centre de pixel), la formation végétale qui le contient :
+Pour chaque point (centre de pixel), la formation végétale qui le contient. Tout se lit
+\strong{par le code du poste} (\code{code_tfv}) dans la table de \code{\link[=table_essences]{table_essences()}} (\code{"bdforet_v2"}),
+jamais par un libellé (mission 022) :
 \itemize{
-\item \code{foret} : vrai pour les postes « Forêt fermée … », « Forêt ouverte … » du \code{tfv_g11} ;
-faux ailleurs (peupleraie, lande, formation herbacée, hors BD Forêt) ;
-\item \code{composition} : \code{"feuillu"}, \code{"conifere"} ou \code{"mixte"} d'après le poste (les trois
-classes à 75 \% de l'IFN, p. 32 : la BD Forêt V2 définit ses postes par les mêmes taux
-de couvert libre relatif) ; \code{NA} pour « sans couvert arboré » ;
-\item \code{ouverte_bdforet} : vrai pour « Forêt ouverte … ».
+\item \code{foret} : colonne \code{foret} de la table (forêt fermée, forêt ouverte et peupleraie ; landes et
+formations herbacées hors forêt, décision de Pascal du 2026-11-30, voir \code{source_foret}) ; faux hors BD
+Forêt et pour un code inconnu ;
+\item \code{composition} : \code{"feuillu"}, \code{"conifere"} ou \code{"mixte"} d'après la colonne \code{groupe} de la table
+(les trois classes à 75 \% de l'IFN, p. 32 : la BD Forêt V2 définit ses postes par les mêmes
+taux de couvert libre relatif) ; \code{NA} hors forêt et pour « sans couvert arboré » ;
+\item \code{ouverte_bdforet} : colonne \code{ouverte} de la table (postes « Forêt ouverte … ») ;
+\item \code{peupleraie} : vrai pour le poste \code{FP}. La peupleraie est de la forêt, composition feuillus
+(décision de Pascal du 2026-11-30).
 }
+}
+\details{
+Un code absent de la table produit un avertissement qui le nomme ; ses points sont hors forêt.
+Un \code{groupe} hors de \code{feuillus}, \code{resineux}, \code{mixte} (ou vide), ou une colonne \code{foret} ou
+\code{ouverte} hors de \code{TRUE}/\code{FALSE}, est une erreur.
 }

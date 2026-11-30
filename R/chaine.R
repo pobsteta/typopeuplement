@@ -640,7 +640,8 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
   } else rep(FALSE, n)
   # Pixels sans type pour une autre raison que le précomptage (hors forêt, sans LiDAR, sans
   # structure) : ils ont chacun leur drapeau, distinct de non_precomptable.
-  drapeaux_extra <- intersect(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil", "couverture_partielle"),
+  drapeaux_extra <- intersect(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil", "couverture_partielle",
+                                "peupleraie"),
                               names(variables))
   non_prec_drapeau <- non_prec
   for (f in intersect(c("hors_foret", "sans_lidar", "sans_structure"), drapeaux_extra)) {
