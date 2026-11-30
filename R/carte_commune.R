@@ -79,7 +79,7 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
                     aoi$nom, aoi$code_insee, format(tampon_m), nrow(dalles)),
             phrase_parts_ser(aoi),
             sprintf("Sources : %s ; %s.", aoi$source_contour, aoi$source_ser),
-            "Aucune validation : pas de placette ; contrôle de cohérence seulement.")
+            "Aucune validation : pas de placette.")
   v <- variables_structure_ifn(st, g, bdf, aoi = aoi, dalles = dalles, conf = conf, marge_seuil = marge_seuil,
                                part_lidar = part, declarations = decl)
   # Classe de diamètre indicative de l'arbre dominant : couche à part, ne change pas le type.

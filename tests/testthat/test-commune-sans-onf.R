@@ -514,6 +514,8 @@ test_that("carte_commune() de bout en bout avec des lecteurs injectes, cache ind
   expect_true(any(grepl("SER de l'AOI : C20 .* %, C51", fiche)))
   expect_true(any(grepl("non calibr\u00e9 pour cette SER", fiche)))
   expect_false(any(grepl("Niveau : producteur", fiche)))
+  expect_false(any(grepl("contr\u00f4le de coh\u00e9rence seulement", fiche)))
+  expect_true(any(grepl("Accord", fiche)))
   # Meme reglages : le cache sert ; autre debut de strate basse : recalcul.
   carte_commune("21200", sortie, rapport = FALSE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
   expect_equal(appels, 1L)
