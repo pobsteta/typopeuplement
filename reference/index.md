@@ -110,6 +110,36 @@ Cartes des types, couche de confiance, état de preuve, limites.
 - [`titre_non_calibre()`](https://pobsteta.github.io/typopeuplement/reference/titre_non_calibre.md)
   : Titre d'un rapport ou d'une carte sans typologie locale
 
+## Placettes PSDRF et modèle PB/BM/GB (provisoire, ADR 0020)
+
+- [`lire_psdrf()`](https://pobsteta.github.io/typopeuplement/reference/lire_psdrf.md)
+  : Lire le jeu PSDRF (premier cycle)
+- [`groupe_essence_psdrf()`](https://pobsteta.github.io/typopeuplement/reference/groupe_essence_psdrf.md)
+  : Groupe d'essences (feuillus ou résineux) d'un nom latin
+- [`verifier_poids_psdrf()`](https://pobsteta.github.io/typopeuplement/reference/verifier_poids_psdrf.md)
+  : Vérifier les poids par tige du PSDRF contre la notice
+- [`surface_terriere_psdrf()`](https://pobsteta.github.io/typopeuplement/reference/surface_terriere_psdrf.md)
+  : Surface terrière par placette, par classe de diamètre et par groupe
+  d'essences
+- [`parts_pbbmgb()`](https://pobsteta.github.io/typopeuplement/reference/parts_pbbmgb.md)
+  : Parts de petits, moyens et gros bois en surface terrière
+- [`metriques_mnh_placette()`](https://pobsteta.github.io/typopeuplement/reference/metriques_mnh_placette.md)
+  : Métriques de hauteur d'un ensemble de cellules de MNH
+- [`metriques_mnh_disque()`](https://pobsteta.github.io/typopeuplement/reference/metriques_mnh_disque.md)
+  : Métriques du MNH sur un disque, moyennées sur l'incertitude du
+  centre
+- [`saison_vol()`](https://pobsteta.github.io/typopeuplement/reference/saison_vol.md)
+  : Saison du vol LiDAR : hors feuilles, en feuilles ou mixte
+- [`filtrer_placettes_psdrf()`](https://pobsteta.github.io/typopeuplement/reference/filtrer_placettes_psdrf.md)
+  : Filtres de qualité des placettes PSDRF (garde-fous de l'ADR 0020)
+- [`blocs_spatiaux()`](https://pobsteta.github.io/typopeuplement/reference/blocs_spatiaux.md)
+  : Blocs spatiaux pour la validation croisée
+- [`validation_croisee_blocs()`](https://pobsteta.github.io/typopeuplement/reference/validation_croisee_blocs.md)
+  : Validation croisée spatiale par blocs d'une forêt aléatoire, avec
+  modèle nul
+- [`erreurs_continues()`](https://pobsteta.github.io/typopeuplement/reference/erreurs_continues.md)
+  : Erreurs d'une prédiction continue : RMSE, biais, R²
+
 ## Autres fonctions
 
 - [`agreger_grappes()`](https://pobsteta.github.io/typopeuplement/reference/agreger_grappes.md)

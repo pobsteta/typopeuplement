@@ -11,6 +11,7 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/aoi_commune.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/appartenances_types.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/apprendre_hauteur_potentielle.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/blocs_spatiaux.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/calculer_relief.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/carte_commune.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/cellules_dalle_lidar.html</loc></url>
@@ -43,6 +44,7 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ecrire_classe_diametre.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ecrire_hauteur_potentielle.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ecrire_livrables.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/erreurs_continues.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/erreurs_dendro.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/essence_hd.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/etat_de_preuve.html</loc></url>
@@ -50,10 +52,12 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/executer_chaine_fournie.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/fiche_en_markdown.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/fiche_validation.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/filtrer_placettes_psdrf.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/generer_jeu_synthetique.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/grappes_par_maille.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/greco_de_ser.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/grille_aoi.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/groupe_essence_psdrf.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/hauteur_hd.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/hauteurs_dalle.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/hauteurs_mnh.html</loc></url>
@@ -64,13 +68,17 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/lire_bdforet.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/lire_configuration.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/lire_parametres_lidar.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/lire_psdrf.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/lisser_probabilites.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/matrice_confusion.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/metriques_hauteur.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/metriques_mnh_disque.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/metriques_mnh_placette.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/milieu_pixels.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/mnt_lidar_hd.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/modele_rapport.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/niveau_modele.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/parts_pbbmgb.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/peuplements_adultes.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/phrase_parts_ser.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/poids_transition.html</loc></url>
@@ -80,12 +88,14 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/raccorder_probabilites.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/references_strates.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/rendre_rapport.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/saison_vol.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/segmenter_houppiers.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ser_de_aoi.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/sigma_hauteur_hd.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/sommets_houppiers.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/structure_ifn_pixels.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/surface_terriere_arbre.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/surface_terriere_psdrf.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/tables_rapport.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/telecharger_mnh_lidar_hd.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/telecharger_mnt_ign.html</loc></url>
@@ -93,9 +103,11 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/typer_peuplements.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/types_observes.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/typopeuplement-package.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/validation_croisee_blocs.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/variables_placette.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/variables_relief.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/variables_sans_onf.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/variables_structure_ifn.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/verifier_poids_psdrf.html</loc></url>
 </urlset>
 
