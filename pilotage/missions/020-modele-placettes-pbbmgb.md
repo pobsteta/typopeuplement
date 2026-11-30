@@ -42,4 +42,12 @@
 
 ## Rendu
 
-(à remplir)
+**Décision de Pascal (2026-11-30) : « PSDRF d'abord, Groma ensuite ».** Points 3 à 5 faits par `dev` sur le PSDRF, par dérogation provisoire à l'ADR 0010 ([ADR 0020](../../docs/adr/0020-psdrf-derogation-provisoire-adr-0010.md), proposée).
+
+- **Code** : `R/placettes_psdrf.R` (lecture, poids vérifiés contre la notice, G par classe de 5 cm et par groupe, part de taillis, parts PB/BM/GB, métriques du MNH sur disque moyennées sur l'incertitude du centre, saison du vol, filtres, blocs spatiaux, validation croisée) ; tests sur placettes construites à la main (`tests/testthat/test-placettes-psdrf.R`) ; paramètres dans `generique-ifn.json`, bloc `modele_placettes` (provisoires marqués) ; script `inst/scripts/psdrf-couchey.R`.
+- **Poids** : 37 244 tiges de la GRECO C sur 37 244 conformes à la notice (cercle de 10 m sous 30 cm, angle fixe au-delà ; angles relus par site : 3 % le plus souvent, 2 % ou 4 % ailleurs).
+- **Effectifs** (C20 / GRECO C) : zone 880 / 1 358 ; vol daté 880 / 1 347 ; écart ≤ 10 ans 225 / 564 (≤ 8 ans : 113 / 258) ; MNH 225 / 564 ; sans coupe 225 / 560. Retenu N = 10 : **560 placettes, 10 sites**.
+- **Téléchargé** : MNH LiDAR HD par WMS-Raster, 1 358 fenêtres de 50 m (56 Mo, 2 min 43 s) et 21 blocs de 1 km pour Couchey (370 Mo) ; aucun nuage de points.
+- **Validation croisée spatiale** (9 blocs de 20 km) : G total RMSE 12,8 m²/ha (nul 13,5) ; classes de 5 cm pas mieux que la moyenne ; parts PB RMSE 0,20 (nul 0,27), BM 0,23 (0,23), GB 0,25 (0,32) ; part de taillis 0,20 (0,23). Catégorie dominante : modèle 47,5 %, couche 019 48,6 %, base triviale 35,4 %.
+- **Couchey** (`scratchpad/couchey-reel8/`) : parts pondérées PB 0,50, BM 0,37, GB 0,13 ; G total moyen 14,4 m²/ha ; part de taillis 0,45 ; 35 % des pixels hors du domaine des placettes. Titre : « provisoire, hors protocole ADR 0010 (PSDRF), non validée ». Types inchangés.
+- **Non fait** : nuage de points (métriques de pénétration), recalage arbres–MNH, correction de croissance, critère de l'ADR 0006 ; résineux non appris (presque absents).
