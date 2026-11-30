@@ -35,6 +35,11 @@ supérieur à k fois la distance (m) ») ; le cercle de 10 m ne vaut que sous 30
 }
 }
 \details{
+\strong{Écart à la notice} : le § 4.4 réserve le cercle de 10 m aux tiges de moins de 30 cm ; or, sur
+les sites à 2 \% (sites 1 et 79 dans la GRECO C), le jeu compte les tiges de 20 à 30 cm avec
+\code{R = max(10, D/2)}, donc au-delà de 10 m. La règle vérifiée ici est celle du jeu ; « conforme »
+veut dire conforme au jeu ainsi lu, qui suit la notice sauf sur ce point.
+
 L'angle \code{k} n'est pas toujours 3 \% : la notice permet de l'adapter par site (§ 4.3, remarque 2).
 Il est relu sur les tiges à angle fixe : \code{Gha} y est le facteur de surface terrière, \verb{k² / 4}.
 Une placette dont les tiges à angle fixe ont plusieurs facteurs est signalée.

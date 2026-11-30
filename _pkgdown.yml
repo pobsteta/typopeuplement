@@ -83,7 +83,7 @@ reference:
       - verifier_poids_psdrf
       - surface_terriere_psdrf
       - parts_pbbmgb
-      - metriques_hauteurs
+      - metriques_mnh_placette
       - metriques_mnh_disque
       - saison_vol
       - filtrer_placettes_psdrf

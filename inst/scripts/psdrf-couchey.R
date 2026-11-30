@@ -47,7 +47,7 @@ telecharger <- function(url, f) {
 # 1. Arbres, poids, surface terrière par classe ----------------------------------------------
 ps <- lire_psdrf(dossier_psdrf)
 v <- verifier_poids_psdrf(ps$arbres, rayon_cercle_m = mp$plan$rayon_cercle_m, seuil_cercle_cm = mp$plan$seuil_cercle_cm)
-dire("Poids par tige conformes à la notice : %d sur %d (%.2f %%) ; angles relus (placettes) : %s",
+dire("Poids par tige conformes au jeu lu (notice, sauf R = max(10, D/2) sous 30 cm sur les sites à 2 %%) : %d sur %d (%.2f %%) ; angles relus (placettes) : %s",
      attr(v, "n_conformes"), attr(v, "n_tiges"), 100 * attr(v, "n_conformes") / attr(v, "n_tiges"),
      paste(sprintf("%s %% : %d", names(attr(v, "angles")), as.integer(attr(v, "angles"))), collapse = " ; "))
 pl <- utils::read.csv(file.path(travail, "psdrf_C.csv"), stringsAsFactors = FALSE)
@@ -58,7 +58,7 @@ pl <- merge(pl, dt[, c("NumSite", "NumPlot", "annee_releve", "lidar_debut", "lid
 pl$ser <- pl$codeser
 arbres_c <- ps$arbres[paste(ps$arbres$NumSite, ps$arbres$NumPlot) %in% paste(pl$NumSite, pl$NumPlot), ]
 vc <- verifier_poids_psdrf(arbres_c, rayon_cercle_m = mp$plan$rayon_cercle_m, seuil_cercle_cm = mp$plan$seuil_cercle_cm)
-dire("GRECO C : poids conformes %d sur %d tiges", attr(vc, "n_conformes"), attr(vc, "n_tiges"))
+dire("GRECO C : poids conformes au jeu lu %d sur %d tiges", attr(vc, "n_conformes"), attr(vc, "n_tiges"))
 g <- surface_terriere_psdrf(arbres_c, placettes = pl[, c("NumSite", "NumPlot")],
                             largeur_cm = mp$classes$largeur_cm, dmin_cm = mp$classes$dmin_cm,
                             classe_max_cm = mp$classes$classe_max_cm)
@@ -186,6 +186,21 @@ for (sous in list(list("SER", d$garde_ser), list("hors feuilles", d$saison %in% 
   dire("  sous-ensemble %s (n=%d) : G RMSE %.2f biais %.2f ; part PB RMSE %.3f ; part GB RMSE %.3f", sous[[1]], sum(i),
        e1[["rmse"]], e1[["biais"]], e3[["rmse"]], e2[["rmse"]])
 }
+# Essai de comparaison (revue de la mission 020) : corrélations dans les placettes, et modèle
+# linéaire à quatre métriques en validation croisée par les mêmes blocs.
+dire("Corrélations (placettes retenues) : %s", paste(unlist(lapply(c("g_capital", "part_pb", "part_gb"), function(y)
+  sprintf("%s~%s %.2f", y, c("h_moy", "h_q95"), sapply(c("h_moy", "h_q95"), function(x) stats::cor(d[[y]], d[[x]], use = "pair"))))), collapse = ", "))
+lin <- c("h_moy", "h_q95", "couvert_20", "h_sd")
+for (y in c("g_total", "g_capital", "part_pb", "part_gb")) {
+  p_lin <- rep(NA_real_, nrow(d))
+  for (b in unique(blocs)) {
+    t_ <- blocs == b
+    m_ <- stats::lm(stats::reformulate(lin, y), data = d[!t_, ])
+    p_lin[t_] <- stats::predict(m_, d[t_, ])
+  }
+  e <- erreurs_continues(d[[y]], p_lin)
+  dire("  modèle linéaire (%s), %s : RMSE %.3f, R2 %.2f", paste(lin, collapse = " + "), y, e[["rmse"]], e[["r2"]])
+}
 # Incertitude des parts : RMSE de validation croisée par tercile de capital prédit.
 bins <- stats::quantile(pr_p$g_capital, c(1 / 3, 2 / 3), na.rm = TRUE)
 tb <- findInterval(pr_p$g_capital, bins) + 1
@@ -260,6 +275,9 @@ okp <- stats::complete.cases(mc)
 pc <- as.data.frame(matrix(NA_real_, length(foret), length(cibles), dimnames = list(NULL, cibles)))
 for (c in cibles) pc[okp, c] <- stats::predict(finals[[c]], data = as.data.frame(mc[okp, , drop = FALSE]), num.threads = 1)$predictions
 se <- rep(NA_real_, length(foret))
+# Écart-type par infinitesimal jackknife : NON reproductible d'une exécution à l'autre (moyenne sur
+# Couchey de 2,714 à 2,787 m²/ha sur trois exécutions du 2026-11-30), cause non élucidée ; à ne pas citer
+# comme une incertitude stable (la RMSE de validation croisée est le chiffre de référence).
 se[okp] <- stats::predict(finals$g_total, data = as.data.frame(mc[okp, , drop = FALSE]), type = "se", se.method = "infjack",
                           num.threads = 1)$se
 pp <- assembler(pc)

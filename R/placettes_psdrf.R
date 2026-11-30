@@ -34,9 +34,12 @@ groupe_essence_psdrf <- function(nom_latin) {
   out
 }
 
-# Codes d'essence de Trees.csv absents de SpeciesCode.csv : groupe lu dans l'abréviation française.
-# HYPOTHÈSE PROVISOIRE de `dev` (mission 020), pas une table du jeu ni une source : à confirmer
-# (notice ou détenteurs du jeu). « IND » (indéterminé) n'a pas de groupe.
+# Codes d'essence sans nom latin : `F.D`, `R.D`, `FRU`, `SAP` et `IND` sont dans SpeciesCode.csv mais
+# sans nom latin (NA) ; `CORM` et `Het` sont absents de la table. Groupe lu dans l'abréviation
+# française : HYPOTHÈSE PROVISOIRE de `dev` (mission 020), pas une table du jeu ni une source, à
+# confirmer (notice ou détenteurs du jeu). « IND » (indéterminé) n'a pas de groupe.
+# Autre défaut de la table : `COR` y figure deux fois (Sorbus domestica, puis Cornus sp) ; `match()`
+# prend la première ligne. Les deux sont des feuillus : le groupe n'en dépend pas.
 CODES_HORS_TABLE_PSDRF <- c("F.D" = "feuillus",  # feuillu divers
                             "R.D" = "resineux",  # résineux divers
                             "FRU" = "feuillus",  # fruitier
@@ -44,13 +47,32 @@ CODES_HORS_TABLE_PSDRF <- c("F.D" = "feuillus",  # feuillu divers
                             "Het" = "feuillus",  # hêtre (code HET en minuscules)
                             "SAP" = "resineux")  # sapin
 
+# Lit un CSV en ISO-8859-1 sans dépendre de la locale : les octets sont convertis en UTF-8 avant
+# l'analyse (sous LC_ALL=C, `fileEncoding = "latin1"` arrête la lecture au premier caractère accentué
+# et perd des lignes sans le dire). Le nombre de lignes lues est contrôlé.
+lire_csv_latin1 <- function(fichier) {
+  octets <- readBin(fichier, "raw", file.size(fichier))
+  texte <- iconv(rawToChar(octets), from = "latin1", to = "UTF-8")
+  lignes <- strsplit(texte, "\r?\n")[[1]]
+  lignes <- lignes[nzchar(trimws(lignes))]
+  out <- utils::read.csv(text = enc2utf8(lignes), stringsAsFactors = FALSE, encoding = "UTF-8")
+  if (nrow(out) != length(lignes) - 1L) {
+    arreter(sprintf("lecture incomplète de %s : %d lignes lues sur %d", basename(fichier), nrow(out), length(lignes) - 1L))
+  }
+  for (k in seq_along(out)) if (is.character(out[[k]])) Encoding(out[[k]]) <- "UTF-8"
+  out
+}
+
 #' Lire le jeu PSDRF (premier cycle)
 #'
 #' Lit `Trees.csv` (arbres vivants précomptables), `Plots.csv` et `SpeciesCode.csv` de l'archive
 #' publique `PSDRF_C1_2023` (Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0), et ajoute à chaque
-#' arbre son nom latin et son groupe ([groupe_essence_psdrf()]). Les codes absents de la table
-#' des essences (`F.D`, `R.D`, `FRU`, `CORM`, `Het`, `SAP`) reçoivent le groupe lu dans leur
-#' abréviation (**hypothèse provisoire**, non sourcée) ; `IND` (indéterminé) reste sans groupe.
+#' arbre son nom latin et son groupe ([groupe_essence_psdrf()]). Les codes sans nom latin dans la
+#' table (`F.D`, `R.D`, `FRU`, `SAP`) ou absents de la table (`CORM`, `Het`) reçoivent le groupe lu
+#' dans leur abréviation (**hypothèse provisoire**, non sourcée) ; `IND` (indéterminé) reste sans
+#' groupe. `COR` est deux fois dans la table : la première ligne (Sorbus domestica) est prise.
+#' La table des essences, en ISO-8859-1, est lue indépendamment de la locale ; une lecture
+#' incomplète arrête la fonction.
 #'
 #' @param dossier Dossier qui contient les fichiers extraits de l'archive.
 #' @return Liste : `arbres`, `placettes`, `essences`.
@@ -61,8 +83,7 @@ lire_psdrf <- function(dossier) {
   if (length(manque) > 0) arreter(sprintf("fichiers PSDRF absents : %s", paste(basename(manque), collapse = ", ")))
   arbres <- utils::read.csv(f[1], stringsAsFactors = FALSE)
   placettes <- utils::read.csv(f[2], stringsAsFactors = FALSE)
-  # La table des essences de l'archive est en ISO-8859-1 (les autres fichiers sont en ASCII).
-  essences <- utils::read.csv(f[3], stringsAsFactors = FALSE, fileEncoding = "latin1")
+  essences <- lire_csv_latin1(f[3])
   verifier_colonnes(arbres, c("NumSite", "NumPlot", "Species", "Diam1", "Dist", "Coppice", "Nha", "Gha"), "Trees.csv")
   arbres$NumPlot <- as.character(arbres$NumPlot)
   placettes$NumPlot <- as.character(placettes$NumPlot)
@@ -81,6 +102,11 @@ lire_psdrf <- function(dossier) {
 #'   D1 / k)`, `k` étant l'angle fixe en % (notice, § 4.3 : « compté si son diamètre (cm) est
 #'   supérieur à k fois la distance (m) ») ; le cercle de 10 m ne vaut que sous 30 cm (§ 4.4) ;
 #' - `Nha = 10 000 / (π R²)`, et la surface terrière portée à l'hectare `Gha = Nha · π D1² / 40 000`.
+#'
+#' **Écart à la notice** : le § 4.4 réserve le cercle de 10 m aux tiges de moins de 30 cm ; or, sur
+#' les sites à 2 % (sites 1 et 79 dans la GRECO C), le jeu compte les tiges de 20 à 30 cm avec
+#' `R = max(10, D/2)`, donc au-delà de 10 m. La règle vérifiée ici est celle du jeu ; « conforme »
+#' veut dire conforme au jeu ainsi lu, qui suit la notice sauf sur ce point.
 #'
 #' L'angle `k` n'est pas toujours 3 % : la notice permet de l'adapter par site (§ 4.3, remarque 2).
 #' Il est relu sur les tiges à angle fixe : `Gha` y est le facteur de surface terrière, `k² / 4`.
@@ -239,7 +265,7 @@ parts_pbbmgb <- function(g, bornes, largeur_cm = 5, dmin_cm = 7.5) {
 #' @param seuils_couvert_m Hauteurs des parts de couvert.
 #' @return Vecteur nommé : `h_moy`, `h_sd`, `h_q<…>`, `h_max`, `couvert_<seuil>`.
 #' @export
-metriques_hauteurs <- function(h, quantiles = c(0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99),
+metriques_mnh_placette <- function(h, quantiles = c(0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99),
                                seuils_couvert_m = c(2, 5, 10, 15, 20, 25)) {
   noms <- c("h_moy", "h_sd", sprintf("h_q%02d", round(100 * quantiles)), "h_max",
             sprintf("couvert_%d", seuils_couvert_m))
@@ -252,7 +278,7 @@ metriques_hauteurs <- function(h, quantiles = c(0.1, 0.25, 0.5, 0.75, 0.9, 0.95,
 
 #' Métriques du MNH sur un disque, moyennées sur l'incertitude du centre
 #'
-#' Pour chaque point, calcule [metriques_hauteurs()] sur les cellules du MNH dont le centre est
+#' Pour chaque point, calcule [metriques_mnh_placette()] sur les cellules du MNH dont le centre est
 #' dans le disque de `rayon_m` centré sur le point, puis sur les disques centrés à `decalage_m`
 #' du point dans `n_decalages` directions régulières, et rend la **moyenne** des `1 +
 #' n_decalages` jeux de métriques. C'est l'espérance des métriques quand le centre est connu à
@@ -269,7 +295,7 @@ metriques_hauteurs <- function(h, quantiles = c(0.1, 0.25, 0.5, 0.75, 0.9, 0.95,
 #' @param decalage_m Rayon de l'incertitude du centre. **Source** : 5 m (notice PSDRF, § 1.3).
 #' @param n_decalages Nombre de directions. **Provisoire** : 8.
 #' @param part_min Part minimale de cellules vues. **Provisoire** : 0,8.
-#' @param ... Passés à [metriques_hauteurs()].
+#' @param ... Passés à [metriques_mnh_placette()].
 #' @return data.frame, une ligne par point : les métriques et `part_vue`.
 #' @export
 metriques_mnh_disque <- function(mnh, x, y, rayon_m = 15, decalage_m = 5, n_decalages = 8L,
@@ -285,7 +311,7 @@ metriques_mnh_disque <- function(mnh, x, y, rayon_m = 15, decalage_m = 5, n_deca
   # Décalages des centres : le point, puis n_decalages directions à decalage_m.
   ang <- if (decalage_m > 0 && n_decalages > 0) 2 * pi * (seq_len(n_decalages) - 1) / n_decalages else numeric(0)
   dx <- c(0, decalage_m * cos(ang)); dy <- c(0, decalage_m * sin(ang))
-  noms <- names(metriques_hauteurs(numeric(0), ...))
+  noms <- names(metriques_mnh_placette(numeric(0), ...))
   out <- matrix(NA_real_, length(x), length(noms), dimnames = list(NULL, noms))
   part_vue <- rep(NA_real_, length(x))
   for (i in seq_along(x)) {
@@ -302,7 +328,7 @@ metriques_mnh_disque <- function(mnh, x, y, rayon_m = 15, decalage_m = 5, n_deca
       vu <- mean(!is.na(v))
       if (k == 1) part_vue[i] <- vu
       if (vu < part_min) next
-      acc <- if (is.null(acc)) metriques_hauteurs(v[!is.na(v)], ...) else acc + metriques_hauteurs(v[!is.na(v)], ...)
+      acc <- if (is.null(acc)) metriques_mnh_placette(v[!is.na(v)], ...) else acc + metriques_mnh_placette(v[!is.na(v)], ...)
       nb <- nb + 1L
     }
     # Le disque centré doit être vu, et tous les disques décalés aussi (sinon NA : bord de LiDAR).

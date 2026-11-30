@@ -483,7 +483,7 @@
     "g_min_coupe": 10,
     "couvert_min_coupe": 0.3,
     "effectif_min": 100,
-    "note": "tous provisoires, sans source (ADR 0010 : écart maximal « fixé au pilote ») ; effectif_min : consigne de la mission 020"
+    "note": "tous provisoires, sans source (ADR 0010 : écart maximal « fixé au pilote ») ; effectif_min : provisoire, choisi par l'orchestrateur pour la mission 020, sans source"
    },
    "validation": {
     "cote_bloc_m": 20000,

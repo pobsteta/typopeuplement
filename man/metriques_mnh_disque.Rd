@@ -28,13 +28,13 @@ metriques_mnh_disque(
 
 \item{part_min}{Part minimale de cellules vues. \strong{Provisoire} : 0,8.}
 
-\item{...}{Passés à \code{\link[=metriques_hauteurs]{metriques_hauteurs()}}.}
+\item{...}{Passés à \code{\link[=metriques_mnh_placette]{metriques_mnh_placette()}}.}
 }
 \value{
 data.frame, une ligne par point : les métriques et \code{part_vue}.
 }
 \description{
-Pour chaque point, calcule \code{\link[=metriques_hauteurs]{metriques_hauteurs()}} sur les cellules du MNH dont le centre est
+Pour chaque point, calcule \code{\link[=metriques_mnh_placette]{metriques_mnh_placette()}} sur les cellules du MNH dont le centre est
 dans le disque de \code{rayon_m} centré sur le point, puis sur les disques centrés à \code{decalage_m}
 du point dans \code{n_decalages} directions régulières, et rend la \strong{moyenne} des \code{1 + n_decalages} jeux de métriques. C'est l'espérance des métriques quand le centre est connu à
 environ \code{decalage_m} près (PSDRF : « à 5 m près », notice § 1.3). Le même opérateur s'applique

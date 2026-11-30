@@ -28,7 +28,9 @@ test_that("poids : cercle de 10 m sous 30 cm (31,83 tiges/ha), angle fixe de 3 %
   expect_true(all(v$poids_conforme))
   expect_equal(v$k, rep(3, 3))
   expect_equal(v$angle_fixe, c(FALSE, FALSE, TRUE))  # à 30 cm et 3 %, cercle et angle coïncident (10 m)
-  # Angle de 2 % (site 1 du jeu) : un arbre de 21 cm est compté jusqu'à 10,5 m, pas 10 m.
+  # Angle de 2 % (sites 1 et 79 du jeu) : un arbre de 21 cm est compté jusqu'à 10,5 m, pas 10 m.
+  # C'est la règle du jeu, R = max(10, D/2), et non celle du § 4.4 de la notice (cercle de 10 m
+  # sous 30 cm) : la vérification suit le jeu.
   b <- rbind(tige(2, 1, 21, k = 2), tige(2, 1, 40, k = 2), tige(2, 1, 18, k = 2))
   expect_equal(b$Nha[1], 1e4 / (pi * 10.5^2), tolerance = 1e-9)
   vb <- verifier_poids_psdrf(b)
@@ -152,4 +154,51 @@ test_that("blocs spatiaux : un site entier dans un bloc ; validation croisée et
   e <- erreurs_continues(d$y, cv$predit$y); e0 <- erreurs_continues(d$y, cv$nul$y)
   expect_lt(e[["rmse"]], e0[["rmse"]])
   expect_true(all(!is.na(cv$predit$y)))
+})
+
+test_that("lire_psdrf : table des essences en ISO-8859-1 lue en entier, quelle que soit la locale", {
+  d <- withr::local_tempdir()
+  # Table avec accents (latin1), un code sans nom latin, un code en double.
+  ess <- c('"Species","SpName"', '"CHE","Quercus petraea"', '"ALF","Sorbus latifolia (alisier de Fontainebleau, \u00e9)"',
+           '"F.D",NA', '"COR","Sorbus domestica"', '"COR","Cornus sp"', '"PIN","Pinus nigra (\u00e9\u00e8)"')
+  writeBin(iconv(paste0(paste(ess, collapse = "\n"), "\n"), "UTF-8", "latin1", toRaw = TRUE)[[1]],
+           file.path(d, "SpeciesCode.csv"))
+  writeLines(c("NumSite,NumPlot,Species,Diam1,Diam2,Dist,Coppice,Nha,Gha",
+               "1,1,CHE,20,NA,5,f,31.83,1", "1,1,PIN,40,40,5,f,17.9,2.25", "1,1,F.D,10,NA,5,t,31.83,0.25",
+               "1,1,CORM,12,NA,5,f,31.83,0.36", "1,1,IND,15,NA,5,f,31.83,0.56", "1,1,COR,9,NA,5,f,31.83,0.2"),
+             file.path(d, "Trees.csv"))
+  writeLines(c("NumSite,NumPlot,YearMeasure", "1,1,2015"), file.path(d, "Plots.csv"))
+  lire <- function() lire_psdrf(d)
+  ps <- lire()
+  expect_equal(nrow(ps$essences), 6L)
+  expect_true(grepl("\u00e9", ps$essences$SpName[ps$essences$Species == "ALF"]))
+  expect_equal(ps$arbres$groupe, c("feuillus", "resineux", "feuillus", "feuillus", NA, "feuillus"))
+  expect_equal(ps$arbres$nom_latin[6], "Sorbus domestica")   # COR en double : première ligne
+  # Locale non UTF-8 : même résultat (la lecture ne dépend pas de la locale).
+  ancien <- Sys.getlocale("LC_CTYPE")
+  ok <- suppressWarnings(Sys.setlocale("LC_CTYPE", "C"))
+  if (nzchar(ok)) {
+    on.exit(Sys.setlocale("LC_CTYPE", ancien), add = TRUE)
+    psc <- lire()
+    expect_equal(nrow(psc$essences), 6L)
+    expect_equal(psc$arbres$groupe, ps$arbres$groupe)
+  }
+  # Un fichier absent arrête la lecture.
+  unlink(file.path(d, "Plots.csv"))
+  expect_erreur(lire_psdrf(d), "fichiers PSDRF absents")
+})
+
+test_that("métriques d'un ensemble de cellules : valeurs, hauteurs négatives, vide", {
+  m <- metriques_mnh_placette(c(-1, 0, 4, 10, 20), quantiles = 0.5, seuils_couvert_m = c(2, 10))
+  expect_equal(names(m), c("h_moy", "h_sd", "h_q50", "h_max", "couvert_2", "couvert_10"))
+  expect_equal(m[["h_moy"]], 34 / 5)          # -1 ramené à 0
+  expect_equal(m[["h_q50"]], 4)
+  expect_equal(m[["h_max"]], 20)
+  expect_equal(m[["couvert_2"]], 3 / 5)
+  expect_equal(m[["couvert_10"]], 2 / 5)
+  expect_equal(m[["h_sd"]], stats::sd(c(0, 0, 4, 10, 20)))
+  expect_equal(metriques_mnh_placette(5)[["h_sd"]], 0)
+  vide <- metriques_mnh_placette(numeric(0))
+  expect_true(all(is.na(vide)))
+  expect_equal(names(vide), names(metriques_mnh_placette(1)))
 })
