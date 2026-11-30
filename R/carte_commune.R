@@ -37,7 +37,8 @@ part_lidar_pixels <- function(gabarit, dalles) {
 #'   `function(dalle, dossier, champ)` rend le chemin du fichier ; `function(npl, mnt, bas_m,
 #'   classes)` rend les cellules.
 #' @return Liste : `aoi`, `resultat`, `livrables`, `rapport` (chemin ou `NULL`), `surfaces`
-#'   (data.frame : `categorie`, `ha`, `pixels`), `temps` (secondes).
+#'   (data.frame : `categorie`, `libelle`, `pixels`, `ha`), `surfaces_classes` et `classes_diametre`
+#'   (classe de diamètre indicative, [classe_diametre_indicative()]), `temps` (secondes).
 #' @export
 carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL, rapport = TRUE,
                           max_dalles = NULL, lire = lire_wfs_sf, bas_m = 2,
@@ -81,9 +82,20 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
             "Aucune validation : pas de placette ; contrôle de cohérence seulement.")
   v <- variables_structure_ifn(st, g, bdf, aoi = aoi, dalles = dalles, conf = conf, marge_seuil = marge_seuil,
                                part_lidar = part, declarations = decl)
+  # Classe de diamètre indicative de l'arbre dominant : couche à part, ne change pas le type.
+  cd <- classe_diametre_indicative(v, conf)
+  attr(v, "declarations") <- c(attr(v, "declarations"), attr(cd, "declarations"))
   res <- executer_chaine_fournie(v, conf)
+  # Contrôle de cohérence : « forêt ouverte » de la BD Forêt contre les types *-FO du LiDAR.
+  ct <- controle_foret_ouverte(res$carte)
+  res$fiche_validation$controle <- ct
+  res$fiche_validation$declarations <- c(res$fiche_validation$declarations, sprintf(
+    paste0("Contr\u00f4le de coh\u00e9rence (pas une validation) : le poste For\u00eat ouverte de la BD For\u00eat V2 croise les types ",
+           "en for\u00eat ouverte du LiDAR sur %d pixels de for\u00eat typ\u00e9s, accord %s."),
+    ct$n, fmt_pourcent(ct$accord)))
   livrables <- file.path(sortie, "livrables")
   ecrire_livrables(res, livrables, taille_pixel = 26.6)
+  surf_classes <- ecrire_classe_diametre(cd, res, livrables)
   c <- res$carte
   cat_pixel <- ifelse(!is.na(c$type), c$type, ifelse(c$hors_foret, "hors_foret",
                 ifelse(c$sans_lidar, "sans_lidar", ifelse(c$sans_structure, "sans_structure", "sans_type"))))
@@ -103,5 +115,6 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
                            etiquette_types = NULL, configuration = configuration, ser = aoi$ser, calibre = FALSE)
   }
   list(aoi = aoi, resultat = res, livrables = livrables, rapport = html, surfaces = surfaces,
+       surfaces_classes = surf_classes, classes_diametre = cd,
        temps = proc.time()[["elapsed"]] - t0)
 }

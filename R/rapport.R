@@ -72,7 +72,8 @@ parts_types <- function(raster, table) {
     data.frame(valeur = sort(unique(v)), code = as.character(sort(unique(v))),
                libelle = "", stringsAsFactors = FALSE)
   n <- vapply(corr$valeur, function(k) sum(v == k), numeric(1))
-  data.frame(code = corr$code, libelle = corr$libelle, pixels = n,
+  ha_pixel <- prod(terra::res(r)) / 1e4
+  data.frame(code = corr$code, libelle = corr$libelle, pixels = n, ha = n * ha_pixel,
              part = if (length(v)) n / length(v) else NA_real_, stringsAsFactors = FALSE)
 }
 
@@ -97,7 +98,13 @@ resume_drapeaux <- function(dossier) {
   }
   if (length(sortie) == 0) return(data.frame(couche = character(), drapeau = character(),
                                              pixels = numeric(), part = numeric()))
-  do.call(rbind, unname(sortie))
+  out <- do.call(rbind, unname(sortie))
+  # Chaîne IFN : les drapeaux propres au gabarit H10 (précomptage, gros bois, part de petits
+  # bois, hauteur potentielle) n'ont pas d'objet ici, ils ne sont pas listés.
+  if (chaine_ifn(dossier)) {
+    out <- out[!(out$couche %in% c("non_precomptable", "gb_interim", "part_pb_absente", "hp_incertaine")), , drop = FALSE]
+  }
+  out
 }
 
 # Vrai si les livrables viennent de la chaîne « structure IFN par LiDAR et BD Forêt, sans ONF
@@ -157,7 +164,7 @@ etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
           else "Sortie de la cl\u00e9 appliqu\u00e9e aux variables mod\u00e9lis\u00e9es ; non confront\u00e9e \u00e0 des relev\u00e9s ind\u00e9pendants."),
     ligne("Appartenance au type", prov,
           "Non calibr\u00e9e : ce n'est pas une probabilit\u00e9 (arbitrage C12) ; \u00e0 lire en ordre, pas en valeur."),
-    if (ifn) ligne("Seuils de la cl\u00e9 (couvert, sous-\u00e9tage, composition)", mesure,
+    if (ifn) ligne("Seuils de la cl\u00e9 (couvert, sous-\u00e9tage, composition)", "repris de la source",
                    "Seuils de la m\u00e9thodologie IFN 2023 (p. 10, 28, 32), repris tels quels ; leur transposition au pixel est approch\u00e9e (ADR 0018).")
     else ligne("Seuils de la cl\u00e9 (diam\u00e8tre, couvert, hauteur)", prov,
           "Seuils par r\u00e9f\u00e9rentiel (ADR 0007), certains encore provisoires dans la configuration."),
@@ -213,7 +220,7 @@ limites_rapport <- function(dossier, demo = FALSE, configuration = NULL, ser = "
   if (!is.na(h)) lim <- c(lim, paste0("Hors cl\u00e9 : ", pct(h), " des pixels ne correspondent \u00e0 aucun type de la cl\u00e9."))
   e <- part("entre_deux")
   if (!is.na(e)) lim <- c(lim, paste0("Entre deux types : ", pct(e), " des pixels, o\u00f9 le second type est presque aussi plausible que le premier."))
-  hp <- part("hp_incertaine")
+  hp <- if (chaine_ifn(dossier)) NA_real_ else part("hp_incertaine")
   if (!is.na(hp)) lim <- c(lim, paste0("Hauteur potentielle incertaine sur ", pct(hp), " des pixels : les types qui en d\u00e9pendent y sont moins s\u00fbrs."))
   for (lg in seq_len(nrow(leg <- legendes_livrables(dossier, etiquette_types)))) {
     p <- parts_types(leg$raster[lg], leg$table[lg])

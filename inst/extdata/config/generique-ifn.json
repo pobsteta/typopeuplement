@@ -48,31 +48,34 @@
      "code": "futaie_reguliere_basse",
      "page": 28,
      "produite": false,
-     "raison": "définie par l'origine des tiges (franc pied) et un stade jeune, sans seuil de hauteur : non vu par le LiDAR"
+     "raison": "définie par l'origine des tiges (franc pied) et un stade jeune, sans seuil de hauteur : non vu par le LiDAR",
+     "rangee_dans": "non distinguée : rangée selon son sous-étage dans le type …-SANS (sous-étage < 25 %) ou …-AVEC (sous-étage ≥ 25 %), sans traitement particulier"
     },
     {
      "code": "autre_peuplement_regulier_bas",
      "page": 28,
      "produite": false,
-     "raison": "définie par l'origine des tiges (rejet) : non vu par le LiDAR"
+     "raison": "définie par l'origine des tiges (rejet) : non vu par le LiDAR",
+     "rangee_dans": "non distinguée : rangée selon son sous-étage dans le type …-SANS (sous-étage < 25 %) ou …-AVEC (sous-étage ≥ 25 %), sans traitement particulier"
     },
     {
      "code": "structure_verticale_irreguliere",
      "page": 28,
      "produite": false,
-     "raison": "aucun seuil chiffré de régularité dans la méthodologie"
+     "raison": "aucun seuil chiffré de régularité dans la méthodologie",
+     "rangee_dans": "non distinguée : rangée selon son sous-étage dans le type …-SANS (sous-étage < 25 %) ou …-AVEC (sous-étage ≥ 25 %), sans traitement particulier"
     },
     {
      "code": "reguliere_haute_avec_sous_etage",
      "page": 28,
      "produite": true,
-     "regroupee_avec": "structure_verticale_irreguliere (non distinguée, répartie dans SV-SANS et SV-AVEC selon son sous-étage)"
+     "regroupee_avec": "types …-AVEC (partagés avec les modalités non produites quand leur sous-étage est ≥ 25 %)"
     },
     {
      "code": "reguliere_haute_sans_sous_etage",
      "page": 28,
      "produite": true,
-     "regroupee_avec": "futaie_reguliere_basse, autre_peuplement_regulier_bas (non distinguées : le LiDAR ne voit pas l'origine des tiges et la méthodologie ne chiffre pas « bas »)"
+     "regroupee_avec": "types …-SANS (partagés avec les modalités non produites quand leur sous-étage est < 25 %)"
     }
    ],
    "foret_ouverte": {
@@ -132,7 +135,7 @@
        "max": 0.4
       }
      ],
-     "source": "composition : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+     "source": "composition (IFN p. 32) : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
     },
     {
      "code": "FEU-SANS",
@@ -152,7 +155,7 @@
        "max": 0.25
       }
      ],
-     "source": "composition : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+     "source": "composition (IFN p. 32) : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
     },
     {
      "code": "FEU-AVEC",
@@ -172,7 +175,7 @@
        "min": 0.25
       }
      ],
-     "source": "composition : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+     "source": "composition (IFN p. 32) : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
     },
     {
      "code": "CON-FO",
@@ -189,7 +192,7 @@
        "max": 0.4
       }
      ],
-     "source": "composition : conifères ≥ 75 % ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+     "source": "composition (IFN p. 32) : conifères ≥ 75 % ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
     },
     {
      "code": "CON-SANS",
@@ -209,7 +212,7 @@
        "max": 0.25
       }
      ],
-     "source": "composition : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+     "source": "composition (IFN p. 32) : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
     },
     {
      "code": "CON-AVEC",
@@ -229,7 +232,7 @@
        "min": 0.25
       }
      ],
-     "source": "composition : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+     "source": "composition (IFN p. 32) : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
     },
     {
      "code": "MIX-FO",
@@ -246,7 +249,7 @@
        "max": 0.4
       }
      ],
-     "source": "composition : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+     "source": "composition (IFN p. 32) : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
     },
     {
      "code": "MIX-SANS",
@@ -266,7 +269,7 @@
        "max": 0.25
       }
      ],
-     "source": "composition : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+     "source": "composition (IFN p. 32) : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
     },
     {
      "code": "MIX-AVEC",
@@ -286,7 +289,7 @@
        "min": 0.25
       }
      ],
-     "source": "composition : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+     "source": "composition (IFN p. 32) : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
     },
     {
      "code": "NC-FO",
@@ -303,7 +306,7 @@
        "max": 0.4
       }
      ],
-     "source": "composition : BD Forêt sans couvert arboré : structure seule ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+     "source": "composition : poste sans composition de la BD Forêt V2 (descriptif de contenu, janvier 2016, p. 9 et 13) : structure seule ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
     },
     {
      "code": "NC-SANS",
@@ -323,7 +326,7 @@
        "max": 0.25
       }
      ],
-     "source": "composition : BD Forêt sans couvert arboré : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+     "source": "composition : poste sans composition de la BD Forêt V2 (descriptif de contenu, janvier 2016, p. 9 et 13) : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
     },
     {
      "code": "NC-AVEC",
@@ -343,7 +346,7 @@
        "min": 0.25
       }
      ],
-     "source": "composition : BD Forêt sans couvert arboré : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+     "source": "composition : poste sans composition de la BD Forêt V2 (descriptif de contenu, janvier 2016, p. 9 et 13) : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
     }
    ]
   },
@@ -355,7 +358,87 @@
    "grappe_cote_m / placettes_min_par_type / transition_demi_largeur_m / graine": "paramètres de la chaîne (validation, bande de transition), inutilisés ici",
    "variables_milieu": "unique entrée de la hauteur potentielle, non utilisée par cette clé"
   },
-  "licence": "Seuils de la méthodologie IFN 2023 : © IGN 2023, reproduction autorisée à des fins non commerciales (p. 2 du document), ce n'est pas la Licence Ouverte. BD Forêt V2 : licence non vérifiée."
+  "licence": "Seuils de la méthodologie IFN 2023 : © IGN 2023, reproduction autorisée à des fins non commerciales (p. 2 du document), ce n'est pas la Licence Ouverte. BD Forêt V2 : licence non vérifiée.",
+  "diametre_indicatif": {
+   "titre": "classe de diamètre estimée de l'arbre dominant, indicative, non validée",
+   "avertissement": "Ce n'est PAS la répartition PB/BM/GB du peuplement : arbres dominants seuls, diamètre estimé par relation hauteur-diamètre ; les petits bois sous couvert restent invisibles. La limite BM/GB est très incertaine. Ne change pas le type de peuplement.",
+   "relation": {
+    "source": "Fortin M., Van Couwenberghe R., Perez V., Piedallu C. (2019), Annals of Forest Science 76:1, doi:10.1007/s13595-018-0784-9, équations 1 et 2 (p. 5) : h = 1,3 + A·ln(D+1) + B·ln²(D+1), IFN 2005-2015, 44 essences",
+    "coefficients": "bibliothèque lerfobforesttools (CWFC-CCFB), commit 1875a4acc6694f62d7b1411c7f7c94cf3713e1b2, LGPL-3.0 ; copie dans inst/extdata/hd_fortin2019/",
+    "diametre_min_cm": 7.5,
+    "diametre_max_cm": 150,
+    "effet_aleatoire_placette": 0
+   },
+   "bornes_cm": {
+    "feuillus": {
+     "pb_min": 17.5,
+     "bm_min": 27.5,
+     "gb_min": 47.5
+    },
+    "resineux": {
+     "pb_min": 17.5,
+     "bm_min": 27.5,
+     "gb_min": 42.5
+    },
+    "sous_pb": "non classé (diamètre < 17,5 cm : hors capital PB, BM, GB)",
+    "source": "CRPF Bourgogne et AFI, Mozziconacci et Vanstaevel (2006), Le traitement irrégulier des chênaies de Bourgogne, glossaire « Catégories de diamètre », p. 61 ; fiches CNPF et FORESPIR EFOROWN 13.d et 13.e (17,5 / 27,5 / 47,5 feuillus, 42,5 résineux) ; décision de Pascal du 2026-11-30. Ce ne sont pas les catégories de l'IFN (7,5 / 22,5 / 47,5 / 67,5, méthodologie 2023 p. 23)."
+   },
+   "essences_substitution": {
+    "note": "Essence de la BD Forêt V2 (attribut essence) vers essence du modèle ; à défaut, l'essence par défaut de la composition. Choix de substitution : hypothèse, pas une mesure.",
+    "Chênes décidus": "Quercus petraea",
+    "Hêtre": "Fagus sylvatica",
+    "Feuillus": "Quercus petraea",
+    "Pin sylvestre": "Pinus sylvestris",
+    "Pin laricio, pin noir": "Pinus nigra",
+    "Pins mélangés": "Pinus sylvestris",
+    "Conifères": "Pinus sylvestris",
+    "Mixte": "Quercus petraea"
+   },
+   "essence_par_composition": {
+    "feuillu": "Quercus petraea",
+    "mixte": "Quercus petraea",
+    "conifere": "Pinus sylvestris"
+   },
+   "groupe_de_bornes": {
+    "feuillu": "feuillus",
+    "mixte": "feuillus",
+    "conifere": "resineux"
+   },
+   "covariables": {
+    "indice_social": {
+     "valeur": 1.3,
+     "note": "arbre dominant : D/Dg > 1 ; valeur de l'exemple « arbre dominant » du rapport de l'acquéreur (§ 2.6), hypothèse non mesurée"
+    },
+    "coupe": {
+     "valeur": 0,
+     "note": "pas de coupe récente supposée (hypothèse)"
+    },
+    "par_essence": {
+     "note": "surface terrière moyenne des placettes (G, m²/ha) prise pour G des autres arbres, et pente moyenne (%), du tableau 2 de Fortin et al. (2019), p. 5 ; hypothèses, pas des mesures de Couchey",
+     "Quercus petraea": {
+      "G_autres": 25.7,
+      "pente": 14
+     },
+     "Fagus sylvatica": {
+      "G_autres": 28.8,
+      "pente": 26
+     },
+     "Pinus sylvestris": {
+      "G_autres": 25.9,
+      "pente": 25
+     },
+     "Pinus nigra": {
+      "G_autres": 23.1,
+      "pente": 30
+     }
+    },
+    "climat": {
+     "fichier": "hd_fortin2019/climat_points_bourgogne.csv",
+     "note": "température et précipitations de mars à septembre, 1961-1990 (Piedallu et al. 2013) : point du fichier de la bibliothèque le plus proche du centre de l'AOI, lu et non supposé",
+     "distance_max_km": 100
+    }
+   }
+  }
  },
  "ser": {
   "A11": {},

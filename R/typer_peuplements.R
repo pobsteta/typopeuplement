@@ -305,6 +305,8 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   corr <- correspondance_types(resultat$cle, c(carte$type, carte$type_second))
   xy <- centres_pixels(carte, taille_pixel)
 
+  ifn <- !is.null(resultat$fiche_validation$description_chaine)
+  if (ifn) carte$appartenance <- carte$proba  # C12 : « appartenance » ; `proba` reste dans la carte CSV (compatibilité)
   types <- data.frame(
     type = match(carte$type, corr$code),
     proba = carte$proba,
@@ -326,9 +328,17 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
                     "couverture_partielle", "part_retours_sous_s1")) {
     if (drapeau %in% names(carte)) confiance[[drapeau]] <- as.numeric(carte[[drapeau]])
   }
+  # Chaîne IFN : la couche d'appartenance porte son vrai nom (arbitrage C12) ; la colonne `proba`
+  # reste dans carte_types.csv pour tout lecteur existant.
+  if (ifn) names(types)[names(types) == "proba"] <- "appartenance"
   couches <- list(types.tif = types, variables.tif = variables, confiance.tif = confiance)
   for (f in names(couches)) {
     r <- raster_couches(xy, couches[[f]], taille_pixel, crs, gabarit)
+    if (ifn) {
+      terra::metags(r) <- c(TITRE = paste0("Type g\u00e9n\u00e9rique national (structure IFN), non calibr\u00e9 pour la SER ", resultat$ser),
+                            CALIBRATION = paste0("non calibr\u00e9 pour la SER ", resultat$ser),
+                            APPARTENANCE = "l'appartenance n'est pas une probabilit\u00e9 (arbitrage C12)")
+    }
     terra::writeRaster(r, file.path(dossier, f), overwrite = TRUE)
   }
   # Composition (IFN p. 32), classe lue dans la BD Forêt : couche à part, valeurs 1 à 3.

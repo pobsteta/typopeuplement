@@ -227,9 +227,10 @@ classer_bdforet <- function(x, y, bdforet) {
            ifelse(grepl("feuillus", g11), "feuillu",
            ifelse(grepl("conif", g11), "conifere",
            ifelse(grepl("mixte", g11), "mixte", NA_character_))))
+  ess <- if ("essence" %in% names(bdf)) as.character(bdf$essence)[idx] else rep(NA_character_, length(idx))
   data.frame(foret = est_foret, composition = compo,
              ouverte_bdforet = !is.na(g11) & grepl("^For.t ouverte", g11), tfv_g11 = g11,
-             stringsAsFactors = FALSE)
+             essence = ess, stringsAsFactors = FALSE)
 }
 
 #' Variables de la chaîne : structure IFN, masque forêt de la BD Forêt
@@ -309,6 +310,8 @@ variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dal
   out$composition_code <- ifelse(!cl$foret, NA_real_, c(feuillu = 1, conifere = 2, mixte = 3)[cl$composition])
   out$composition_code[cl$foret & is.na(out$composition_code)] <- 0
   out$tfv_g11 <- cl$tfv_g11
+  out$essence <- cl$essence
+  out$ouverte_bdforet <- cl$ouverte_bdforet
   out$hors_foret <- !cl$foret
   out$sans_structure <- cl$foret & !out$sans_lidar & out$couvert_absolu < seuil_ouverte
   out$typable_ifn <- cl$foret & !out$sans_lidar & !out$sans_structure
@@ -371,4 +374,31 @@ declarations_structure_ifn <- function(v, conf, marge_seuil = 0.02) {
     sprintf("Couverture LiDAR partielle (moins de la moiti\u00e9 du pixel vue, couvert rapport\u00e9 \u00e0 la part vue) : %s des pixels de l'AOI.", pc(v$couverture_partielle)),
     paste0("Composition : feuillu, conif\u00e8re ou mixte d'apr\u00e8s le poste de la BD For\u00eat V2, rendue dans composition.tif ; ",
            "les pixels sans composition (forêt sans couvert arbor\u00e9) n'ont pas de classe."))
+}
+
+#' Contrôle de cohérence : « forêt ouverte » de la BD Forêt contre les types en forêt ouverte du LiDAR
+#'
+#' Croise, sur les pixels de forêt typés, le poste « Forêt ouverte » de la BD Forêt V2
+#' (`ouverte_bdforet`) avec les types `*-FO` du LiDAR (couvert absolu de 10 % à 40 %). Les deux
+#' sources sont indépendantes (photo-interprétation de la BD Forêt, nuage de points) mais ne
+#' décrivent pas la même date ni la même unité (50 ares contre 707 m²) : c'est un **contrôle de
+#' cohérence, pas une validation**. Rend la table de contingence, l'accord (part des pixels où
+#' les deux disent la même chose) et le V de Cramér.
+#'
+#' @param carte `carte` d'un résultat de [executer_chaine_fournie()] (colonnes `type`,
+#'   `ouverte_bdforet`).
+#' @return Liste comme [controle_coherence()], plus `accord` (0 à 1) et `n`.
+#' @export
+controle_foret_ouverte <- function(carte) {
+  verifier_colonnes(carte, c("type", "ouverte_bdforet"), "la carte")
+  ok <- !is.na(carte$type)
+  lidar <- ifelse(grepl("-FO$", carte$type), "ouverte (LiDAR)", "ferm\u00e9e (LiDAR)")
+  bdf <- ifelse(carte$ouverte_bdforet %in% TRUE, "ouverte (BD For\u00eat)", "ferm\u00e9e (BD For\u00eat)")
+  ct <- controle_coherence(ifelse(ok, lidar, NA), bdf, "BD For\u00eat V2, poste For\u00eat ouverte")
+  t <- unclass(ct$tableau)
+  case <- function(l, c) if (l %in% rownames(t) && c %in% colnames(t)) t[l, c] else 0
+  ct$accord <- if (ct$n > 0) {
+    (case("ouverte (LiDAR)", "ouverte (BD For\u00eat)") + case("ferm\u00e9e (LiDAR)", "ferm\u00e9e (BD For\u00eat)")) / ct$n
+  } else NA_real_
+  ct
 }

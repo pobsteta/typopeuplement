@@ -183,9 +183,11 @@ fiche_en_markdown <- function(fiche) {
     m <- unclass(as.matrix(ct$tableau))
     lignes <- c(lignes,
                 paste0("## Contr\u00f4le de coh\u00e9rence avec ", ct$reference), "",
-                "Contr\u00f4le de coh\u00e9rence, **pas une validation** : la couche du producteur ne d\u00e9crit pas les m\u00eames types.",
+                if (is.null(fiche$description_chaine)) "Contr\u00f4le de coh\u00e9rence, **pas une validation** : la couche du producteur ne d\u00e9crit pas les m\u00eames types."
+                else "Contr\u00f4le de coh\u00e9rence, **pas une validation** : les deux sources ne d\u00e9crivent ni la m\u00eame date ni la m\u00eame unit\u00e9 (50 ares contre 707 m\u00b2).",
                 "",
                 paste0("- Pixels : ", ct$n),
+                if (!is.null(ct$accord)) paste0("- Accord (m\u00eame verdict ouverte ou ferm\u00e9e) : ", fmt_pourcent(ct$accord)),
                 paste0("- V de Cram\u00e9r : ", fmt_nombre(ct$v_cramer)), "",
                 paste0("| type \\ ", ct$reference, " | ", paste(colnames(m), collapse = " | "), " |"),
                 paste0(strrep("|---", ncol(m) + 1), "|"))

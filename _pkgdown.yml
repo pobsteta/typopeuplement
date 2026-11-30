@@ -46,6 +46,16 @@ reference:
     contents:
       - aoi_commune
       - carte_commune
+      - classe_diametre
+      - classe_diametre_indicative
+      - climat_hd
+      - coefficients_hd
+      - controle_foret_ouverte
+      - diametre_hd
+      - ecrire_classe_diametre
+      - essence_hd
+      - hauteur_hd
+      - sigma_hauteur_hd
       - phrase_parts_ser
       - contour_commune
       - ser_de_aoi

@@ -46,7 +46,8 @@ sont alors \code{sans_lidar}).}
 }
 \value{
 Liste : \code{aoi}, \code{resultat}, \code{livrables}, \code{rapport} (chemin ou \code{NULL}), \code{surfaces}
-(data.frame : \code{categorie}, \code{ha}, \code{pixels}), \code{temps} (secondes).
+(data.frame : \code{categorie}, \code{libelle}, \code{pixels}, \code{ha}), \code{surfaces_classes} et \code{classes_diametre}
+(classe de diamètre indicative, \code{\link[=classe_diametre_indicative]{classe_diametre_indicative()}}), \code{temps} (secondes).
 }
 \description{
 Refait la carte d'une commune depuis son code INSEE : contour Admin Express (\code{\link[=aoi_commune]{aoi_commune()}}),

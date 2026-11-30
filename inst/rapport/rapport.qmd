@@ -26,6 +26,8 @@ execute:
 # (`params$dossier`) et les tables ecrites par tables_rapport() (`params$tables`) ; il ne
 # depend pas du paquet et ne calcule rien de nouveau. Rasters en Lambert-93 (EPSG:2154),
 # x = est, y = nord, en metres. Une carte par figure : le titre et les axes ne se chevauchent pas.
+options(OutDec = ",")  # une seule notation décimale : la virgule
+pc <- function(x) paste0(formatC(100 * x, format = "f", digits = 1, decimal.mark = ","), " %")
 dossier <- params$dossier
 tables <- params$tables
 demo <- isTRUE(params$demo)
@@ -97,9 +99,47 @@ for (id in legendes) {
 for (id in legendes) {
   cat("\n**", titre_legende(id), " : part des pixels par type**\n\n", sep = "")
   p <- lire(paste0("parts_", id, ".csv"))
-  p$part <- sprintf("%.1f %%", 100 * p$part)
+  p$part <- pc(p$part)
+  if ("ha" %in% names(p)) p$ha <- formatC(p$ha, format = "f", digits = 1, decimal.mark = ",")
+  names(p)[names(p) == "ha"] <- "surface (ha)"
   print(tab(p))
   cat("\n")
+}
+```
+
+## Classe de diamètre indicative (non validée)
+
+```{r}
+#| results: asis
+if (file.exists(file.path(dossier, "classe_diametre.tif"))) {
+  cat("> **Indicatif, non validé : classe de diamètre estimée de l'arbre dominant.** Arbres dominants seuls, diamètre estimé par une relation hauteur-diamètre (Fortin et al. 2019, IFN) inversée à partir de la hauteur de référence LiDAR. **Ce n'est pas la répartition PB/BM/GB du peuplement** : les petits bois sous couvert restent invisibles. La limite BM/GB est très incertaine. Cette couche ne change pas le type de peuplement ; ses hypothèses sont dans la fiche de validation.\n")
+} else cat("Pas de couche de classe de diamètre dans ces livrables.\n")
+```
+
+```{r}
+#| label: carte-classe-diametre
+#| fig-height: 5.5
+#| fig-width: 8
+f <- file.path(dossier, "classe_diametre.tif")
+if (file.exists(f)) {
+  cd <- terra::rast(f)
+  cl <- cd[["classe"]]
+  levels(cl) <- data.frame(valeur = 0:3, classe = c("non classé", "PB", "BM", "GB"))
+  carte(cl, "Classe de diamètre de l'arbre dominant (indicatif, non validé)",
+        col = c("grey80", "khaki", "darkolivegreen3", "darkgreen"))
+  carte(cd[["probabilite"]], "Probabilité de rester dans la classe (incertitude ; faible = près d'une borne)",
+        range = c(0, 1), col = grDevices::hcl.colors(50, "YlGnBu"))
+}
+```
+
+```{r}
+fs <- file.path(dossier, "surface_classe_diametre.csv")
+if (file.exists(fs)) {
+  sf_ <- utils::read.csv(fs, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+  sf_$part <- pc(sf_$part)
+  sf_$ha <- formatC(sf_$ha, format = "f", digits = 1, decimal.mark = ",")
+  names(sf_) <- c("Classe", "Libellé", "Pixels", "Surface (ha)", "Part des pixels classés")
+  tab(sf_)
 }
 ```
 
@@ -113,7 +153,8 @@ d'appartenance du pixel au type retenu ; elle n'est pas calibrée.
 #| fig-height: 5.5
 #| fig-width: 8
 t1 <- terra::rast(file.path(dossier, "types.tif"))
-if ("proba" %in% names(t1)) carte(t1[["proba"]], "Appartenance au type retenu (non calibrée)", range = c(0, 1))
+nm_app <- intersect(c("appartenance", "proba"), names(t1))[1]
+if (!is.na(nm_app)) carte(t1[[nm_app]], "Appartenance au type retenu (non calibrée)", range = c(0, 1))
 dr <- lire("drapeaux.csv")
 if (!is.null(dr) && nrow(dr) > 0) for (k in seq_len(nrow(dr))) {
   couche <- dr$couche[k]
@@ -134,7 +175,7 @@ if (!is.null(dr) && nrow(dr) > 0) for (k in seq_len(nrow(dr))) {
 
 ```{r}
 if (!is.null(dr)) {
-  dr$part <- sprintf("%.1f %%", 100 * dr$part)
+  dr$part <- pc(dr$part)
   tab(dr[, c("drapeau", "pixels", "part")], col.names = c("Drapeau", "Pixels", "Part des pixels (médiane pour la part des retours)"))
 }
 ```

@@ -631,7 +631,8 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
   absentes_onf <- attr(variables, "couches_absentes")
   sans_onf <- !is.null(absentes_onf) && nrow(absentes_onf) > 0
   masque_foret <- "hors_foret" %in% names(variables)
-  if (sans_onf) declarations <- c(declarations, declarations_sans_onf(absentes_onf, masque_foret))
+  chaine_ifn <- !is.null(attr(variables, "description_chaine"))
+  if (sans_onf) declarations <- c(declarations, declarations_sans_onf(absentes_onf, masque_foret, chaine_ifn))
   declarations <- c(declarations, as.character(attr(variables, "declarations")))
 
   non_prec <- if ("non_precomptable" %in% names(variables)) {
@@ -648,7 +649,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
   pb_absente <- if ("part_pb_absente" %in% names(variables)) {
     as.logical(variables$part_pb_absente) %in% TRUE
   } else if ("part_pb" %in% names(variables)) is.na(variables$part_pb) else rep(TRUE, n)
-  if (any(pb_absente)) {
+  if (any(pb_absente) && !chaine_ifn) {
     declarations <- c(declarations, paste0(
       "part_pb absente du jeu : ses conditions sont neutralis\u00e9es (drapeau part_pb_absente)."))
   }
@@ -710,7 +711,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
     } else NULL, mhp$facteur)
   }
   if (is.null(milieu)) {
-    declarations <- c(declarations, paste0(
+    if (!chaine_ifn) declarations <- c(declarations, paste0(
       "Hauteur potentielle vide et signal\u00e9e partout (milieu non fourni) : ",
       "rapport_h neutralis\u00e9 dans la cl\u00e9."))
   } else if (is.null(mhp)) {
@@ -803,7 +804,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
     } else NULL
     gardees <- intersect(c("G", "part_resineux", "part_pb", "part_bm", "part_gb", "N", "h_dom",
                            "couvert", "famille", "typo_etage", "couvert_absolu", "sous_etage_rel",
-                           "composition", "tfv_g11"), names(variables))
+                           "composition", "composition_code", "tfv_g11", "essence", "ouverte_bdforet"), names(variables))
     morceaux <- list(data.frame(i = variables$i, j = variables$j), xy, tout,
                      as.data.frame(variables)[, gardees, drop = FALSE],
                      hp[, c("h_pot", "hpot", "h_pot_sd", "rapport_h", "hp_incertaine", "sd_arbres")],
@@ -879,7 +880,13 @@ declarations_repartition <- function(types, hors_cle) {
 }
 
 # Déclarations de la fiche pour les couches de l'ONF absentes : une phrase par couche.
-declarations_sans_onf <- function(absentes, masque_foret = FALSE) {
+declarations_sans_onf <- function(absentes, masque_foret = FALSE, chaine_ifn = FALSE) {
+  if (chaine_ifn) {
+    # La clé générique ne cite aucune variable de l'ONF : on dit seulement d'où viennent h_dom et couvert.
+    return(c("Aucune couche de l'ONF n'est utilis\u00e9e (drapeau sans_onf) : la hauteur et le couvert viennent du nuage de points LiDAR HD ; la cl\u00e9 g\u00e9n\u00e9rique ne cite aucune variable de l'ONF.",
+             sprintf("Couche ONF remplac\u00e9e : %s (%s), par %s.", absentes$fichier[!is.na(absentes$remplacement)],
+                     absentes$variable[!is.na(absentes$remplacement)], absentes$remplacement[!is.na(absentes$remplacement)])))
+  }
   lignes <- ifelse(is.na(absentes$remplacement),
                    sprintf("Couche ONF absente : %s (%s), rien ne la remplace ; ses conditions sont neutralis\u00e9es.",
                            absentes$fichier, absentes$variable),

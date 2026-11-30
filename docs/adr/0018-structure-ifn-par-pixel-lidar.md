@@ -47,7 +47,7 @@ Le type de chaque pixel croise la composition (p. 32 : feuillu, conifère, mixte
 - **Futaie régulière basse** et **autre peuplement régulier bas** : la méthodologie les distingue par l'origine des tiges (franc pied ou rejet), invisible au LiDAR, et ne donne aucun seuil de hauteur pour « bas » (p. 28).
 - **Structure verticale irrégulière** : aucun critère chiffré de régularité (p. 28).
 
-Conséquence : une forêt fermée sans sous-étage est rendue « sans sous-étage » (structure `SANS`), qui **regroupe** la régulière haute sans sous-étage et, selon son sous-étage, le régulier bas non distingué ; une forêt fermée avec sous-étage est rendue « avec sous-étage » (`SV-AVEC`), qui regroupe la régulière haute avec sous-étage. L'irrégulière, **non distinguée**, est répartie dans les deux types selon son sous-étage : elle n'est pas rangée d'office dans `SV-AVEC`. Un jeune peuplement de 4 m est donc « sans sous-étage », pas « bas ». Aucun seuil n'est inventé pour les séparer.
+Conséquence : les trois modalités non produites (futaie régulière basse, autre peuplement régulier bas, structure verticale irrégulière) ne sont pas distinguées, et **aucune n'a de traitement particulier** : un peuplement de l'une de ces modalités est rangé selon son seul sous-étage, dans le type `…-SANS` (sous-étage inférieur à 25 %) ou `…-AVEC` (sous-étage de 25 % ou plus), avec ou sans sous-étage de la même façon. Un jeune peuplement de 4 m sans sous-étage est donc « sans sous-étage », pas « bas ». Le JSON dit la même chose (`rangee_dans`).
 
 ## Outil de nuage : écart à l'ADR 0016
 

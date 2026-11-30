@@ -37,3 +37,9 @@ IGN, *BD Forêt version 2.0, descriptif de contenu*, janvier 2016 (sélection : 
 ## Type combiné de la clé (décision de Pascal, 2026-11-29)
 
 Le type d'un pixel croise la composition (p. 32) et la structure (p. 10 et 28) : feuillu, conifère ou mixte, chacun en forêt ouverte, fermée sans sous-étage ou fermée avec sous-étage : 9 types, plus 3 types de structure seule quand la composition n'est pas classée. Les pages de chaque type sont dans `inst/extdata/config/generique-ifn.json` (champ `source`).
+
+## Classe de diamètre indicative (ADR 0019, proposée)
+
+- **Relation hauteur-diamètre** : Fortin et al. (2019), Annals of Forest Science 76:1, doi:10.1007/s13595-018-0784-9, éq. 1 et 2 (p. 5), tableau 2 (p. 5) pour les valeurs moyennes de G et de pente ; coefficients de la bibliothèque `lerfobforesttools` (commit 1875a4a, LGPL-3.0) dans `inst/extdata/hd_fortin2019/`. L'article est © INRA/Springer : on le cite, on ne le recopie pas.
+- **Bornes PB/BM/GB** (cm à 1,30 m) : feuillus 17,5 / 27,5 / 47,5 ; résineux GB à 42,5 ; sous 17,5 : non classé. CRPF Bourgogne et AFI, Mozziconacci et Vanstaevel (2006), *Le traitement irrégulier des chênaies de Bourgogne*, glossaire « Catégories de diamètre », p. 61 ; fiches CNPF et FORESPIR EFOROWN 13.d et 13.e ; décision de Pascal du 2026-11-30. Ce ne sont pas les catégories de l'IFN (méthodologie 2023, p. 23 : 7,5 / 22,5 / 47,5 / 67,5 cm, noms différents).
+- **Licence** : coefficients LGPL-3.0, compatibles avec une GPL-3 ; la mention d'origine est dans `inst/extdata/hd_fortin2019/LISEZ-MOI.md`.

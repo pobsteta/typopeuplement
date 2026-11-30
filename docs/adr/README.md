@@ -45,4 +45,5 @@ Les arbitrages eux-mêmes sont inscrits au journal (`pilotage/journal.md`, ligne
 
 | ADR | Sujet | Décision de Pascal |
 |---|---|---|
+| [0019](0019-classe-de-diametre-indicative.md) | Classe de diamètre indicative de l'arbre dominant (relation de Fortin et al. 2019) | décision de Pascal du 2026-11-30 (estimation tout de suite, modèle sur placettes ensuite) ; proposée, à valider |
 | [0018](0018-structure-ifn-par-pixel-lidar.md) | Structure IFN en pixels LiDAR : fidèle, approché, non produit | « IFN maintenant, CNPF ensuite » (2026-11-29, mission 019) ; ADR proposée, à valider |

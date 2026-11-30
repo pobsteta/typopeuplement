@@ -373,7 +373,16 @@ test_that("carte generique : composition et drapeaux dans les livrables, fiche j
   conf_tif <- terra::rast(file.path(dossier, "confiance.tif"))
   expect_true(all(c("hors_foret", "sans_lidar", "pres_du_seuil") %in% names(conf_tif)))
   expect_false("non_precomptable" %in% names(conf_tif) && max(terra::values(conf_tif[["non_precomptable"]]), na.rm = TRUE) > 0)
-  expect_match(readLines(file.path(dossier, "carte_types.csv"), n = 1), "composition")
+  expect_match(readLines(file.path(dossier, "carte_types.csv"), n = 1), "composition_code")
+  # Appartenance (C12) et metadonnees : la couche porte son vrai nom, le TIF dit « non calibre ».
+  tif <- terra::rast(file.path(dossier, "types.tif"))
+  expect_true("appartenance" %in% names(tif)); expect_false("proba" %in% names(tif))
+  expect_match(unname(terra::metags(tif)[["CALIBRATION"]]), "non calibr\u00e9 pour la SER C20")
+  expect_true("proba" %in% names(utils::read.csv(file.path(dossier, "carte_types.csv"), nrows = 1)))
+  # Messages sans objet pour la cle generique : absents de la fiche.
+  expect_false(any(grepl("Couche ONF absente|part_pb absente|Hauteur potentielle", decl)))
+  expect_true(any(grepl("Aucune couche de l'ONF", decl)))
+  expect_false(any(c("hp_incertaine", "non_precomptable", "gb_interim", "part_pb_absente") %in% resume_drapeaux(dossier)$couche))
   expect_true(all(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil") %in% etiquettes_drapeaux()$couche))
   expect_match(etiquettes_drapeaux()$drapeau[etiquettes_drapeaux()$couche == "hors_foret"], "BD For\u00eat V2")
 })
@@ -496,6 +505,10 @@ test_that("carte_commune() de bout en bout avec des lecteurs injectes, cache ind
   expect_true(all(file.exists(file.path(r$livrables, c("types.tif", "confiance.tif", "variables.tif", "composition.tif", "fiche_validation.md")))))
   expect_equal(sum(r$surfaces$ha), sum(r$surfaces$pixels) * 26.6^2 / 1e4)
   expect_true(any(grepl("^FEU-", r$surfaces$categorie)))
+  expect_true(file.exists(file.path(r$livrables, "classe_diametre.tif")))
+  expect_true(file.exists(file.path(r$livrables, "surface_classe_diametre.csv")))
+  expect_true(any(grepl("INDICATIVE, non valid", readLines(file.path(r$livrables, "fiche_validation.md"), encoding = "UTF-8"))))
+  expect_equal(nrow(r$classes_diametre), nrow(r$resultat$carte))
   expect_true(all(c("categorie", "libelle", "pixels", "ha") %in% names(r$surfaces)))
   fiche <- readLines(file.path(r$livrables, "fiche_validation.md"), encoding = "UTF-8")
   expect_true(any(grepl("SER de l'AOI : C20 .* %, C51", fiche)))
@@ -531,8 +544,27 @@ test_that("rapport non calibre : titre, fiche et phrases vraies pour la chaine I
   r <- carte_commune("21200", sortie, rapport = TRUE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
   html <- paste(readLines(r$rapport, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_match(html, "<title>[^<]*non calibr\u00e9 pour la SER C20")
-  for (faux in c("H0 du jeu ONF", "placettes de calibration", "viennent du producteur", "Niveau : producteur", "variables mod\u00e9lis\u00e9es", "diam\u00e8tre, couvert, hauteur", "GSM (H10)"))
+  for (faux in c("H0 du jeu ONF", "placettes de calibration", "viennent du producteur", "Niveau : producteur", "variables mod\u00e9lis\u00e9es", "diam\u00e8tre, couvert, hauteur", "GSM (H10)", "Hauteur potentielle incertaine", "Couche ONF absente", "part_pb absente"))
     expect_false(grepl(faux, html, fixed = TRUE), info = faux)
   expect_match(html, "hauteur de r\u00e9f\u00e9rence", ignore.case = TRUE)
   expect_match(html, "structure IFN")
+  expect_match(html, "Classe de diam\u00e8tre indicative")
+  expect_match(html, "indicatif, non valid\u00e9", ignore.case = TRUE)
+  expect_false(grepl("[0-9]\\.[0-9]+ %", gsub("<[^>]+>", "", html)))
+})
+
+test_that("borne de 10 % : le minimum de *-FO est inclus, juste en dessous aucun type", {
+  c1 <- lire_configuration(chemin_generique(), "C20")
+  v <- data.frame(composition_code = 1, couvert_absolu = c(0.1, 0.0999), sous_etage_rel = 0.3)
+  p <- appartenances_types(c1$cle, v)
+  expect_identical(names(p)[which.max(unlist(p[1, ]))], "FEU-FO")
+  expect_equal(attr(p, "hors_cle"), c(FALSE, TRUE))
+})
+
+test_that("controle de coherence : forêt ouverte de la BD Foret contre les types *-FO du LiDAR", {
+  carte <- data.frame(type = c("FEU-FO", "FEU-FO", "FEU-SANS", "MIX-AVEC", NA, "CON-FO"),
+                      ouverte_bdforet = c(TRUE, FALSE, FALSE, FALSE, TRUE, TRUE))
+  ct <- controle_foret_ouverte(carte)
+  expect_equal(ct$n, 5L)
+  expect_equal(ct$accord, 4 / 5)  # accords : FEU-FO/ouverte, FEU-SANS/fermee, MIX-AVEC/fermee, CON-FO/ouverte ; desaccord : FEU-FO/fermee
 })
