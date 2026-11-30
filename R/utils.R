@@ -80,6 +80,13 @@ arreter <- function(message) {
                  list(message = enc2utf8(message), call = NULL)))
 }
 
+# Message en UTF-8 préservé, comme `arreter()` : `message()` passe son texte par `gettext()`,
+# qui le retraduit dans l'encodage de la session (sous LC_ALL=C, « é » devient « <U+00E9> »).
+informer <- function(message) {
+  base::message(structure(class = c("simpleMessage", "message", "condition"),
+                          list(message = paste0(enc2utf8(message), "\n"), call = NULL)))
+}
+
 # Écrit des lignes de texte en UTF-8, octet pour octet, quelle que soit la locale.
 ecrire_lignes_utf8 <- function(lignes, chemin) {
   con <- file(chemin, open = "wb")
@@ -109,6 +116,25 @@ ecrire_csv_utf8 <- function(df, chemin) {
   ecrire_lignes_utf8(c(entete, corps), chemin)
 }
 
+# Lit un CSV écrit en UTF-8 sans dépendre de la locale : `encoding` marque les chaînes en UTF-8
+# sans les convertir (`fileEncoding` les convertirait vers la locale, et échoue sous LC_ALL=C).
+lire_csv_utf8 <- function(chemin, ...) {
+  utils::read.csv(chemin, encoding = "UTF-8", stringsAsFactors = FALSE, ...)
+}
+
+# Tris indépendants de la locale : ordre des octets (celui de C et C.UTF-8), quelle que soit la
+# collation de la session.
+trier <- function(x, ...) sort(x, method = "radix", ...)
+
+# Facteur dont les niveaux sont triés par octets (`factor()` trie selon la locale).
+facteur <- function(x) {
+  x <- as.character(x)
+  factor(x, levels = trier(unique(x[!is.na(x)])))
+}
+
+# Effectifs d'un vecteur, noms triés par octets (`table()` trie selon la locale).
+effectifs_tries <- function(x) table(facteur(x))
+
 # Étiquette (métadonnée) d'un raster, quelle que soit la forme que `terra::metags()` rend selon la
 # version de terra : vecteur nommé (terra 1.7) ou data.frame / matrice `layer`, `name`, `value`
 # (terra récent). `NA` si l'étiquette n'existe pas.
@@ -118,7 +144,15 @@ lire_metag <- function(r, nom) {
   if (is.data.frame(m) || is.matrix(m)) {
     m <- as.data.frame(m, stringsAsFactors = FALSE)
     i <- which(m$name == nom)
-    return(if (length(i)) as.character(m$value[i[1]]) else NA_character_)
+    return(if (length(i)) marquer_utf8(as.character(m$value[i[1]])) else NA_character_)
   }
-  if (nom %in% names(m)) as.character(unname(m[[nom]])) else NA_character_
+  if (nom %in% names(m)) marquer_utf8(as.character(unname(m[[nom]]))) else NA_character_
+}
+
+# GDAL rend les étiquettes en octets UTF-8 sans encodage déclaré : sous une locale non UTF-8,
+# R les lirait comme natives. On les déclare UTF-8 quand les octets sont valides.
+marquer_utf8 <- function(x) {
+  ok <- !is.na(x) & validUTF8(x)
+  Encoding(x[ok]) <- "UTF-8"
+  x
 }

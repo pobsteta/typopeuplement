@@ -27,4 +27,44 @@ Lâcher.
 
 ## Rendu
 
-(à remplir)
+Le 2026-11-30, par `dev`, branche `travail-023`.
+
+**Cause.** Les constantes chaînes accentuées du code R : sous `LC_ALL=C`, `pkgload` relit les
+sources en les retraduisant vers la locale, et « é » devient le texte `<U+00E9>` avant même
+d'être écrit. À cela s'ajoutaient des retraductions à l'écriture et à la lecture (`write.csv`,
+`writeLines`, `read.csv(fileEncoding = "UTF-8")`, `message()`, les paramètres que le paquet
+quarto écrit lui-même) et des tris selon la collation (`table()`, `factor()`, `sort()`).
+
+**Inventaire et corrections.**
+
+- Constantes chaînes non ASCII du code R réécrites en `\uXXXX` (valeurs vérifiées identiques,
+  fichier par fichier) : `carte_commune`, `commune`, `diametre`, `essences`, `houppiers`,
+  `milieu`, `placettes_psdrf`, `sans_onf`, `strates`, et `structure_ifn` (cinq chaînes, texte
+  seul, aucune logique : à garder en tête pour la fusion de la mission 022). Commentaires et
+  roxygen inchangés. Même chose pour les constantes des tests.
+- Écritures : `tables_rapport()` passe par `ecrire_csv_utf8()`, le titre du `.qmd` par
+  `ecrire_lignes_utf8()` ; le message de `lancer_demo()` par `informer()` (condition, sans
+  `gettext()`).
+- Lectures : `lire_csv_utf8()` (`encoding = "UTF-8"`, sans conversion) dans `parts_types()`, et
+  `encoding` au lieu de `fileEncoding` dans le modèle `rapport.qmd` ; `lire_metag()` déclare
+  UTF-8 les étiquettes des TIF.
+- Quarto : paramètres écrits par nous en JSON UTF-8 (`--execute-params`), et rendu lancé avec
+  une locale UTF-8 forcée dans l'environnement du sous-processus quand la session n'en a pas
+  (`avec_locale_utf8()`).
+- Tris : `trier()`, `facteur()`, `effectifs_tries()` (ordre des octets) dans `carte_commune`
+  (`surface_par_type.csv`), `chaine`, `commune`, `diametre`, `essences`, `modeles`,
+  `placettes_psdrf`, `strates`, `typer_peuplements`, `validation`, `legendes_livrables()` et
+  le modèle du rapport.
+- Tests : `test-locale.R` (CSV aller-retour octet pour octet, tris, étiquette de TIF, locale du
+  sous-processus) ; CI : une étape qui repasse sous `LC_ALL=C` les seuls fichiers de tests qui
+  écrivent ou lisent du texte (4 min en local).
+
+**Couchey** (`inst/scripts/couchey.R`, données de `couchey-reel7`) : les 21 fichiers des
+livrables et du rapport, hors `temps_etages.csv`, sont identiques octet pour octet sous
+`C.UTF-8` et sous `C`, `rapport.html` compris. Contre `couchey-reel7` : tout identique sauf
+`rapport.qmd` (le modèle a changé) et l'ordre des lignes de `surface_par_type.csv`
+(`hors_foret` passe après les codes en majuscules : ordre des octets ; contenu identique).
+
+**Tests.** `.claude/test-command` sous `C.UTF-8` et sous `C`, avec `rlib-typo` puis
+`rlib-terra:rlib-typo` : quatre fois `FAIL 0 | SKIP 7 | PASS 1457`, et 17 tests Python verts.
+`pkgdown::check_pkgdown()` : aucun problème.

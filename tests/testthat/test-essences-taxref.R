@@ -92,7 +92,7 @@ test_that("configuration : version TAXREF figee, substitutions par code connues 
 
 test_that("tables : lecture identique sous une locale non UTF-8", {
   ref <- lapply(c("bdforet_v2", "psdrf", "fortin2019"), table_essences)
-  expect_true(any(grepl("é", ref[[1]]$libelle_source)))
+  expect_true(any(grepl("\u00e9", ref[[1]]$libelle_source)))
   ancien <- Sys.getlocale("LC_CTYPE")
   ok <- suppressWarnings(Sys.setlocale("LC_CTYPE", "C"))
   skip_if_not(nzchar(ok), "locale C indisponible")

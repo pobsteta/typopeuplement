@@ -27,7 +27,7 @@ cle_ou <- function(souplesse = '{"x": 0.05, "y": 0.05}') {
   lire_configuration(f, "s")$cle
 }
 
-test_that("une cle sans « ou » : probabilites identiques a celles de la formule d'avant", {
+test_that("une cle sans \u00ab ou \u00bb : probabilites identiques a celles de la formule d'avant", {
   cle <- cle_jouet()
   x <- c(0.05, 0.45, 0.5, 0.55, 0.95)
   p <- appartenances_types(cle, data.frame(x = x))
@@ -39,7 +39,7 @@ test_that("une cle sans « ou » : probabilites identiques a celles de la formul
   expect_equal(appartenances_types(cle, data.frame(x = x))$A, p$A, tolerance = 1e-12)
 })
 
-test_that("un type « A ou B » a pour appartenance le maximum des deux jeux", {
+test_that("un type \u00ab A ou B \u00bb a pour appartenance le maximum des deux jeux", {
   cle <- cle_ou()
   v <- data.frame(x = c(0.9, 0.9, 0.9, 0.9), y = c(0.2, 0.65, 0.8, 0.95))
   # Appartenance brute de C (avant normalisation) : la fonction interne, jeu par jeu.
@@ -59,7 +59,7 @@ test_that("un type « A ou B » a pour appartenance le maximum des deux jeux", {
   expect_equal(rowSums(p), rep(1, 4), tolerance = 1e-12)
 })
 
-test_that("« ou » avec une souplesse nulle : on retrouve la cle dure", {
+test_that("\u00ab ou \u00bb avec une souplesse nulle : on retrouve la cle dure", {
   cle <- cle_ou(souplesse = "{}")
   v <- data.frame(x = c(0.1, 0.4, 0.9, 0.9, 0.9, 0.9, 0.6), y = c(0, 0, 0.2, 0.5, 0.8, 0.9, 0.2))
   p <- as.matrix(appartenances_types(cle, v))

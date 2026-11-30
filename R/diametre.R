@@ -10,7 +10,7 @@
 
 dossier_hd <- function() {
   d <- system.file("extdata", "hd_fortin2019", package = "typopeuplement")
-  if (!nzchar(d)) arreter("coefficients hauteur-diamètre introuvables (inst/extdata/hd_fortin2019)")
+  if (!nzchar(d)) arreter("coefficients hauteur-diam\u00e8tre introuvables (inst/extdata/hd_fortin2019)")
   d
 }
 
@@ -28,12 +28,12 @@ coefficients_hd <- function(dossier = dossier_hd()) {
   lire <- function(f) utils::read.csv(file.path(dossier, f), stringsAsFactors = FALSE, encoding = "UTF-8")
   beta <- lire("0_beta.csv"); liste <- lire("0_effectlist.csv"); indice <- lire("0_effectindex.csv")
   cov <- lire("0_covparms.csv"); esp <- lire("especes.csv")
-  if (nrow(beta) != nrow(liste)) arreter("coefficients hauteur-diamètre : effets et coefficients de longueurs différentes")
+  if (nrow(beta) != nrow(liste)) arreter("coefficients hauteur-diam\u00e8tre : effets et coefficients de longueurs diff\u00e9rentes")
   out <- list()
   for (k in seq_len(nrow(esp))) {
     i <- esp$i[k]
     sel <- which(liste$i == i)
-    if (!identical(beta$i[sel], rep(i, length(sel)))) arreter("coefficients hauteur-diamètre : ordre des essences incohérent")
+    if (!identical(beta$i[sel], rep(i, length(sel)))) arreter("coefficients hauteur-diam\u00e8tre : ordre des essences incoh\u00e9rent")
     v <- cov$Estimate[cov$i == i]
     out[[esp$espece[k]]] <- list(i = i, groupe = esp$groupe[k],
                                  effets = indice$Effect[match(liste$n[sel], indice$n)],
@@ -53,7 +53,7 @@ terme_effet <- function(effet, L, cv) {
     "logdhp*coupe" = cv$coupe * L,
     "logdhp*meanTMoy" = cv$temperature * L, "logdhp*meanTM*meanTM" = cv$temperature^2 * L,
     "logdhp*meanPrec" = cv$precipitations * L,
-    arreter(sprintf("effet inconnu de la relation hauteur-diamètre : %s", effet)))
+    arreter(sprintf("effet inconnu de la relation hauteur-diam\u00e8tre : %s", effet)))
 }
 
 #' Hauteur d'un arbre de diamètre D (relation de Fortin et al., 2019)
@@ -67,7 +67,7 @@ terme_effet <- function(effet, L, cv) {
 #' @export
 hauteur_hd <- function(D, essence, covariables, coef = coefficients_hd()) {
   e <- coef[[essence]]
-  if (is.null(e)) arreter(sprintf("essence absente de la relation hauteur-diamètre : %s", essence))
+  if (is.null(e)) arreter(sprintf("essence absente de la relation hauteur-diam\u00e8tre : %s", essence))
   L <- log(D + 1)
   h <- rep(1.3, length(D))
   for (k in seq_along(e$beta)) h <- h + e$beta[k] * terme_effet(e$effets[k], L, covariables)
@@ -166,7 +166,7 @@ climat_hd <- function(lon, lat, fichier = file.path(dossier_hd(), "climat_points
   km <- 2 * 6371 * asin(sqrt(a))
   k <- which.min(km)
   if (km[k] > distance_max_km) {
-    arreter(sprintf("aucun point climatique à moins de %s km (le plus proche : %.0f km) : donner `fichier`",
+    arreter(sprintf("aucun point climatique \u00e0 moins de %s km (le plus proche : %.0f km) : donner `fichier`",
                     distance_max_km, km[k]))
   }
   list(temperature = d$meanTMoy[k], precipitations = d$meanPrec[k], idp = d$idp[k], ser = d$ser[k],
@@ -312,27 +312,27 @@ classe_diametre_indicative <- function(v, conf, climat = NULL, coef = coefficien
 declarations_diametre <- function(cd, di, climat) {
   b <- di$bornes_cm
   fmt <- function(x) format(x, decimal.mark = ",")
-  c(paste0("Classe de diamètre INDICATIVE, non validée : ", di$titre, ". ", di$avertissement),
-    paste0("Relation : Fortin et al. (2019), Annals of Forest Science 76:1, doi:10.1007/s13595-018-0784-9, éq. 1 et 2 (IFN 2005-2015, 44 essences), ",
-           "inversée à partir de h_dom (hauteur de référence LiDAR du pixel). Coefficients de la bibliothèque lerfobforesttools ",
-           "(LGPL-3.0, compatible avec la GPL-3 du paquet), non comparés aux tableaux SM1 et SM2."),
-    sprintf("Bornes (cm, à 1,30 m) : feuillus PB %s à %s, BM %s à %s, GB ≥ %s ; résineux GB ≥ %s ; dessous %s (CRPF Bourgogne et AFI 2006, p. 61 ; décision de Pascal du 2026-11-30).",
+  c(paste0("Classe de diam\u00e8tre INDICATIVE, non valid\u00e9e : ", di$titre, ". ", di$avertissement),
+    paste0("Relation : Fortin et al. (2019), Annals of Forest Science 76:1, doi:10.1007/s13595-018-0784-9, \u00e9q. 1 et 2 (IFN 2005-2015, 44 essences), ",
+           "inverse\u0301e \u00e0 partir de h_dom (hauteur de r\u00e9f\u00e9rence LiDAR du pixel). Coefficients de la biblioth\u00e8que lerfobforesttools ",
+           "(LGPL-3.0, compatible avec la GPL-3 du paquet), non compar\u00e9s aux tableaux SM1 et SM2."),
+    sprintf("Bornes (cm, \u00e0 1,30 m) : feuillus PB %s \u00e0 %s, BM %s \u00e0 %s, GB \u2265 %s ; r\u00e9sineux GB \u2265 %s ; dessous %s (CRPF Bourgogne et AFI 2006, p. 61 ; d\u00e9cision de Pascal du 2026-11-30).",
             fmt(b$feuillus$pb_min), fmt(b$feuillus$bm_min), fmt(b$feuillus$bm_min), fmt(b$feuillus$gb_min), fmt(b$feuillus$gb_min),
-            fmt(b$resineux$gb_min), "non classé"),
-    sprintf("Essences de substitution (hypothèse) : feuillus et mixtes, chêne sessile (Quercus petraea) sauf essence plus précise de la BD Forêt (hêtre, pins) ; conifères, pin sylvestre par défaut. Pixels classés par essence : %s.",
-            paste(sprintf("%s %d", names(table(cd$essence_hd)), as.integer(table(cd$essence_hd))), collapse = ", ")),
-    sprintf("Pixels de forêt sans composition (types NC-…) : %d, sans classe de diamètre (%s ha) ; la surface classée est donc plus petite que la surface typée.",
+            fmt(b$resineux$gb_min), "non class\u00e9"),
+    sprintf("Essences de substitution (hypoth\u00e8se) : feuillus et mixtes, ch\u00eane sessile (Quercus petraea) sauf essence plus pr\u00e9cise de la BD For\u00eat (h\u00eatre, pins) ; conif\u00e8res, pin sylvestre par d\u00e9faut. Pixels class\u00e9s par essence : %s.",
+            paste(sprintf("%s %d", names(effectifs_tries(cd$essence_hd)), as.integer(effectifs_tries(cd$essence_hd))), collapse = ", ")),
+    sprintf("Pixels de for\u00eat sans composition (types NC-\u2026) : %d, sans classe de diam\u00e8tre (%s ha) ; la surface class\u00e9e est donc plus petite que la surface typ\u00e9e.",
             attr(cd, "n_sans_composition") %||% 0L, format(round((attr(cd, "n_sans_composition") %||% 0L) * 26.6^2 / 1e4, 1), decimal.mark = ",")),
-    sprintf(paste0("Covariables (hypothèses) : indice social %s (arbre dominant), pas de coupe, effet aléatoire de placette nul, surface terrière et pente moyennes de l'essence ",
-                   "(tableau 2 de Fortin et al., p. 4), non mesurées à Couchey ; la surface terrière de ce tableau est celle de la placette, arbre compris, prise ici pour G des autres arbres."),
+    sprintf(paste0("Covariables (hypoth\u00e8ses) : indice social %s (arbre dominant), pas de coupe, effet al\u00e9atoire de placette nul, surface terri\u00e8re et pente moyennes de l'essence ",
+                   "(tableau 2 de Fortin et al., p. 4), non mesur\u00e9es \u00e0 Couchey ; la surface terri\u00e8re de ce tableau est celle de la placette, arbre compris, prise ici pour G des autres arbres."),
             fmt(di$covariables$indice_social$valeur)),
-    "Les peuplements mixtes prennent les bornes de classes des feuillus et l'essence de substitution du chêne sessile (hypothèse).",
-    sprintf("Climat lu dans le fichier de la bibliothèque (mars à septembre, 1961-1990) : point %s (SER %s), %s °C et %s mm, à %s km du centre de l'AOI.",
+    "Les peuplements mixtes prennent les bornes de classes des feuillus et l'essence de substitution du ch\u00eane sessile (hypoth\u00e8se).",
+    sprintf("Climat lu dans le fichier de la biblioth\u00e8que (mars \u00e0 septembre, 1961-1990) : point %s (SER %s), %s \u00b0C et %s mm, \u00e0 %s km du centre de l'AOI.",
             climat$idp, climat$ser, fmt(round(climat$temperature, 1)), fmt(round(climat$precipitations)), fmt(round(climat$distance_km, 1))),
-    paste0("Incertitude : l'appartenance à la classe (non calibrée, ce n'est pas une probabilité, arbitrage C12) vient de l'écart-type de prédiction de la hauteur (environ 3 à 4 m, éq. 3). ",
-           "Elle plafonne pour une classe étroite : PB couvre environ 4,6 m de hauteur pour un écart-type d'environ 3,6 m, son maximum est d'environ 0,58 ; ",
-           "une valeur faible ne dit « près d'une borne » que pour les classes larges. La limite BM/GB est très incertaine (l'inversion est mal conditionnée en haut de courbe)."),
-    sprintf("Pixels hors du domaine de la relation (hauteur sous celle de 7,5 cm ou au-dessus de celle de 150 cm) : %s des pixels classés.",
+    paste0("Incertitude : l'appartenance \u00e0 la classe (non calibr\u00e9e, ce n'est pas une probabilit\u00e9, arbitrage C12) vient de l'\u00e9cart-type de pr\u00e9diction de la hauteur (environ 3 \u00e0 4 m, \u00e9q. 3). ",
+           "Elle plafonne pour une classe \u00e9troite : PB couvre environ 4,6 m de hauteur pour un \u00e9cart-type d'environ 3,6 m, son maximum est d'environ 0,58 ; ",
+           "une valeur faible ne dit \u00ab pr\u00e8s d'une borne \u00bb que pour les classes larges. La limite BM/GB est tr\u00e8s incertaine (l'inversion est mal conditionn\u00e9e en haut de courbe)."),
+    sprintf("Pixels hors du domaine de la relation (hauteur sous celle de 7,5 cm ou au-dessus de celle de 150 cm) : %s des pixels class\u00e9s.",
             fmt_pourcent(mean(!is.na(cd$hors_domaine[!is.na(cd$classe)])))))
 }
 
@@ -350,17 +350,17 @@ declarations_diametre <- function(cd, di, climat) {
 #' @return Table des surfaces, invisible.
 #' @export
 ecrire_classe_diametre <- function(cd, resultat, dossier,
-                                   titre = "classe de diamètre estimée de l'arbre dominant, indicative, non validée") {
+                                   titre = "classe de diam\u00e8tre estim\u00e9e de l'arbre dominant, indicative, non valid\u00e9e") {
   carte <- resultat$carte
-  if (nrow(cd) != nrow(carte)) arreter("cd et carte n'ont pas le même nombre de lignes")
+  if (nrow(cd) != nrow(carte)) arreter("cd et carte n'ont pas le m\u00eame nombre de lignes")
   xy <- cbind(as.numeric(carte$x), as.numeric(carte$y))
   r <- raster_couches(xy, data.frame(classe = cd$classe, appartenance_classe = cd$appartenance_classe), 26.6, "EPSG:2154", resultat$gabarit)
-  terra::metags(r) <- c(TITRE = titre, STATUT = "indicatif, non validé",
-                        LIMITE = "arbres dominants seuls ; ce n'est pas la répartition PB/BM/GB du peuplement",
-                        APPARTENANCE_CLASSE = "non calibrée, pas une probabilité (arbitrage C12) ; plafonne pour une classe étroite (PB, environ 0,58)")
+  terra::metags(r) <- c(TITRE = titre, STATUT = "indicatif, non valid\u00e9",
+                        LIMITE = "arbres dominants seuls ; ce n'est pas la r\u00e9partition PB/BM/GB du peuplement",
+                        APPARTENANCE_CLASSE = "non calibr\u00e9e, pas une probabilit\u00e9 (arbitrage C12) ; plafonne pour une classe \u00e9troite (PB, environ 0,58)")
   terra::writeRaster(r, file.path(dossier, "classe_diametre.tif"), overwrite = TRUE)
   corr <- data.frame(valeur = 0:3, code = c("NC", "PB", "BM", "GB"),
-                     libelle = c("non classé (< 17,5 cm), arbre dominant", "petit bois, arbre dominant", "bois moyen, arbre dominant", "gros bois, arbre dominant"), stringsAsFactors = FALSE)
+                     libelle = c("non class\u00e9 (< 17,5 cm), arbre dominant", "petit bois, arbre dominant", "bois moyen, arbre dominant", "gros bois, arbre dominant"), stringsAsFactors = FALSE)
   ecrire_csv_utf8(corr, file.path(dossier, "correspondance_classe_diametre.csv"))
   n <- vapply(corr$valeur, function(k) sum(cd$classe == k, na.rm = TRUE), numeric(1))
   tot <- sum(n)

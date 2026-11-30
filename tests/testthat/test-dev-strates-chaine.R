@@ -144,7 +144,7 @@ test_that("cle du GSM sans strates : variables absentes nommees, neutralisees en
   v <- lire_parametres_lidar(dossier_vercors_b())
   res <- typer_peuplements(NULL, ser = "H10", configuration = chemin_config_h10(), variables = v)
   dec <- res$fiche_validation$declarations
-  expect_true(any(grepl("absentes de la chaîne : c1_hpot, c2_hpot, c3_hpot, c4_hpot",
+  expect_true(any(grepl("absentes de la cha\u00eene : c1_hpot, c2_hpot, c3_hpot, c4_hpot",
                         dec, fixed = TRUE)))
   types <- types_de(res$carte)
   membres <- unique(unlist(strsplit(types, " | ", fixed = TRUE)))
@@ -204,7 +204,7 @@ test_that("strates : un point du terrain tombe dans le bon pixel (Lambert-93, x 
   t$y <- s$x
   expect_true(all(is.na(executer_chaine_fournie(v, conf, strates = t)$carte$c1_hpot)))
   # Deux lignes dans le meme pixel : arret.
-  expect_erreur(executer_chaine_fournie(v, conf, strates = rbind(s, s)), "même pixel")
+  expect_erreur(executer_chaine_fournie(v, conf, strates = rbind(s, s)), "m\u00eame pixel")
   # Reference sans colonnes : arret en les nommant.
   expect_erreur(executer_chaine_fournie(v, conf, strates = s, reference_strates = "h0"), "c1_h0")
 })
@@ -252,7 +252,7 @@ test_that("modele_hp : la hauteur potentielle apprise sur le jeu entier s'appliq
   expect_equal(part$carte$h_pot, tout$carte$h_pot[i])
   expect_equal(part$carte$hpot, tout$carte$hpot[i])
   expect_false(all(part$carte$hp_incertaine))
-  expect_true(any(grepl("modèle fourni", part$fiche_validation$declarations)))
+  expect_true(any(grepl("mod\u00e8le fourni", part$fiche_validation$declarations)))
   expect_erreur(executer_chaine_fournie(x$v, conf, modele_hp = m), "sans milieu")
 })
 

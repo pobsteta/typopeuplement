@@ -21,7 +21,7 @@ lire_csv_octets <- function(fichier, encodage = "UTF-8", ...) {
   lignes <- lignes[nzchar(trimws(lignes))]
   out <- utils::read.csv(text = enc2utf8(lignes), stringsAsFactors = FALSE, encoding = "UTF-8", ...)
   if (nrow(out) != length(lignes) - 1L) {
-    arreter(sprintf("lecture incomplète de %s : %d lignes lues sur %d", basename(fichier), nrow(out), length(lignes) - 1L))
+    arreter(sprintf("lecture incompl\u00e8te de %s : %d lignes lues sur %d", basename(fichier), nrow(out), length(lignes) - 1L))
   }
   for (k in seq_along(out)) if (is.character(out[[k]])) Encoding(out[[k]]) <- "UTF-8"
   out
@@ -70,6 +70,6 @@ taxref_essences <- function(version = VERSION_TAXREF) {
 
 # Effectifs nommés, pour les messages : « FF2-63-63 (12), ZZZ (1) ».
 effectifs_codes <- function(x) {
-  tab <- table(as.character(x))
+  tab <- effectifs_tries(x)
   list(table = tab, texte = paste(sprintf("%s (%d)", names(tab), as.integer(tab)), collapse = ", "))
 }

@@ -71,14 +71,14 @@ lire_wfs_sf <- function(url, couche, cql_filter = NULL, bbox = NULL, pas = 1000L
 contour_commune <- function(code_insee, lire = lire_wfs_sf) {
   if (!is.character(code_insee) || length(code_insee) != 1 ||
       !grepl("^([0-9]{2}|2[AB])[0-9]{3}$", code_insee)) {
-    arreter(sprintf("code INSEE invalide (cinq caractères, en chaîne) : %s",
+    arreter(sprintf("code INSEE invalide (cinq caract\u00e8res, en cha\u00eene) : %s",
                     paste(format(code_insee), collapse = ", ")))
   }
   x <- lire(URL_ADMIN_EXPRESS, COUCHE_ADMIN_EXPRESS,
             cql_filter = sprintf("code_insee='%s'", code_insee), bbox = NULL)
   if (nrow(x) == 0) arreter(sprintf("code INSEE absent d'Admin Express : %s", code_insee))
   if (!all(c("code_insee", "nom_officiel") %in% names(x))) {
-    arreter("réponse Admin Express sans `code_insee` ni `nom_officiel`")
+    arreter("r\u00e9ponse Admin Express sans `code_insee` ni `nom_officiel`")
   }
   x <- x[x$code_insee == code_insee, , drop = FALSE]
   if (nrow(x) == 0) arreter(sprintf("code INSEE absent d'Admin Express : %s", code_insee))
@@ -110,7 +110,7 @@ contour_commune <- function(code_insee, lire = lire_wfs_sf) {
 #'   `code_ser`, `nom_ser`, `code_greco`, `ha`, `part` (0 à 1). Attribut `source`.
 #' @export
 ser_de_aoi <- function(aoi, lire = lire_wfs_sf) {
-  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit être un objet sf ou sfc")
+  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit \u00eatre un objet sf ou sfc")
   zone <- sf::st_union(sf::st_make_valid(sf::st_transform(sf::st_geometry(aoi), 2154)))
   b <- sf::st_bbox(zone)
   ser <- lire(URL_SER_INRAE, COUCHE_SER_INRAE, cql_filter = NULL,
@@ -127,7 +127,7 @@ ser_de_aoi <- function(aoi, lire = lire_wfs_sf) {
   if (nrow(morceaux) == 0) arreter("AOI hors de toute SER")
   tab <- stats::aggregate(ha ~ codeser, data = sf::st_drop_geometry(morceaux), FUN = sum)
   tab$nom_ser <- as.character(ser$NomSER[match(tab$codeser, ser$codeser)])
-  tab <- tab[order(-tab$ha), , drop = FALSE]
+  tab <- tab[order(-tab$ha, tab$codeser, method = "radix"), , drop = FALSE]
   # Un code hors référentiel arrête ici (greco_de_ser refuse).
   greco <- greco_de_ser(tab$codeser)
   out <- data.frame(code_ser = tab$codeser, nom_ser = tab$nom_ser,
@@ -156,7 +156,7 @@ ser_de_aoi <- function(aoi, lire = lire_wfs_sf) {
 #' @export
 aoi_commune <- function(code_insee, tampon_m = 0, lire = lire_wfs_sf) {
   if (!is.numeric(tampon_m) || length(tampon_m) != 1 || !is.finite(tampon_m) || tampon_m < 0) {
-    arreter("tampon_m doit être un nombre positif ou nul (m)")
+    arreter("tampon_m doit \u00eatre un nombre positif ou nul (m)")
   }
   commune <- contour_commune(code_insee, lire)
   geom <- sf::st_geometry(commune)

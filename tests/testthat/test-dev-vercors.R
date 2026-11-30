@@ -113,7 +113,7 @@ test_that("variables fournies : les livrables se superposent a la grille du jeu"
   expect_true(is.na(terra::extract(types, cbind(carte$x[np], carte$y[np]))$type))
 })
 
-test_that("variables fournies : confiance.tif porte niveau 0, intérim GB, part_pb absente, hp vide", {
+test_that("variables fournies : confiance.tif porte niveau 0, int\u00e9rim GB, part_pb absente, hp vide", {
   dossier <- file.path(tempdir(), "dev_vercors_conf")
   res <- typer_extrait(sortie = dossier)
   conf <- terra::rast(file.path(dossier, "confiance.tif"))
@@ -132,7 +132,7 @@ test_that("variables fournies : gb_interim baisse si la SER a le meme seuil que 
   res <- typer_extrait(ser = "exemple-vosges")  # 47,5 cm (Souchon, 2020)
   expect_false(any(res$carte$gb_interim))
   md <- paste(fiche_en_markdown(res$fiche_validation), collapse = "\n")
-  expect_false(grepl("INTÉRIM", md, fixed = TRUE))
+  expect_false(grepl("INT\u00c9RIM", md, fixed = TRUE))
 })
 
 test_that("variables fournies : souplesses du jeu lues dans le bloc jeux de la configuration", {
@@ -157,7 +157,7 @@ test_that("variables fournies : fiche sans validation, controle de coherence et 
   expect_match(md, "pas de validation", fixed = TRUE)
   expect_match(md, "pas une validation", fixed = TRUE)
   expect_match(md, "Typo_etage", fixed = TRUE)
-  expect_match(md, "INTÉRIM", fixed = TRUE)
+  expect_match(md, "INT\u00c9RIM", fixed = TRUE)
   expect_match(md, "47,5 cm", fixed = TRUE)
   expect_match(md, "part_pb absente", fixed = TRUE)
   expect_true(res$fiche_validation$controle$v_cramer >= 0 &&
@@ -177,7 +177,7 @@ test_that("variables fournies : temps par etage consignes dans temps_etages.csv"
 
 test_that("variables fournies : une cle vide arrete (pas de carte sans typologie sourcee)", {
   expect_erreur(typer_extrait(ser = "H10", configuration = conf_json_vide()),
-                "clé de types vide")
+                "cl\u00e9 de types vide")
 })
 
 test_that("variables fournies : une AOI sf ne garde que ses pixels, attributs compris", {

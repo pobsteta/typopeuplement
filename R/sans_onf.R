@@ -18,9 +18,9 @@
 #'   `crs`, comme l'attribut `gabarit` de [lire_parametres_lidar()].
 #' @export
 grille_aoi <- function(aoi, resolution = 26.6, origine = c(0, 0)) {
-  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit être un objet sf ou sfc")
+  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit \u00eatre un objet sf ou sfc")
   if (!is.numeric(resolution) || length(resolution) != 1 || !is.finite(resolution) || resolution <= 0) {
-    arreter("resolution doit être strictement positive (m)")
+    arreter("resolution doit \u00eatre strictement positive (m)")
   }
   b <- sf::st_bbox(sf::st_transform(sf::st_geometry(aoi), 2154))
   x0 <- origine[1] + floor((b[["xmin"]] - origine[1]) / resolution) * resolution
@@ -124,10 +124,10 @@ metriques_hauteur <- function(comptes, pas_m = 0.5, quantile = 0.95, seuil_couve
 hauteurs_dalle <- function(fichier, gabarit, pas_m = 0.5, hmax_m = 60, classes = 1:5,
                            ncores = NULL) {
   if (!requireNamespace("lasR", quietly = TRUE)) {
-    arreter(paste0("lasR n'est pas installé : le nuage de points ne peut pas être lu ",
+    arreter(paste0("lasR n'est pas install\u00e9 : le nuage de points ne peut pas \u00eatre lu ",
                    "(installation depuis r-universe, voir le README)"))
   }
-  if (length(fichier) != 1) arreter("une seule dalle à la fois (fichier de longueur 1)")
+  if (length(fichier) != 1) arreter("une seule dalle \u00e0 la fois (fichier de longueur 1)")
   if (!file.exists(fichier)) arreter(sprintf("dalle introuvable : %s", fichier))
   grille <- grille_strates(gabarit)
   sol <- lasR::triangulate(filter = lasR::keep_ground())
@@ -156,7 +156,7 @@ hauteurs_dalle <- function(fichier, gabarit, pas_m = 0.5, hmax_m = 60, classes =
 #' @export
 couches_onf_absentes <- function(couches = couches_onf()) {
   rempl <- c(h_dom = paste0("h_dom du LiDAR HD de l'IGN (quantile des premiers retours, ",
-                            "provisoire, non calibré)"),
+                            "provisoire, non calibr\u00e9)"),
              couvert = "couvert du LiDAR HD de l'IGN (part des premiers retours hauts, provisoire)")
   data.frame(fichier = couches$fichier, variable = couches$variable,
              remplacement = unname(rempl[couches$variable]), stringsAsFactors = FALSE)
@@ -181,17 +181,17 @@ couches_onf_absentes <- function(couches = couches_onf()) {
 #'   ([couches_onf_absentes()]).
 #' @export
 variables_sans_onf <- function(metriques, gabarit, aoi = NULL, couches = couches_onf()) {
-  verifier_colonnes(metriques, c("cellule", "h_dom", "couvert"), "les métriques")
+  verifier_colonnes(metriques, c("cellule", "h_dom", "couvert"), "les m\u00e9triques")
   g <- grille_strates(gabarit)
   m <- metriques[!is.na(metriques$h_dom) & !is.na(metriques$couvert), , drop = FALSE]
-  if (nrow(m) == 0) arreter("aucun pixel mesuré dans l'emprise")
+  if (nrow(m) == 0) arreter("aucun pixel mesur\u00e9 dans l'emprise")
   lig <- (m$cellule - 1L) %/% g$ncol
   col <- (m$cellule - 1L) %% g$ncol
   out <- data.frame(i = as.integer(col), j = as.integer(g$nrow - 1L - lig),
                     x = g$xmin + (col + 0.5) * g$res[1], y = g$ymax - (lig + 0.5) * g$res[2],
                     h_dom = as.numeric(m$h_dom), couvert = as.numeric(m$couvert))
   if (!is.null(aoi)) out <- out[pixels_dans_aoi(out, aoi), , drop = FALSE]
-  if (nrow(out) == 0) arreter("aucun pixel mesuré dans l'AOI")
+  if (nrow(out) == 0) arreter("aucun pixel mesur\u00e9 dans l'AOI")
   out <- out[order(out$j, out$i), , drop = FALSE]
   rownames(out) <- NULL
   out$non_precomptable <- FALSE
@@ -217,7 +217,7 @@ variables_sans_onf <- function(metriques, gabarit, aoi = NULL, couches = couches
 titre_non_calibre <- function(titre, ser, calibre = FALSE) {
   if (isTRUE(calibre)) return(titre)
   greco_de_ser(ser)
-  sprintf("%s — non calibré pour la SER %s", titre, ser)
+  sprintf("%s \u2014 non calibr\u00e9 pour la SER %s", titre, ser)
 }
 
 URL_LIDAR_HD <- "https://data.geopf.fr/wfs/ows"
@@ -236,7 +236,7 @@ COUCHE_LIDAR_HD <- "IGNF_LIDAR-HD_METADONNEE:metadata"
 #' @return `sf` des dalles : `url_mnh`, `url_npl`, `coordonnees_nw` et leur emprise.
 #' @export
 dalles_lidar_hd <- function(aoi, lire = lire_wfs_sf) {
-  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit être un objet sf ou sfc")
+  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit \u00eatre un objet sf ou sfc")
   zone <- sf::st_union(sf::st_make_valid(sf::st_transform(sf::st_geometry(aoi), 2154)))
   b <- sf::st_bbox(zone)
   d <- lire(URL_LIDAR_HD, COUCHE_LIDAR_HD, cql_filter = NULL,
@@ -274,7 +274,7 @@ telecharger_mnh_lidar_hd <- function(dalles, dossier, champ = "url_mnh") {
                    error = function(e) conditionMessage(e))
     if (!identical(ok, 0L)) {
       unlink(tmp)
-      arreter(sprintf("téléchargement du MNH refusé (%s) : %s", dalles$url_mnh[k],
+      arreter(sprintf("t\u00e9l\u00e9chargement du MNH refus\u00e9 (%s) : %s", dalles$url_mnh[k],
                       if (is.character(ok)) ok else paste("code", ok)))
     }
     file.rename(tmp, chemins[k])

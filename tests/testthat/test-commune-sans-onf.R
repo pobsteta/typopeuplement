@@ -150,8 +150,8 @@ test_that("chaine sans ONF : une cle vide arrete la chaine (pas de carte sans ty
   expect_erreur(executer_chaine_fournie(v, conf), "cl. de types vide")
 })
 
-test_that("titre « non calibre pour la SER » : dit, avec un code du referentiel", {
-  expect_identical(titre_non_calibre("Couchey", "C20"), "Couchey — non calibré pour la SER C20")
+test_that("titre \u00ab non calibre pour la SER \u00bb : dit, avec un code du referentiel", {
+  expect_identical(titre_non_calibre("Couchey", "C20"), "Couchey \u2014 non calibr\u00e9 pour la SER C20")
   expect_identical(titre_non_calibre("Couchey", "C20", calibre = TRUE), "Couchey")
   expect_erreur(titre_non_calibre("Couchey", "Z99"), "hors du r.f.rentiel")
 })
@@ -281,8 +281,8 @@ test_that("cellules et structure IFN : hauteur de reference, strates, sous-etage
 
 test_that("composition et masque forestier d'apres la BD Foret V2", {
   carre <- function(x0) sf::st_polygon(list(rbind(c(x0, 0), c(x0 + 100, 0), c(x0 + 100, 100), c(x0, 100), c(x0, 0))))
-  noms <- c("Forêt fermée feuillus", "Forêt fermée conifères", "Forêt fermée mixte",
-            "Forêt ouverte feuillus", "Peupleraie", "Forêt fermée sans couvert arboré")
+  noms <- c("For\u00eat ferm\u00e9e feuillus", "For\u00eat ferm\u00e9e conif\u00e8res", "For\u00eat ferm\u00e9e mixte",
+            "For\u00eat ouverte feuillus", "Peupleraie", "For\u00eat ferm\u00e9e sans couvert arbor\u00e9")
   codes <- c("FF1-00-00", "FF2-00-00", "FF31", "FO1", "FP", "FF0")
   bdf <- sf::st_sf(tfv_g11 = noms, code_tfv = codes, geometry = sf::st_sfc(lapply(100 * (0:5), carre), crs = 2154))
   cl <- expect_no_warning(classer_bdforet(x = 100 * (0:6) + 50, y = rep(50, 7), bdf))
@@ -586,7 +586,7 @@ test_that("borne de 10 % : le minimum de *-FO est inclus, juste en dessous aucun
   expect_equal(attr(p, "hors_cle"), c(FALSE, TRUE))
 })
 
-test_that("controle de coherence : forêt ouverte de la BD Foret contre les types *-FO du LiDAR", {
+test_that("controle de coherence : for\u00eat ouverte de la BD Foret contre les types *-FO du LiDAR", {
   carte <- data.frame(type = c("FEU-FO", "FEU-FO", "FEU-SANS", "MIX-AVEC", NA, "CON-FO"),
                       ouverte_bdforet = c(TRUE, FALSE, FALSE, FALSE, TRUE, TRUE))
   ct <- controle_foret_ouverte(carte)

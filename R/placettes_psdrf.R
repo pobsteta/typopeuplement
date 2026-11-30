@@ -106,7 +106,7 @@ verifier_poids_psdrf <- function(arbres, rayon_cercle_m = 10, seuil_cercle_cm = 
   n_cercle <- 1e4 / (pi * rayon_cercle_m^2)
   # Tige à angle fixe : poids différent de celui du cercle (le cercle donne le plus grand poids).
   angle_fixe <- abs(arbres$Nha - n_cercle) / n_cercle > tolerance
-  pl <- paste(arbres$NumSite, arbres$NumPlot)
+  pl <- facteur(paste(arbres$NumSite, arbres$NumPlot))
   baf <- ifelse(angle_fixe, round(arbres$Gha, 4), NA_real_)
   # Facteur de la placette : le plus fréquent parmi ses tiges à angle fixe.
   par_pl <- tapply(baf, pl, function(v) {
@@ -114,7 +114,7 @@ verifier_poids_psdrf <- function(arbres, rayon_cercle_m = 10, seuil_cercle_cm = 
     if (length(v) == 0) NA_real_ else as.numeric(names(which.max(table(v))))
   })
   multiples <- tapply(baf, pl, function(v) length(unique(v[!is.na(v)])) > 1)
-  k <- 2 * sqrt(par_pl[pl])
+  k <- 2 * sqrt(par_pl[as.character(pl)])
   # Sans tige à angle fixe sur la placette, l'angle n'est pas lisible : celui de la notice (3 %).
   k[is.na(k)] <- 3
   R <- pmax(ifelse(D < seuil_cercle_cm, rayon_cercle_m, 0), D / k)
@@ -159,7 +159,7 @@ surface_terriere_psdrf <- function(arbres, placettes = NULL, largeur_cm = 5, dmi
   n_sans <- sum(sans); g_sans <- sum(a$Nha[sans] * pi * (a$Diam1[sans] / 200)^2)
   a <- a[!sans, , drop = FALSE]
   centres <- seq(dmin_cm + largeur_cm / 2, classe_max_cm, by = largeur_cm)
-  if (abs(utils::tail(centres, 1) - classe_max_cm) > 1e-9) arreter("classe_max_cm doit être un centre de classe")
+  if (abs(utils::tail(centres, 1) - classe_max_cm) > 1e-9) arreter("classe_max_cm doit \u00eatre un centre de classe")
   k <- pmin(floor((a$Diam1 - dmin_cm) / largeur_cm) + 1, length(centres))
   a$centre <- centres[k]
   a$g <- a$Nha * pi * (a$Diam1 / 200)^2
@@ -281,9 +281,9 @@ metriques_mnh_placette <- function(h, quantiles = c(0.1, 0.25, 0.5, 0.75, 0.9, 0
 metriques_mnh_disque <- function(mnh, x, y, rayon_m = 15, decalage_m = 5, n_decalages = 8L,
                                  part_min = 0.8, ...) {
   if (is.character(mnh)) mnh <- terra::rast(mnh)
-  if (length(x) != length(y)) arreter("x et y n'ont pas la même longueur")
+  if (length(x) != length(y)) arreter("x et y n'ont pas la m\u00eame longueur")
   res <- terra::res(mnh)
-  if (abs(res[1] - res[2]) > 1e-9) arreter("le MNH doit avoir des cellules carrées")
+  if (abs(res[1] - res[2]) > 1e-9) arreter("le MNH doit avoir des cellules carr\u00e9es")
   r <- res[1]
   m <- terra::as.matrix(mnh, wide = TRUE)
   ext <- terra::ext(mnh)
@@ -396,7 +396,7 @@ blocs_spatiaux <- function(x, y, groupe = NULL, cote_m = 20000) {
   if (is.null(groupe)) groupe <- seq_along(x)
   gx <- tapply(x, groupe, mean); gy <- tapply(y, groupe, mean)
   cle <- paste(floor(gx / cote_m), floor(gy / cote_m))
-  b <- as.integer(factor(cle))
+  b <- as.integer(facteur(cle))
   names(b) <- names(gx)
   unname(b[as.character(groupe)])
 }
@@ -418,7 +418,7 @@ validation_croisee_blocs <- function(donnees, predicteurs, cibles, blocs, nombre
   if (length(blocs) != nrow(donnees)) arreter("un bloc par placette")
   X <- matrice_num(donnees, predicteurs)
   pred <- nul <- as.data.frame(matrix(NA_real_, nrow(donnees), length(cibles), dimnames = list(NULL, cibles)))
-  for (b in sort(unique(blocs))) {
+  for (b in trier(unique(blocs))) {
     test <- blocs == b
     for (c in cibles) {
       y <- as.numeric(donnees[[c]])

@@ -62,6 +62,11 @@ jobs:
       - name: Tests du projet (R puis Python)
         run: bash .claude/test-command
 
+      # Sorties indépendantes de la locale (mission 023) : les tests qui écrivent ou lisent du
+      # texte (CSV, fiche, rapport, étiquettes des TIF, messages) repassent sous LC_ALL=C.
+      - name: Tests de texte sous LC_ALL=C
+        run: LC_ALL=C Rscript -e 'testthat::test_local(filter = "locale|rapport|commune-sans-onf|typer-peuplements|diametre-indicatif|dev-houppiers|dev-strates-chaine")'
+
       # Le paquet doit se construire ; la version n'est qu'un essai, la vraie est posée par release.yml.
       - name: Construire le paquet (essai)
         run: |

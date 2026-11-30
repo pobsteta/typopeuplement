@@ -34,11 +34,11 @@ demo <- isTRUE(params$demo)
 lire <- function(nom) {
   f <- file.path(tables, nom)
   if (!file.exists(f)) return(NULL)
-  utils::read.csv(f, fileEncoding = "UTF-8", stringsAsFactors = FALSE, check.names = FALSE)
+  utils::read.csv(f, encoding = "UTF-8", stringsAsFactors = FALSE, check.names = FALSE)
 }
 tab <- function(x, ...) if (is.null(x) || nrow(x) == 0) cat("(table vide)\n") else
   knitr::kable(x, row.names = FALSE, digits = 3, ...)
-legendes <- sub("^parts_(.*)\\.csv$", "\\1", list.files(tables, pattern = "^parts_.*\\.csv$"))
+legendes <- sub("^parts_(.*)\\.csv$", "\\1", sort(list.files(tables, pattern = "^parts_.*\\.csv$"), method = "radix"))
 # SRGS d'abord (legende prioritaire, ADR 0008), puis GSM (types.tif), puis le reste.
 legendes <- legendes[order(legendes != "srgs", legendes != "types")]
 titre_legende <- function(id) switch(id, types = params$etiquette_types, srgs = "Type SRGS (8 types)",
@@ -86,7 +86,7 @@ for (id in legendes) {
   r <- raster_legende(id)[["type"]]
   fich <- file.path(dossier, if (id == "types") "correspondance_types.csv" else paste0("correspondance_types_", id, ".csv"))
   if (file.exists(fich)) {
-    tc <- utils::read.csv(fich, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+    tc <- utils::read.csv(fich, encoding = "UTF-8", stringsAsFactors = FALSE)
     levels(r) <- data.frame(valeur = tc$valeur, type = tc$code)
     couleurs <- grDevices::hcl.colors(nrow(tc), "Dark 3")
   } else couleurs <- grDevices::hcl.colors(max(2, length(unique(terra::values(r)))), "Dark 3")
@@ -135,7 +135,7 @@ if (file.exists(f)) {
 ```{r}
 fs <- file.path(dossier, "surface_classe_diametre.csv")
 if (file.exists(fs)) {
-  sf_ <- utils::read.csv(fs, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+  sf_ <- utils::read.csv(fs, encoding = "UTF-8", stringsAsFactors = FALSE)
   sf_$part <- pc(sf_$part)
   sf_$ha <- formatC(sf_$ha, format = "f", digits = 1, decimal.mark = ",")
   names(sf_) <- c("Classe", "Libellé", "Pixels", "Surface (ha)", "Part des pixels de forêt avec composition (non classés compris)")
@@ -167,7 +167,7 @@ if (file.exists(fh)) {
 ```{r}
 fr <- file.path(dossier, "hauteur_potentielle.csv")
 if (file.exists(fr)) {
-  hr <- utils::read.csv(fr, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+  hr <- utils::read.csv(fr, encoding = "UTF-8", stringsAsFactors = FALSE)
   g <- function(m) hr$valeur[hr$mesure == m]
   tt <- data.frame(Mesure = c("RMSE de la validation croisée par blocs (m)", "h_pot, minimum (m)", "h_pot, 25 % (m)", "h_pot, médiane (m)",
                               "h_pot, 75 % (m)", "h_pot, maximum (m)", "Pixels de forêt sans h_pot", "Pixels de forêt « hauteur potentielle incertaine »"),

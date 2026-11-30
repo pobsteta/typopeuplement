@@ -12,7 +12,7 @@ tige <- function(site, pl, D, grp = "feuillus", taillis = "f", k = 3) {
 bornes_pascal <- list(feuillus = list(pb_min = 17.5, bm_min = 27.5, gb_min = 47.5),
                       resineux = list(pb_min = 17.5, bm_min = 27.5, gb_min = 42.5))
 
-test_that("groupes : conifères en résineux (if et genévrier compris), le reste en feuillus", {
+test_that("groupes : conif\u00e8res en r\u00e9sineux (if et gen\u00e9vrier compris), le reste en feuillus", {
   expect_equal(groupe_essence_psdrf(c("Pinus nigra", "Quercus petraea", "Taxus baccata",
                                       "Juniperus communis", "Abies alba", "Fagus sylvatica", NA)),
                c("resineux", "feuillus", "resineux", "resineux", "resineux", "feuillus", NA))
@@ -41,7 +41,7 @@ test_that("poids : cercle de 10 m sous 30 cm (31,83 tiges/ha), angle fixe de 3 %
   expect_false(verifier_poids_psdrf(b)$poids_conforme[3])
 })
 
-test_that("surface terrière : conversion à l'hectare, classes de 5 cm, groupes et taillis", {
+test_that("surface terri\u00e8re : conversion \u00e0 l'hectare, classes de 5 cm, groupes et taillis", {
   # Placette A : 3 chênes de 20 cm (cercle de 10 m), un chêne de 60 cm (angle fixe), un pin de
   # 45 cm (angle fixe), un rejet de 10 cm. Placette B : aucune tige.
   a <- rbind(tige(1, "A", 20), tige(1, "A", 20), tige(1, "A", 20), tige(1, "A", 60),
@@ -75,7 +75,7 @@ test_that("surface terrière : conversion à l'hectare, classes de 5 cm, groupes
   expect_equal(attr(ge, "g_sans_groupe"), 1, tolerance = 1e-9)
 })
 
-test_that("parts PB/BM/GB aux bornes de Pascal, résineux GB dès 42,5 cm", {
+test_that("parts PB/BM/GB aux bornes de Pascal, r\u00e9sineux GB d\u00e8s 42,5 cm", {
   a <- rbind(tige(1, "A", 20), tige(1, "A", 20), tige(1, "A", 20), tige(1, "A", 60),
              tige(1, "A", 45, "resineux"), tige(1, "A", 10))
   g <- surface_terriere_psdrf(a)
@@ -93,7 +93,7 @@ test_that("parts PB/BM/GB aux bornes de Pascal, résineux GB dès 42,5 cm", {
   expect_erreur(parts_pbbmgb(g, mauvaises), "limites de classes")
 })
 
-test_that("métriques du MNH : disque de 15 m, moyenne sur l'incertitude du centre, bord sans LiDAR", {
+test_that("m\u00e9triques du MNH : disque de 15 m, moyenne sur l'incertitude du centre, bord sans LiDAR", {
   # MNH de 0,5 m sur 100 × 100 m : 20 m à l'est de x = 50, 0 m à l'ouest.
   r <- terra::rast(nrows = 200, ncols = 200, xmin = 0, xmax = 100, ymin = 0, ymax = 100, crs = "EPSG:2154")
   xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
@@ -125,7 +125,7 @@ test_that("saison du vol : hors feuilles, en feuilles, mixte", {
                c("hors_feuilles", "en_feuilles", "mixte", NA))
 })
 
-test_that("filtres : zone, écart au vol, MNH, coupe suspectée ; comptes dans l'ordre", {
+test_that("filtres : zone, \u00e9cart au vol, MNH, coupe suspect\u00e9e ; comptes dans l'ordre", {
   p <- data.frame(ser = c("C20", "C20", "C20", "C51", "C20", "D11"),
                   annee_releve = c(2015, 2005, 2015, 2015, 2015, 2015),
                   lidar_debut = c("2023-03-01", "2023-03-01", "2023-03-01", "2023-03-01", NA, "2023-03-01"),
@@ -140,7 +140,7 @@ test_that("filtres : zone, écart au vol, MNH, coupe suspectée ; comptes dans l
   expect_equal(filtrer_placettes_psdrf(p, "C20", ecart_max_ans = 20)$comptes$ser[5], 2)
 })
 
-test_that("blocs spatiaux : un site entier dans un bloc ; validation croisée et erreurs", {
+test_that("blocs spatiaux : un site entier dans un bloc ; validation crois\u00e9e et erreurs", {
   x <- c(1000, 1100, 19900, 20100, 50000); y <- rep(1000, 5)
   b <- blocs_spatiaux(x, y, groupe = c("s1", "s1", "s2", "s2", "s3"), cote_m = 20000)
   expect_equal(b[1], b[2]); expect_equal(b[3], b[4])   # s2 coupe la maille : son centroïde décide
@@ -194,7 +194,7 @@ test_that("lire_psdrf : table des essences en ISO-8859-1 lue en entier, quelle q
   expect_erreur(lire_psdrf(d), "fichiers PSDRF absents")
 })
 
-test_that("métriques d'un ensemble de cellules : valeurs, hauteurs négatives, vide", {
+test_that("m\u00e9triques d'un ensemble de cellules : valeurs, hauteurs n\u00e9gatives, vide", {
   m <- metriques_mnh_placette(c(-1, 0, 4, 10, 20), quantiles = 0.5, seuils_couvert_m = c(2, 10))
   expect_equal(names(m), c("h_moy", "h_sd", "h_q50", "h_max", "couvert_2", "couvert_10"))
   expect_equal(m[["h_moy"]], 34 / 5)          # -1 ramené à 0

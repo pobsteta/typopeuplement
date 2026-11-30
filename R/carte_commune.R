@@ -116,7 +116,7 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
   c <- res$carte
   cat_pixel <- ifelse(!is.na(c$type), c$type, ifelse(c$hors_foret, "hors_foret",
                 ifelse(c$sans_lidar, "sans_lidar", ifelse(c$sans_structure, "sans_structure", "sans_type"))))
-  tab <- table(cat_pixel)
+  tab <- effectifs_tries(cat_pixel)
   corr <- correspondance_types(res$cle)
   libelles <- c(stats::setNames(corr$libelle, corr$code),
                 hors_foret = "Hors for\u00eat (BD For\u00eat V2)", sans_lidar = "Sans LiDAR",
@@ -128,7 +128,7 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
   html <- NULL
   if (isTRUE(rapport)) {
     html <- rendre_rapport(livrables, sortie = file.path(sortie, "rapport"),
-                           titre_aoi = sprintf("%s (%s), type générique national (structure IFN)", aoi$nom, aoi$code_insee),
+                           titre_aoi = sprintf("%s (%s), type g\u00e9n\u00e9rique national (structure IFN)", aoi$nom, aoi$code_insee),
                            etiquette_types = NULL, configuration = configuration, ser = aoi$ser, calibre = FALSE)
   }
   list(aoi = aoi, resultat = res, livrables = livrables, rapport = html, surfaces = surfaces,

@@ -48,7 +48,7 @@ modele_rapport <- function() {
 # Legendes disponibles dans un dossier de livrables : types.tif (cle de la configuration,
 # GSM pour H10) et types_<legende>.tif (SRGS : types_srgs.tif, mission 018).
 legendes_livrables <- function(dossier, etiquette_types = "Type GSM (H10)") {
-  fichiers <- list.files(dossier, pattern = "^types(_[A-Za-z0-9]+)?\\.tif$")
+  fichiers <- trier(list.files(dossier, pattern = "^types(_[A-Za-z0-9]+)?\\.tif$"))
   if (length(fichiers) == 0) return(data.frame(id = character(), raster = character(),
                                                table = character(), titre = character(),
                                                stringsAsFactors = FALSE))
@@ -67,8 +67,7 @@ parts_types <- function(raster, table) {
   r <- terra::rast(raster)[["type"]]
   v <- terra::values(r, mat = FALSE)
   v <- v[!is.na(v)]
-  corr <- if (file.exists(table)) utils::read.csv(table, fileEncoding = "UTF-8",
-                                                  stringsAsFactors = FALSE) else
+  corr <- if (file.exists(table)) lire_csv_utf8(table) else
     data.frame(valeur = sort(unique(v)), code = as.character(sort(unique(v))),
                libelle = "", stringsAsFactors = FALSE)
   n <- vapply(corr$valeur, function(k) sum(v == k), numeric(1))
@@ -283,7 +282,7 @@ tables_rapport <- function(dossier, sortie, demo = FALSE, configuration = NULL, 
   dir.create(sortie, recursive = TRUE, showWarnings = FALSE)
   ecr <- function(x, nom) {
     f <- file.path(sortie, nom)
-    utils::write.csv(x, f, row.names = FALSE, fileEncoding = "UTF-8")
+    ecrire_csv_utf8(x, f)
     f
   }
   chemins <- c(
@@ -341,15 +340,55 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
     l <- readLines(qmd, encoding = "UTF-8")
     i <- grep("^title:", l)[1]
     l[i] <- sprintf("title: \"Type de peuplement : rapport de l'AOI, non calibr\u00e9 pour la SER %s\"", ser)
-    writeLines(l, qmd, useBytes = FALSE)
+    ecrire_lignes_utf8(l, qmd)
   }
   legendes <- legendes_livrables(dossier, etiquette_types)
-  quarto::quarto_render(qmd, output_format = "html", quiet = TRUE, execute_params = list(
-    dossier = dossier, tables = sortie, demo = isTRUE(demo), titre_aoi = titre_aoi,
-    etiquette_types = etiquette_types, ser = ser))
+  # Paramètres écrits par nous en UTF-8 (JSON, donc YAML valide) : `execute_params` les ferait
+  # écrire par le paquet quarto dans l'encodage de la session (sous LC_ALL=C, « é » deviendrait
+  # « <U+00E9> » dans le titre du rapport).
+  params <- tempfile("typopeuplement-params", fileext = ".yml")
+  ecrire_parametres_quarto(list(dossier = dossier, tables = sortie, demo = isTRUE(demo),
+                                titre_aoi = titre_aoi, etiquette_types = etiquette_types, ser = ser),
+                           params)
+  on.exit(unlink(params), add = TRUE)
+  avec_locale_utf8(quarto::quarto_render(qmd, output_format = "html", quiet = TRUE,
+                                         quarto_args = c("--execute-params", params)))
   html <- file.path(sortie, "rapport.html")
   if (!file.exists(html)) stop("Le rendu n'a pas produit rapport.html.", call. = FALSE)
   html
+}
+
+# Écrit les paramètres du rendu (scalaires) en JSON UTF-8, que Quarto lit comme du YAML.
+ecrire_parametres_quarto <- function(params, chemin) {
+  json <- as.character(jsonlite::toJSON(params, auto_unbox = TRUE, null = "null"))
+  Encoding(json) <- "UTF-8"  # jsonlite rend des octets UTF-8 sans les déclarer
+  ecrire_lignes_utf8(json, chemin)
+}
+
+# Évalue `expr` avec une locale UTF-8 dans l'environnement des sous-processus (Quarto et le R
+# qu'il lance pour knitr) quand la session n'est pas en UTF-8 (LC_ALL=C, POSIX) : le rendu lit
+# et écrit alors le texte en UTF-8, comme sous une locale UTF-8. Rien ne change sinon.
+avec_locale_utf8 <- function(expr) {
+  if (isTRUE(l10n_info()[["UTF-8"]])) return(expr)
+  loc <- locale_utf8_disponible()
+  if (is.na(loc)) return(expr)
+  noms <- c("LC_ALL", "LC_CTYPE", "LANG")
+  avant <- Sys.getenv(noms, unset = NA, names = TRUE)
+  on.exit({
+    for (n in noms) if (is.na(avant[[n]])) Sys.unsetenv(n) else do.call(Sys.setenv, stats::setNames(list(avant[[n]]), n))
+  }, add = TRUE)
+  Sys.setenv(LC_ALL = loc, LC_CTYPE = loc, LANG = loc)
+  expr
+}
+
+# Première locale UTF-8 que le système accepte (C.UTF-8, puis en_US.UTF-8), NA sinon.
+locale_utf8_disponible <- function() {
+  avant <- Sys.getlocale("LC_CTYPE")
+  on.exit(suppressWarnings(Sys.setlocale("LC_CTYPE", avant)), add = TRUE)
+  for (loc in c("C.UTF-8", "C.utf8", "en_US.UTF-8")) {
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", loc)))) return(loc)
+  }
+  NA_character_
 }
 
 #' Cibles `targets` du rapport
