@@ -86,3 +86,11 @@ livrables et du rapport, hors `temps_etages.csv`, sont identiques octet pour oct
 Après la relecture (M2, m1 à m3) : `.claude/test-command` sous `C.UTF-8` et sous `C`, avec
 `rlib-typo` : deux fois `FAIL 0 | SKIP 7 | PASS 1461`, 17 tests Python verts ; les treize
 fichiers de la tâche de CI, seuls sous `LC_ALL=C` : verts, 4 min 11 s.
+
+Après la fusion de `main` (mission 022, `75b14aa`) dans `travail-023` : conflits dans
+`R/structure_ifn.R`, `R/diametre.R` et le vecteur `noms` de `test-commune-sans-onf.R`, résolus
+en gardant la logique de la 022 ; deux chaînes de la 022 passées en `\uXXXX` (covariables de
+`diametre.R`). `.claude/test-command` sous `C.UTF-8` et sous `C` (`rlib-typo`) : deux fois
+`FAIL 0 | SKIP 7 | PASS 1507`, 17 tests Python verts. Couchey : 21 fichiers identiques octet pour
+octet entre les deux locales (hors `temps_etages.csv`). `pkgdown::check_pkgdown()` : aucun
+problème.
