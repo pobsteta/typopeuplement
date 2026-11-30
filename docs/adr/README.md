@@ -47,3 +47,9 @@ Les arbitrages eux-mêmes sont inscrits au journal (`pilotage/journal.md`, ligne
 |---|---|---|
 | [0019](0019-classe-de-diametre-indicative.md) | Classe de diamètre indicative de l'arbre dominant (relation de Fortin et al. 2019) | décision de Pascal du 2026-11-30 (estimation tout de suite, modèle sur placettes ensuite) ; proposée, à valider |
 | [0018](0018-structure-ifn-par-pixel-lidar.md) | Structure IFN en pixels LiDAR : fidèle, approché, non produit | « IFN maintenant, CNPF ensuite » (2026-11-29, mission 019) ; ADR proposée, à valider |
+
+## ADR 0020 : placettes PSDRF, dérogation provisoire (2026-11-30)
+
+| ADR | Sujet | Décision de Pascal |
+|---|---|---|
+| [0020](0020-psdrf-derogation-provisoire-adr-0010.md) | Modèle PB/BM/GB appris sur le PSDRF par dérogation provisoire à l'ADR 0010 (qu'elle complète sans la modifier) | « PSDRF d'abord, Groma ensuite », puis « pas de carte, garder l'outil » (2026-11-30, mission 020) ; proposée, à valider |

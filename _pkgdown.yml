@@ -76,6 +76,20 @@ reference:
       - structure_ifn_pixels
       - variables_structure_ifn
       - titre_non_calibre
+  - title: "Placettes PSDRF et modèle PB/BM/GB (provisoire, ADR 0020)"
+    contents:
+      - lire_psdrf
+      - groupe_essence_psdrf
+      - verifier_poids_psdrf
+      - surface_terriere_psdrf
+      - parts_pbbmgb
+      - metriques_mnh_placette
+      - metriques_mnh_disque
+      - saison_vol
+      - filtrer_placettes_psdrf
+      - blocs_spatiaux
+      - validation_croisee_blocs
+      - erreurs_continues
   - title: "Autres fonctions"
     contents:
       - agreger_grappes
