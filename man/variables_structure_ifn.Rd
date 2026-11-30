@@ -43,7 +43,7 @@ pixel porte \code{couverture_partielle}.}
 data.frame comme \code{\link[=variables_sans_onf]{variables_sans_onf()}}, plus \code{couvert_absolu}, \code{sous_etage_rel},
 \code{composition}, \code{composition_code} (1 feuillu, 2 conifère, 3 mixte, 0 non classée), \code{tfv_g11},
 \code{essence} (libellé), \code{code_tfv} (code du poste de la BD Forêt V2),
-\code{hors_foret}, \code{sans_lidar}, \code{sans_structure}, \code{pres_du_seuil}, \code{couverture_partielle}.
+\code{hors_foret}, \code{sans_lidar}, \code{sans_structure}, \code{pres_du_seuil}, \code{couverture_partielle}, \code{peupleraie}.
 }
 \description{
 Assemble les pixels de \code{\link[=structure_ifn_pixels]{structure_ifn_pixels()}} au format de \code{\link[=variables_sans_onf]{variables_sans_onf()}} :
@@ -58,6 +58,8 @@ drapeaux, chacun sa couche de confiance, et aucun ne passe par \code{non_precomp
 IFN p. 10 et 28 : terrain momentanément déboisé ou couvert < 10 \%) ; pas de type ;
 \item \code{couverture_partielle} : moins de la moitié du pixel est vue par le LiDAR ; le couvert est
 rapporté à la part vue ;
+\item \code{peupleraie} : le pixel est dans une peupleraie de la BD Forêt V2 (poste \code{FP}) ; il est en
+forêt, composition feuillus, et typé comme les autres ;
 \item \code{pres_du_seuil} (pixels de forêt typables seulement) : couvert absolu à moins de \code{marge_seuil} d'un seuil de la clé (10 \%,
 40 \%), ou couvert relatif du sous-étage à moins de \code{marge_seuil} de 25 \%. Ce n'est pas
 une marge de la clé (sa souplesse est nulle, \code{entre_deux} ne se lève jamais) : elle

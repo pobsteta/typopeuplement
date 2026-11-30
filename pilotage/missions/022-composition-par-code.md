@@ -27,4 +27,18 @@ Appuyer.
 
 ## Rendu
 
-(à remplir)
+Par `dev`, le 2026-11-30.
+
+- **Table** : `inst/extdata/essences/bdforet_v2_taxref_v18.csv` gagne `foret` et `source_foret`, écrites par `inst/scripts/essences-taxref.R` (relancé ; les trois autres CSV sont identiques à l'octet). Les postes `FF…` et `FO…` sont en forêt d'après leur intitulé dans le descriptif (pages à revérifier). `FP` est en forêt par la décision de Pascal du 2026-11-30. **`LA4` (lande) et `LA6` (formation herbacée) sont hors forêt, « à vérifier »** : aucune source n'a pu être relue (descriptif inaccessible), on garde la valeur de la chaîne d'avant. L'ADR 0011 cite la définition IGN/FAO (« les landes ne sont pas de la forêt »), mais sans page.
+- **Code** : `classer_bdforet()` lit `foret`, `groupe` et le drapeau `peupleraie` par `code_tfv`, sans `grepl` sur `TFV_G11`. Un code inconnu produit un avertissement qui le nomme (avec ses effectifs) et ses points sont classés hors forêt. Une formation sans code produit aussi un avertissement. Une couche sans colonne `code_tfv` est une erreur, sans repli sur le libellé. `lire_bdforet()` exige `code_tfv`. Le drapeau `peupleraie` est porté par `variables_structure_ifn()`, la carte, `confiance.tif`, `drapeaux.csv` du rapport, et une ligne de la fiche.
+- **Couchey** (copie des données de `couchey-reel7`, `LC_ALL=C.UTF-8`) : `surface_par_type.csv`, `surface_classe_diametre.csv` et `correspondance_types.csv` sont identiques. `types.tif`, `composition.tif`, `variables.tif`, `classe_diametre.tif` et `hauteur_potentielle.tif` ont les mêmes valeurs. Les seuls écarts sont des ajouts :
+  - `confiance.tif` gagne la couche `peupleraie`, à 0 partout (pas de `FP` à Couchey) ;
+  - `carte_types.csv` gagne une colonne `peupleraie`, le reste est identique ;
+  - la fiche gagne deux phrases (masque lu par code ; peupleraies 0,0 %) ;
+  - `drapeaux.csv` gagne une ligne.
+- **Conséquence connue** : une peupleraie entre désormais dans la couche de diamètre. `FP` (cd_ref 196579, *Populus*) correspond à « Populus spp. » de Fortin, mais ses covariables ne sont pas dans `generique-ifn.json`. `essence_hd()` le dit donc par un avertissement et prend l'essence par défaut des feuillus. C'est sans effet à Couchey.
+- **ADR 0018** : une ligne ajoutée au tableau des écarts.
+- **Tests** :
+  - `.claude/test-command` sous `C.UTF-8`, avec `rlib-typo` puis `rlib-terra:rlib-typo` : `[ FAIL 0 | WARN 0 | SKIP 7 | PASS 1470 ]` et pytest `17 passed` ;
+  - `pkgdown::check_pkgdown()` : « No problems found » ;
+  - sous `LC_ALL=C` : 8 échecs (`test-commune-sans-onf.R` 154, 410, 616, 678 ; `test-dev-houppiers.R` 100, 104 ; `test-dev-strates-chaine.R` 207 ; `test-diametre-indicatif.R` 137, 147). Ce sont les mêmes échecs que sur `main` (`896031c`, relancé sous `C`), aux lignes près. Tous viennent de chaînes accentuées sous une locale non UTF-8 (mission 023). Aucun ne touche la mission 022, dont les tests passent sous `C`.

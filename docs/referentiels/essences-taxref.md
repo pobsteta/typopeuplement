@@ -13,6 +13,7 @@ Les règles de rattachement, la liste des rattachements provisoires, les sources
 | Usage | Code d'entrée | Passage | Sortie |
 |---|---|---|---|
 | Couche de diamètre (`essence_hd()`) | `CODE_TFV` du pixel (BD Forêt V2, colonne `code_tfv` du WFS) | substitution par code (`diametre_indicatif.essences_substitution`, un `cd_ref`) sinon `cd_ref` de la table BD Forêt → essence de Fortin de même `cd_ref`, si ses covariables sont connues | à défaut : `cd_ref` par composition (`essence_par_composition`), avec un avertissement qui nomme le code et ses effectifs |
+| Masque forêt et composition (`classer_bdforet()`, mission 022) | `CODE_TFV` du pixel | table BD Forêt → `foret` (statut du poste et sa source, `source_foret`), `groupe` → composition (feuillu, conifère, mixte) | code absent de la table : avertissement qui le nomme, point hors forêt ; peupleraie `FP` : forêt, feuillu, drapeau `peupleraie` |
 | Outil PSDRF (`lire_psdrf()`) | `Species` de `Trees.csv` | table PSDRF → `cd_ref`, `nom_latin`, `groupe` | code absent de la table : avertissement nommé, sans groupe |
 
 ## Limites

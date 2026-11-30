@@ -11,7 +11,7 @@ Toutes les correspondances d'essences de typopeuplement passent par un **code** 
 | `psdrf_taxref_v18.csv` | 129 | Codes de `SpeciesCode.csv` du PSDRF (127 codes distincts), plus `CORM` et `Het` de `Trees.csv` ; 121 avec `cd_ref`, 17 provisoires |
 | `fortin2019_taxref_v18.csv` | 44 | Essences de la relation hauteur-diamètre de Fortin et al. (2019), code de la bibliothèque `lerfobforesttools` ; 44 avec `cd_ref`, 0 provisoire |
 
-Colonnes des tables de correspondance, en CSV UTF-8, une ligne par code source : `code_source`, `libelle_source`, `cd_ref`, `nom_latin` (`LB_NOM` du nom de référence TAXREF), `groupe` (`feuillus`, `resineux`, `mixte` pour un mélange de la BD Forêt, vide sinon), `source`, `remarque`.
+Colonnes des tables de correspondance, en CSV UTF-8, une ligne par code source : `code_source`, `libelle_source`, `cd_ref`, `nom_latin` (`LB_NOM` du nom de référence TAXREF), `groupe` (`feuillus`, `resineux`, `mixte` pour un mélange de la BD Forêt, vide sinon), `source`, `remarque`. La table de la BD Forêt porte en plus `foret` (`TRUE` ou `FALSE` : le poste est-il de la forêt pour le masque) et `source_foret` (mission 022) : postes « Forêt fermée » et « Forêt ouverte » d'après leur intitulé dans le descriptif ; peupleraie `FP` en forêt par décision de Pascal du 2026-11-30 ; lande `LA4` et formation herbacée `LA6` hors forêt, **à vérifier** (aucune source relue, valeur de la chaîne avant la mission 022).
 
 ## Règles de rattachement
 
