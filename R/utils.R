@@ -87,6 +87,12 @@ informer <- function(message) {
                           list(message = paste0(enc2utf8(message), "\n"), call = NULL)))
 }
 
+# Avertissement en UTF-8 préservé, comme `arreter()` (`warning()` retraduirait le texte).
+avertir <- function(message) {
+  warning(structure(class = c("simpleWarning", "warning", "condition"),
+                    list(message = enc2utf8(message), call = NULL)))
+}
+
 # Écrit des lignes de texte en UTF-8, octet pour octet, quelle que soit la locale.
 ecrire_lignes_utf8 <- function(lignes, chemin) {
   con <- file(chemin, open = "wb")

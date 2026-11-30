@@ -56,8 +56,10 @@ lire_psdrf <- function(dossier, correspondance = table_essences("psdrf")) {
   f <- file.path(dossier, c("Trees.csv", "Plots.csv", "SpeciesCode.csv"))
   manque <- f[!file.exists(f)]
   if (length(manque) > 0) arreter(sprintf("fichiers PSDRF absents : %s", paste(basename(manque), collapse = ", ")))
-  arbres <- utils::read.csv(f[1], stringsAsFactors = FALSE)
-  placettes <- utils::read.csv(f[2], stringsAsFactors = FALSE)
+  # Trees.csv est en ASCII et Plots.csv en UTF-8 (archive Zenodo 11064978, vérifié le
+  # 2026-11-30) ; SpeciesCode.csv seul est en latin1.
+  arbres <- lire_csv_utf8(f[1])
+  placettes <- lire_csv_utf8(f[2])
   essences <- lire_csv_octets(f[3], "latin1")
   verifier_colonnes(arbres, c("NumSite", "NumPlot", "Species", "Diam1", "Dist", "Coppice", "Nha", "Gha"), "Trees.csv")
   arbres$NumPlot <- as.character(arbres$NumPlot)

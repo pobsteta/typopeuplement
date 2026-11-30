@@ -367,11 +367,16 @@ ecrire_parametres_quarto <- function(params, chemin) {
 
 # Évalue `expr` avec une locale UTF-8 dans l'environnement des sous-processus (Quarto et le R
 # qu'il lance pour knitr) quand la session n'est pas en UTF-8 (LC_ALL=C, POSIX) : le rendu lit
-# et écrit alors le texte en UTF-8, comme sous une locale UTF-8. Rien ne change sinon.
-avec_locale_utf8 <- function(expr) {
-  if (isTRUE(l10n_info()[["UTF-8"]])) return(expr)
+# et écrit alors le texte en UTF-8, comme sous une locale UTF-8. Rien ne change sinon. Sans
+# aucune locale UTF-8 sur la machine, le rendu se fait quand même, avec un avertissement.
+avec_locale_utf8 <- function(expr, session_utf8 = isTRUE(l10n_info()[["UTF-8"]])) {
+  if (isTRUE(session_utf8)) return(expr)
   loc <- locale_utf8_disponible()
-  if (is.na(loc)) return(expr)
+  if (is.na(loc)) {
+    avertir(paste0("aucune locale UTF-8 sur cette machine : le rendu du rapport peut contenir ",
+                   "des accents mal encod\u00e9s"))
+    return(expr)
+  }
   noms <- c("LC_ALL", "LC_CTYPE", "LANG")
   avant <- Sys.getenv(noms, unset = NA, names = TRUE)
   on.exit({

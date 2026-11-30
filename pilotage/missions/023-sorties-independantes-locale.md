@@ -56,8 +56,22 @@ quarto écrit lui-même) et des tris selon la collation (`table()`, `factor()`, 
   `placettes_psdrf`, `strates`, `typer_peuplements`, `validation`, `legendes_livrables()` et
   le modèle du rapport.
 - Tests : `test-locale.R` (CSV aller-retour octet pour octet, tris, étiquette de TIF, locale du
-  sous-processus) ; CI : une étape qui repasse sous `LC_ALL=C` les seuls fichiers de tests qui
-  écrivent ou lisent du texte (4 min en local).
+  sous-processus, avertissement sans locale UTF-8), littéraux en `\uXXXX`.
+- CI : l'étape « Tests de texte sous LC_ALL=C » de `.github/workflows/ci.yml` repasse sous
+  `LC_ALL=C` les treize fichiers de tests qui écrivent ou lisent du texte : `test-locale`,
+  `test-rapport`, `test-commune-sans-onf`, `test-typer-peuplements`, `test-diametre-indicatif`,
+  `test-dev-houppiers`, `test-dev-strates-chaine`, `test-dev-livrables`, `test-dev-vercors`,
+  `test-dev-cle-ou`, `test-essences-taxref`, `test-placettes-psdrf`,
+  `test-hauteur-potentielle` (4 min en local). Règle, écrite en tête de `ci.yml` : tout test qui
+  écrit ou lit du texte s'ajoute à cette liste.
+- PSDRF : `Trees.csv` (ASCII) et `Plots.csv` (UTF-8) sont lus avec `encoding = "UTF-8"`,
+  `SpeciesCode.csv` reste en latin1 (encodages vérifiés dans l'archive le 2026-11-30).
+
+**Limite.** Sur une machine sans aucune locale UTF-8 (ni `C.UTF-8`, ni `en_US.UTF-8`) et dont
+la session n'est pas en UTF-8, le rendu Quarto ne peut pas être forcé en UTF-8 : il se fait
+quand même, avec l'avertissement « aucune locale UTF-8 sur cette machine : le rendu du rapport
+peut contenir des accents mal encodés ». Les CSV, la fiche et les TIF restent justes : seul le
+rapport HTML est concerné.
 
 **Couchey** (`inst/scripts/couchey.R`, données de `couchey-reel7`) : les 21 fichiers des
 livrables et du rapport, hors `temps_etages.csv`, sont identiques octet pour octet sous
@@ -68,3 +82,7 @@ livrables et du rapport, hors `temps_etages.csv`, sont identiques octet pour oct
 **Tests.** `.claude/test-command` sous `C.UTF-8` et sous `C`, avec `rlib-typo` puis
 `rlib-terra:rlib-typo` : quatre fois `FAIL 0 | SKIP 7 | PASS 1457`, et 17 tests Python verts.
 `pkgdown::check_pkgdown()` : aucun problème.
+
+Après la relecture (M2, m1 à m3) : `.claude/test-command` sous `C.UTF-8` et sous `C`, avec
+`rlib-typo` : deux fois `FAIL 0 | SKIP 7 | PASS 1461`, 17 tests Python verts ; les treize
+fichiers de la tâche de CI, seuls sous `LC_ALL=C` : verts, 4 min 11 s.
