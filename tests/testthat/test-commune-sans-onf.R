@@ -282,7 +282,7 @@ test_that("cellules et structure IFN : hauteur de reference, strates, sous-etage
 test_that("composition et masque forestier d'apres la BD Foret V2, par code (mission 022)", {
   carre <- function(x0) sf::st_polygon(list(rbind(c(x0, 0), c(x0 + 100, 0), c(x0 + 100, 100), c(x0, 100), c(x0, 0))))
   # Libelles volontairement faux ou vides : seul le code compte.
-  noms <- c("Lande", "Forêt fermée feuillus", NA, "x", "Peupleraie", "Forêt fermée sans couvert arboré", "y", "z")
+  noms <- c("Lande", "For\u00eat ferm\u00e9e feuillus", NA, "x", "Peupleraie", "For\u00eat ferm\u00e9e sans couvert arbor\u00e9", "y", "z")
   codes <- c("FF1-00-00", "FF2-00-00", "FF31", "FO1", "FP", "FF0", "LA4", "LA6")
   bdf <- sf::st_sf(tfv_g11 = noms, code_tfv = codes, geometry = sf::st_sfc(lapply(100 * (0:7), carre), crs = 2154))
   cl <- expect_no_warning(classer_bdforet(x = 100 * (0:8) + 50, y = rep(50, 9), bdf))
@@ -319,6 +319,20 @@ test_that("table BD Foret V2 : statut foret de chaque poste, avec sa source (mis
   expect_true(all(grepl("^d\u00e9cision de Pascal du 2026-11-30 ; d\u00e9finition IFN", t$source_foret[t$code_source %in% c("LA4", "LA6")])))
   expect_false(any(grepl("\u00e0 v\u00e9rifier", t$source_foret)))
   expect_identical(t$groupe[t$code_source == "FP"], "feuillus")
+  expect_identical(t$code_source[t$ouverte == "TRUE"], c("FO0", "FO1", "FO2", "FO3"))
+  expect_match(t$source_foret[t$code_source == "FP"], "page du descriptif BD For\u00eat V2 encore \u00e0 citer")
+})
+
+test_that("table BD Foret V2 : groupe ou statut hors des valeurs attendues = erreur (mission 022)", {
+  bdf <- sf::st_sf(tfv_g11 = "x", code_tfv = "FF1-00-00",
+                   geometry = sf::st_sfc(sf::st_polygon(list(rbind(c(0, 0), c(100, 0), c(100, 100), c(0, 100), c(0, 0)))), crs = 2154))
+  t <- table_essences("bdforet_v2")
+  t1 <- t; t1$groupe[t1$code_source == "FF1-00-00"] <- "feuillu"
+  expect_erreur(classer_bdforet(50, 50, bdf, t1), "groupe inattendu \\(feuillu\\)")
+  t2 <- t; t2$foret[1] <- "oui"
+  expect_erreur(classer_bdforet(50, 50, bdf, t2), "colonne foret")
+  t3 <- t; t3$ouverte[1] <- NA
+  expect_erreur(classer_bdforet(50, 50, bdf, t3), "colonne ouverte")
 })
 
 

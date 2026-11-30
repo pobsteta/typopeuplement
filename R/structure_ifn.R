@@ -195,7 +195,7 @@ lire_bdforet <- function(aoi, lire = lire_wfs_sf) {
   b <- sf::st_bbox(sf::st_transform(sf::st_geometry(aoi), 2154))
   x <- lire(URL_BDFORET, COUCHE_BDFORET_V2, cql_filter = NULL,
             bbox = c(b[["xmin"]], b[["ymin"]], b[["xmax"]], b[["ymax"]]))
-  verifier_colonnes(x, c("code_tfv", "tfv_g11"), "la BD Forêt V2")
+  verifier_colonnes(x, c("code_tfv", "tfv_g11"), "la BD For\u00eat V2")
   if (isTRUE(attr(x, "tronque"))) {
     arreter(sprintf(paste0("BD Forêt V2 tronquée par le plafond du service WFS (%d objets lus, ",
                            "plus attendus) : la carte serait fausse"), nrow(x)))
@@ -214,11 +214,13 @@ lire_bdforet <- function(aoi, lire = lire_wfs_sf) {
 #' - `composition` : `"feuillu"`, `"conifere"` ou `"mixte"` d'après la colonne `groupe` de la table
 #'   (les trois classes à 75 % de l'IFN, p. 32 : la BD Forêt V2 définit ses postes par les mêmes
 #'   taux de couvert libre relatif) ; `NA` hors forêt et pour « sans couvert arboré » ;
-#' - `ouverte_bdforet` : vrai pour les postes de forêt ouverte (codes `FO…`) ;
+#' - `ouverte_bdforet` : colonne `ouverte` de la table (postes « Forêt ouverte … ») ;
 #' - `peupleraie` : vrai pour le poste `FP`. La peupleraie est de la forêt, composition feuillus
 #'   (décision de Pascal du 2026-11-30).
 #'
 #' Un code absent de la table produit un avertissement qui le nomme ; ses points sont hors forêt.
+#' Un `groupe` hors de `feuillus`, `resineux`, `mixte` (ou vide), ou une colonne `foret` ou
+#' `ouverte` hors de `TRUE`/`FALSE`, est une erreur.
 #'
 #' @param x,y Coordonnées des points (m, Lambert-93).
 #' @param bdforet `sf` de [lire_bdforet()], avec la colonne `code_tfv` (sinon : erreur).
@@ -230,7 +232,20 @@ classer_bdforet <- function(x, y, bdforet, table = table_essences("bdforet_v2"))
   if (!"code_tfv" %in% names(bdforet)) {
     arreter("la BD For\u00eat n'a pas de colonne code_tfv : le masque for\u00eat et la composition se lisent par code")
   }
-  verifier_colonnes(table, c("code_source", "groupe", "foret"), "la table des postes de la BD For\u00eat V2")
+  verifier_colonnes(table, c("code_source", "groupe", "foret", "ouverte"), "la table des postes de la BD For\u00eat V2")
+  # Valeurs attendues de la table : toute autre valeur est une erreur, pas une classe muette.
+  mauvais_groupe <- setdiff(stats::na.omit(table$groupe), c("feuillus", "resineux", "mixte"))
+  if (length(mauvais_groupe) > 0) {
+    arreter(sprintf("table des postes de la BD For\u00eat V2 : groupe inattendu (%s), attendu feuillus, resineux, mixte ou vide",
+                    paste(mauvais_groupe, collapse = ", ")))
+  }
+  for (col in c("foret", "ouverte")) {
+    mauvais <- setdiff(as.character(table[[col]]), c("TRUE", "FALSE"))
+    if (length(mauvais) > 0) {
+      arreter(sprintf("table des postes de la BD For\u00eat V2 : colonne %s hors de TRUE/FALSE (%s)", col,
+                      paste(mauvais, collapse = ", ")))
+    }
+  }
   pts <- sf::st_as_sf(data.frame(x = x, y = y), coords = c("x", "y"), crs = 2154)
   bdf <- sf::st_transform(bdforet, 2154)
   idx <- vapply(sf::st_intersects(pts, bdf), function(i) if (length(i) == 0) NA_integer_ else i[1], 1L)
@@ -249,11 +264,11 @@ classer_bdforet <- function(x, y, bdforet, table = table_essences("bdforet_v2"))
     warning(sprintf(paste0("classer_bdforet : %d points dans une formation sans code de poste, ",
                            "class\u00e9s hors for\u00eat"), sum(sans_code)), call. = FALSE)
   }
-  est_foret <- !is.na(k) & table$foret[k] %in% c("TRUE", TRUE)
+  est_foret <- !is.na(k) & as.character(table$foret[k]) %in% "TRUE"
   compo <- unname(c(feuillus = "feuillu", resineux = "conifere", mixte = "mixte")[table$groupe[k]])
   compo[!est_foret] <- NA_character_
   data.frame(foret = est_foret, composition = compo,
-             ouverte_bdforet = est_foret & grepl("^FO", code),
+             ouverte_bdforet = est_foret & as.character(table$ouverte[k]) %in% "TRUE",
              peupleraie = est_foret & code %in% "FP", tfv_g11 = colonne("tfv_g11"),
              essence = colonne("essence"), code_tfv = code, stringsAsFactors = FALSE)
 }

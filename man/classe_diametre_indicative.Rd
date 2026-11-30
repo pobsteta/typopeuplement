@@ -18,7 +18,8 @@ classe_diametre_indicative(v, conf, climat = NULL, coef = coefficients_hd())
 }
 \value{
 data.frame, une ligne par ligne de \code{v} : \code{essence_hd}, \code{d_est}, \code{classe}, \code{appartenance_classe},
-\code{hors_domaine}. Attributs \code{climat} et \code{declarations} (les hypothèses, pour la fiche).
+\code{hors_domaine}. Attributs \code{climat}, \code{declarations} (les hypothèses, pour la fiche), \code{n_peupleraie} (pixels
+de peupleraie exclus), \code{inconnus} et \code{sans_essence_modele} (codes et effectifs, voir \code{\link[=essence_hd]{essence_hd()}}).
 }
 \description{
 Inverse la relation de Fortin et al. (2019) à partir de \code{h_dom} (hauteur de référence LiDAR du

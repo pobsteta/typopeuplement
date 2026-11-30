@@ -220,7 +220,7 @@ FORET_BDF <- function(code, page, tfv) {
   }
   switch(code,
     FP = list(TRUE, paste0("décision de Pascal du 2026-11-30 (mission 022) : peupleraie en forêt, composition feuillus, ",
-                           "drapeau peupleraie ; statut forêt du poste dans le descriptif non relu (PDF inaccessible)")),
+                           "drapeau peupleraie ; page du descriptif BD Forêt V2 encore à citer (PDF inaccessible le 2026-11-30)")),
     LA4 = list(FALSE, paste0("décision de Pascal du 2026-11-30 ; définition IFN, couvert arboré ≥ 10 % ; ",
                              "page du descriptif BD Forêt V2 encore à citer (PDF inaccessible le 2026-11-30)")),
     LA6 = list(FALSE, paste0("décision de Pascal du 2026-11-30 ; définition IFN, couvert arboré ≥ 10 % ; ",
@@ -243,6 +243,8 @@ t_bdf <- empiler(lapply(bdf, function(b) {
        groupe = b[4], source = paste0(P, ", ", b[6]),
        remarque = if (length(rem)) paste(unname(rem), collapse = " ; ") else NA_character_,
        foret = if (fo[[1]]) "TRUE" else "FALSE", source_foret = fo[[2]],
+       # Forêt ouverte : intitulé du poste dans le descriptif (« Forêt ouverte … », p. 12).
+       ouverte = if (startsWith(b[2], "Forêt ouverte")) "TRUE" else "FALSE",
        .cd_nom = if (is.null(r)) NA_character_ else r$cd_nom)
 }))
 stopifnot(nrow(t_bdf) == 32L)
@@ -253,8 +255,8 @@ ext <- tx[tx$CD_NOM %in% cd, c("CD_NOM", "CD_REF", "LB_NOM", "RANG", "ORDRE")]
 ext <- ext[order(as.integer(ext$CD_NOM)), ]
 ecrire_csv_utf8(ext, file.path(sortie, "taxref_v18_essences.csv"))
 for (x in list(list(t_bdf, "bdforet_v2_taxref_v18.csv"), list(t_ps, "psdrf_taxref_v18.csv"), list(t_fo, "fortin2019_taxref_v18.csv"))) {
-  # BD Forêt : deux colonnes de plus, le statut forêt du poste et sa source (mission 022).
-  ecrire_csv_utf8(x[[1]][, intersect(c(colonnes, "foret", "source_foret"), names(x[[1]]))], file.path(sortie, x[[2]]))
+  # BD Forêt : trois colonnes de plus, le statut forêt du poste, sa source et forêt ouverte (mission 022).
+  ecrire_csv_utf8(x[[1]][, intersect(c(colonnes, "foret", "source_foret", "ouverte"), names(x[[1]]))], file.path(sortie, x[[2]]))
   prov <- sum(grepl("^(provisoire|à vérifier)", x[[1]]$remarque) | grepl("; provisoire", x[[1]]$remarque))
   cat(sprintf("%s : %d lignes, %d avec cd_ref, %d provisoires ou à vérifier\n", x[[2]], nrow(x[[1]]), sum(!is.na(x[[1]]$cd_ref)), prov))
 }

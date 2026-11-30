@@ -258,7 +258,8 @@ essence_hd <- function(code_tfv, composition, conf, bdforet = table_essences("bd
 #' @param climat Liste de [climat_hd()] ; `NULL` : lue au point le plus proche du centre de `v`.
 #' @param coef Coefficients ([coefficients_hd()]).
 #' @return data.frame, une ligne par ligne de `v` : `essence_hd`, `d_est`, `classe`, `appartenance_classe`,
-#'   `hors_domaine`. Attributs `climat` et `declarations` (les hypothèses, pour la fiche).
+#'   `hors_domaine`. Attributs `climat`, `declarations` (les hypothèses, pour la fiche), `n_peupleraie` (pixels
+#'   de peupleraie exclus), `inconnus` et `sans_essence_modele` (codes et effectifs, voir [essence_hd()]).
 #' @export
 classe_diametre_indicative <- function(v, conf, climat = NULL, coef = coefficients_hd()) {
   verifier_colonnes(v, c("x", "y", "h_dom", "composition", "code_tfv"), "les variables")
@@ -272,8 +273,23 @@ classe_diametre_indicative <- function(v, conf, climat = NULL, coef = coefficien
   }
   eligible <- !is.na(v$h_dom) & !is.na(v$composition) & !(v$hors_foret %in% TRUE) &
     !(v$sans_lidar %in% TRUE) & !(v$sans_structure %in% TRUE)
+  # Peupleraies (poste FP) : exclues, faute de relation hauteur-diamètre pour Populus dans la
+  # configuration (décision de Pascal du 2026-11-30) ; leur type de peuplement reste calculé.
+  peupleraie <- as.character(v$code_tfv) %in% "FP"
+  if ("peupleraie" %in% names(v)) peupleraie <- peupleraie | (v$peupleraie %in% TRUE)
+  n_peupleraie <- sum(eligible & peupleraie)
+  eligible <- eligible & !peupleraie
   ver <- conf$essences$taxref_version %||% VERSION_TAXREF
-  esp <- essence_hd(v$code_tfv, v$composition, di, table_essences("bdforet_v2", ver), table_essences("fortin2019", ver))
+  # L'essence n'est cherchée que pour les pixels classés : les codes signalés sont ceux qui comptent.
+  esp <- rep(NA_character_, nrow(v))
+  vide <- table(character(0))
+  inconnus <- vide; sans_modele <- vide
+  if (any(eligible)) {
+    e_el <- essence_hd(v$code_tfv[eligible], v$composition[eligible], di, table_essences("bdforet_v2", ver),
+                       table_essences("fortin2019", ver))
+    esp[eligible] <- e_el
+    inconnus <- attr(e_el, "inconnus"); sans_modele <- attr(e_el, "sans_essence_modele")
+  }
   n <- nrow(v)
   out <- data.frame(essence_hd = ifelse(eligible, esp, NA_character_), d_est = NA_real_, classe = NA_integer_,
                     appartenance_classe = NA_real_, hors_domaine = NA_character_, stringsAsFactors = FALSE)
@@ -304,8 +320,17 @@ classe_diametre_indicative <- function(v, conf, climat = NULL, coef = coefficien
   attr(out, "climat") <- climat
   attr(out, "n_sans_composition") <- sum(!is.na(v$h_dom) & is.na(v$composition) & !(v$hors_foret %in% TRUE) &
                                           !(v$sans_lidar %in% TRUE) & !(v$sans_structure %in% TRUE))
+  attr(out, "n_peupleraie") <- n_peupleraie
+  attr(out, "inconnus") <- inconnus
+  attr(out, "sans_essence_modele") <- sans_modele
   attr(out, "declarations") <- declarations_diametre(out, di, climat)
   out
+}
+
+# « FF2-63-63 (12), ZZZ (1) » d'une table d'effectifs ; « aucun » si elle est vide.
+texte_effectifs <- function(tab) {
+  if (is.null(tab) || length(tab) == 0) return("aucun")
+  paste(sprintf("%s (%d)", names(tab), as.integer(tab)), collapse = ", ")
 }
 
 # Phrases de la fiche : méthode, hypothèses, limites (une par hypothèse).
@@ -323,6 +348,13 @@ declarations_diametre <- function(cd, di, climat) {
             paste(sprintf("%s %d", names(table(cd$essence_hd)), as.integer(table(cd$essence_hd))), collapse = ", ")),
     sprintf("Pixels de forêt sans composition (types NC-…) : %d, sans classe de diamètre (%s ha) ; la surface classée est donc plus petite que la surface typée.",
             attr(cd, "n_sans_composition") %||% 0L, format(round((attr(cd, "n_sans_composition") %||% 0L) * 26.6^2 / 1e4, 1), decimal.mark = ",")),
+    sprintf(paste0("Peupleraies (poste FP de la BD For\u00eat V2) : %d pixels exclus de la classe de diam\u00e8tre (classe vide), ",
+                   "faute de relation hauteur-diam\u00e8tre pour Populus dans la configuration (d\u00e9cision de Pascal du 2026-11-30) ; ",
+                   "leur type de peuplement reste calcul\u00e9."), attr(cd, "n_peupleraie") %||% 0L),
+    sprintf(paste0("Codes de poste absents de la table de la BD For\u00eat V2, pixels class\u00e9s avec l'essence par d\u00e9faut ",
+                   "de leur composition : %s."), texte_effectifs(attr(cd, "inconnus"))),
+    sprintf(paste0("Codes de poste sans essence du mod\u00e8le utilisable, pixels class\u00e9s avec l'essence par d\u00e9faut ",
+                   "de leur composition : %s."), texte_effectifs(attr(cd, "sans_essence_modele"))),
     sprintf(paste0("Covariables (hypothèses) : indice social %s (arbre dominant), pas de coupe, effet aléatoire de placette nul, surface terrière et pente moyennes de l'essence ",
                    "(tableau 2 de Fortin et al., p. 4), non mesurées à Couchey ; la surface terrière de ce tableau est celle de la placette, arbre compris, prise ici pour G des autres arbres."),
             fmt(di$covariables$indice_social$valeur)),
