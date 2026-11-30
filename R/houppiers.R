@@ -71,23 +71,23 @@ segmenter_houppiers <- function(dalles, dossier, fenetre_m = 3, hauteur_min_m = 
                                 resolution_m = 0.5, tampon_m = 20, traiter = NULL,
                                 classes = 1:5, ncores = NULL) {
   if (!requireNamespace("lasR", quietly = TRUE)) {
-    arreter(paste0("lasR n'est pas installé : le nuage de points ne peut pas être lu ",
+    arreter(paste0("lasR n'est pas install\u00e9 : le nuage de points ne peut pas \u00eatre lu ",
                    "(installation depuis r-universe, voir le README)"))
   }
-  if (length(dalles) == 0) arreter("aucune dalle à segmenter")
+  if (length(dalles) == 0) arreter("aucune dalle \u00e0 segmenter")
   manque <- dalles[!file.exists(dalles)]
   if (length(manque) > 0) arreter(sprintf("dalles introuvables : %s", paste(manque, collapse = ", ")))
   positif <- function(v, nom) {
-    if (length(v) != 1 || !is.finite(v) || v <= 0) arreter(sprintf("%s doit être strictement positif (m)", nom))
+    if (length(v) != 1 || !is.finite(v) || v <= 0) arreter(sprintf("%s doit \u00eatre strictement positif (m)", nom))
   }
   positif(fenetre_m, "fenetre_m")
   positif(hauteur_min_m, "hauteur_min_m")
   positif(resolution_m, "resolution_m")
   if (length(tampon_m) != 1 || !is.finite(tampon_m) || tampon_m < 0) {
-    arreter("tampon_m doit être positif ou nul (m)")
+    arreter("tampon_m doit \u00eatre positif ou nul (m)")
   }
   if (!is.null(traiter) && (length(traiter) != length(dalles) || anyNA(traiter) || !any(traiter))) {
-    arreter("traiter : une valeur logique par dalle, au moins une dalle traitée")
+    arreter("traiter : une valeur logique par dalle, au moins une dalle trait\u00e9e")
   }
   dir.create(dossier, recursive = TRUE, showWarnings = FALSE)
   f_mnh <- file.path(dossier, "mnh_brut.tif")
@@ -131,7 +131,7 @@ segmenter_houppiers <- function(dalles, dossier, fenetre_m = 3, hauteur_min_m = 
     secondes = secondes
   )
   for (k in c("mnh", "houppiers")) {
-    if (!file.exists(sortie[[k]])) arreter(sprintf("lasR n'a pas écrit %s", sortie[[k]]))
+    if (!file.exists(sortie[[k]])) arreter(sprintf("lasR n'a pas \u00e9crit %s", sortie[[k]]))
   }
   structure(sortie, class = "typo_houppiers")
 }
@@ -146,7 +146,7 @@ rasters_houppiers <- function(s) {
   ids <- lire(s$houppiers)
   h <- lire(s$mnh)
   if (!isTRUE(terra::compareGeom(ids, h, stopOnError = FALSE))) {
-    arreter("houppiers et mnh n'ont pas la même grille")
+    arreter("houppiers et mnh n'ont pas la m\u00eame grille")
   }
   list(ids = ids[[1]], h = h[[1]])
 }
@@ -323,11 +323,11 @@ couvert_houppiers <- function(houppiers, gabarit, references, lignes_bloc = 1000
   segs <- if (inherits(houppiers, "typo_houppiers") ||
               (is.list(houppiers) && !is.null(houppiers$houppiers))) list(houppiers) else houppiers
   if (!is.list(segs) || length(segs) == 0) arreter("houppiers : aucune segmentation")
-  verifier_colonnes(references, c("x", "y"), "les références")
+  verifier_colonnes(references, c("x", "y"), "les r\u00e9f\u00e9rences")
   noms <- setdiff(names(references), c("cellule", "x", "y"))
-  if (length(noms) == 0) arreter("aucune hauteur de référence dans references")
+  if (length(noms) == 0) arreter("aucune hauteur de r\u00e9f\u00e9rence dans references")
   if (!all(vapply(as.data.frame(references)[noms], is.numeric, logical(1)))) {
-    arreter("les hauteurs de référence doivent être numériques (m)")
+    arreter("les hauteurs de r\u00e9f\u00e9rence doivent \u00eatre num\u00e9riques (m)")
   }
   grille <- grille_strates(gabarit)
   npix <- grille$ncol * grille$nrow
@@ -393,7 +393,7 @@ couvert_houppiers <- function(houppiers, gabarit, references, lignes_bloc = 1000
 references_par_pixel <- function(references, noms, grille) {
   npix <- grille$ncol * grille$nrow
   cel_ref <- cellules_xy(grille, references$x, references$y)
-  if (anyDuplicated(cel_ref[!is.na(cel_ref)])) arreter("references : deux lignes dans le même pixel")
+  if (anyDuplicated(cel_ref[!is.na(cel_ref)])) arreter("references : deux lignes dans le m\u00eame pixel")
   lapply(stats::setNames(noms, noms), function(r) {
     v <- rep(NA_real_, npix)
     ok <- !is.na(cel_ref)
@@ -435,7 +435,7 @@ nature_strates <- function(x) {
     if (any(grepl("^p1_", names(x)))) return("comptes")
     return("couverts")
   }
-  arreter("strates doit être un data.frame, des chemins de fichiers, une segmentation ou une liste tranches / houppiers")
+  arreter("strates doit \u00eatre un data.frame, des chemins de fichiers, une segmentation ou une liste tranches / houppiers")
 }
 
 # Lit et lie des .rds de strates (comptes de plusieurs dalles, ou couverts).
@@ -472,7 +472,7 @@ couverts_houppiers_chaine <- function(x, variables, refs, reference, gabarit, nc
 apparier_couverts <- function(cv, variables, gabarit) {
   k <- apparier_pixels(variables$x, variables$y, cv$x, cv$y, gabarit)
   garde <- !is.na(k)
-  if (anyDuplicated(k[garde])) arreter("strates : deux lignes de couverts pour un même pixel")
+  if (anyDuplicated(k[garde])) arreter("strates : deux lignes de couverts pour un m\u00eame pixel")
   cols <- setdiff(names(cv), c("x", "y"))
   out <- as.data.frame(matrix(NA_real_, nrow(variables), length(cols), dimnames = list(NULL, cols)))
   out[k[garde], ] <- as.matrix(cv[garde, cols])

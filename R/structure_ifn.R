@@ -31,7 +31,7 @@ CLASSES_PAR_MASQUE <- 31L  # classes de 1 m par entier : lo = 0 à 30 m, hi = 31
 #' @export
 cellules_dalle_lidar <- function(fichier, mnt, bas_m = 2, classes = c(2L, 3L, 4L, 5L), bandes = 6L) {
   if (!requireNamespace("lidR", quietly = TRUE)) {
-    arreter("lidR n'est pas installé : le nuage de points ne peut pas être lu")
+    arreter("lidR n'est pas install\u00e9 : le nuage de points ne peut pas \u00eatre lu")
   }
   if (!file.exists(fichier)) arreter(sprintf("dalle introuvable : %s", fichier))
   if (is.character(mnt)) mnt <- terra::rast(mnt)
@@ -191,13 +191,13 @@ COUCHE_BDFORET_V2 <- "LANDCOVER.FORESTINVENTORY.V2:formation_vegetale"
 #' @return `sf` en Lambert-93 avec `code_tfv`, `tfv`, `tfv_g11`, `essence`.
 #' @export
 lire_bdforet <- function(aoi, lire = lire_wfs_sf) {
-  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit être un objet sf ou sfc")
+  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit \u00eatre un objet sf ou sfc")
   b <- sf::st_bbox(sf::st_transform(sf::st_geometry(aoi), 2154))
   x <- lire(URL_BDFORET, COUCHE_BDFORET_V2, cql_filter = NULL,
             bbox = c(b[["xmin"]], b[["ymin"]], b[["xmax"]], b[["ymax"]]))
   verifier_colonnes(x, c("code_tfv", "tfv_g11"), "la BD For\u00eat V2")
   if (isTRUE(attr(x, "tronque"))) {
-    arreter(sprintf(paste0("BD Forêt V2 tronquée par le plafond du service WFS (%d objets lus, ",
+    arreter(sprintf(paste0("BD For\u00eat V2 tronqu\u00e9e par le plafond du service WFS (%d objets lus, ",
                            "plus attendus) : la carte serait fausse"), nrow(x)))
   }
   x
@@ -426,7 +426,7 @@ declarations_structure_ifn <- function(v, conf, marge_seuil = 0.02) {
             format(100 * marge_seuil, decimal.mark = ","), pc(v$pres_du_seuil)),
     sprintf("Couverture LiDAR partielle (moins de la moiti\u00e9 du pixel vue, couvert rapport\u00e9 \u00e0 la part vue) : %s des pixels de l'AOI.", pc(v$couverture_partielle)),
     paste0("Composition : feuillu, conif\u00e8re ou mixte d'apr\u00e8s le poste de la BD For\u00eat V2, rendue dans composition.tif ; ",
-           "les pixels sans composition (forêt sans couvert arbor\u00e9) n'ont pas de classe."))
+           "les pixels sans composition (for\u00eat sans couvert arbor\u00e9) n'ont pas de classe."))
 }
 
 #' Contrôle de cohérence : « forêt ouverte » de la BD Forêt contre les types en forêt ouverte du LiDAR

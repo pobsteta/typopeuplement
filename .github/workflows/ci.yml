@@ -1,5 +1,9 @@
 name: CI
 
+# Règle (mission 023) : tout fichier de tests qui écrit ou lit du texte (CSV, fiche, rapport,
+# étiquettes des TIF, messages accentués) s'ajoute à la liste de l'étape « Tests de texte sous
+# LC_ALL=C » ci-dessous, pour que ses sorties restent indépendantes de la locale.
+
 # Push sur main et pull requests (ADR 0017). La release (release.yml) part après un run VERT de ce
 # workflow sur un push de main. Ne jamais relancer à la main la CI d'un commit de main déjà vert
 # ni celle d'un ancien commit : pour republier, faire une PR.
@@ -61,6 +65,11 @@ jobs:
       # La commande de tests du projet : R testthat puis pytest.
       - name: Tests du projet (R puis Python)
         run: bash .claude/test-command
+
+      # Sorties indépendantes de la locale (mission 023) : les tests qui écrivent ou lisent du
+      # texte (CSV, fiche, rapport, étiquettes des TIF, messages) repassent sous LC_ALL=C.
+      - name: Tests de texte sous LC_ALL=C
+        run: LC_ALL=C Rscript -e 'testthat::test_local(filter = "^(locale|rapport|commune-sans-onf|typer-peuplements|diametre-indicatif|dev-houppiers|dev-strates-chaine|dev-livrables|dev-vercors|dev-cle-ou|essences-taxref|placettes-psdrf|hauteur-potentielle)$")'
 
       # Le paquet doit se construire ; la version n'est qu'un essai, la vraie est posée par release.yml.
       - name: Construire le paquet (essai)

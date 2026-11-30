@@ -134,7 +134,7 @@ kappa_cohen <- function(observe, predit) {
 }
 
 classifieur_predire <- function(nom, Xa, ya, Xt, graine, nombre_arbres) {
-  ya <- droplevels(factor(ya))
+  ya <- facteur(ya)
   if (nom == "forets_aleatoires") {
     m <- ranger::ranger(x = as.data.frame(Xa), y = ya, num.trees = nombre_arbres,
                         mtry = max(1L, floor(sqrt(ncol(Xa)))), min.node.size = 1,
@@ -178,7 +178,7 @@ comparer_classifieurs <- function(X, y, plis = 5, graine = 0, nombre_arbres = 30
   y <- as.character(y)
   X <- as.matrix(as.data.frame(X))
   storage.mode(X) <- "double"
-  effectifs <- table(y)
+  effectifs <- effectifs_tries(y)
   rares <- names(effectifs)[effectifs < 2]
   if (length(rares) > 0) {
     garde <- !(y %in% rares)

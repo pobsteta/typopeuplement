@@ -167,7 +167,7 @@ localiser_ser_aoi <- function(aoi) {
   loc <- nemeton::localiser_ser(aoi)
   codes <- stats::na.omit(as.character(loc$ser))
   if (length(codes) == 0) arreter("AOI hors de toute SER")
-  names(sort(table(codes), decreasing = TRUE))[1]
+  names(sort(effectifs_tries(codes), decreasing = TRUE))[1]
 }
 
 # Pixels de `variables` dont le centre (x, y, dans le système du gabarit, Lambert-93 par
@@ -237,12 +237,12 @@ correspondance_types <- function(cle, types = NULL) {
   libelles <- libelles_cle(cle)
   corr <- data.frame(valeur = seq_along(codes), code = codes, libelle = libelles,
                      stringsAsFactors = FALSE)
-  groupes <- sort(unique(stats::na.omit(as.character(types))))
+  groupes <- trier(unique(stats::na.omit(as.character(types))))
   groupes <- groupes[!(groupes %in% codes)]
   if (length(groupes) > 0) {
     # Dans l'ordre de la clé, pour un ordre stable d'une carte à l'autre.
     ordre <- order(vapply(strsplit(groupes, " | ", fixed = TRUE),
-                          function(g) min(match(g, codes), na.rm = TRUE), numeric(1)), groupes)
+                          function(g) min(match(g, codes), na.rm = TRUE), numeric(1)), groupes, method = "radix")
     groupes <- groupes[ordre]
     lib <- vapply(strsplit(groupes, " | ", fixed = TRUE),
                   function(g) paste(libelles[match(g, codes)], collapse = " | "), character(1))
@@ -422,6 +422,6 @@ lancer_demo <- function(sortie = file.path(tempdir(), "typopeuplement_demo"),
   jeu <- generer_jeu_synthetique(graine = graine)
   res <- executer_chaine(jeu$placettes, jeu$pixels, conf)
   ecrire_livrables(res, sortie)
-  message(paste(c(resume_resultat(res), paste0("  livrables : ", sortie)), collapse = "\n"))
+  informer(paste(c(resume_resultat(res), paste0("  livrables : ", sortie)), collapse = "\n"))
   invisible(res)
 }

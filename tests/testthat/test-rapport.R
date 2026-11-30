@@ -35,26 +35,26 @@ quarto_ok <- function() {
 test_that("etat de preuve : statuts permis, pas de validation independante, pas de 'probabilite' calibree", {
   ep <- etat_de_preuve(livrables_rapport())
   expect_named(ep, c("chiffre", "statut", "commentaire"))
-  expect_true(all(ep$statut %in% c("mesuré", "provisoire", "non vérifié")))
-  v <- ep[grepl("Validation indépendante", ep$chiffre), ]
+  expect_true(all(ep$statut %in% c("mesur\u00e9", "provisoire", "non v\u00e9rifi\u00e9")))
+  v <- ep[grepl("Validation ind\u00e9pendante", ep$chiffre), ]
   expect_equal(nrow(v), 1L)
-  expect_equal(v$statut, "non vérifié")
-  expect_match(v$commentaire, "placette indépendante géolocalisée au pixel dans la SER H10")
+  expect_equal(v$statut, "non v\u00e9rifi\u00e9")
+  expect_match(v$commentaire, "placette ind\u00e9pendante g\u00e9olocalis\u00e9e au pixel dans la SER H10")
   # Le nombre du type est une appartenance, non calibree (C12) : jamais une probabilite affirmee.
   app <- ep[ep$chiffre == "Appartenance au type", ]
   expect_equal(app$statut, "provisoire")
-  expect_match(app$commentaire, "pas une probabilité")
+  expect_match(app$commentaire, "pas une probabilit\u00e9")
 })
 
 test_that("etat de preuve : en demonstration, tout est non verifie ; sans demo, la precision d'une fiche sans placette l'est aussi", {
   ep <- etat_de_preuve(livrables_rapport(), demo = TRUE)
-  expect_equal(ep$statut[ep$chiffre == "Tous les chiffres de ce rapport"], "non vérifié")
+  expect_equal(ep$statut[ep$chiffre == "Tous les chiffres de ce rapport"], "non v\u00e9rifi\u00e9")
   d <- copie_livrables()
-  writeLines(c("# Fiche", "Mode « variables fournies » : sans placettes, **pas de validation**."),
+  writeLines(c("# Fiche", "Mode \u00ab variables fournies \u00bb : sans placettes, **pas de validation**."),
              file.path(d, "fiche_validation.md"), useBytes = TRUE)
   ep2 <- etat_de_preuve(d)
-  expect_equal(ep2$statut[ep2$chiffre == "Précision et kappa"], "non vérifié")
-  expect_match(ep2$commentaire[ep2$chiffre == "Précision et kappa"], "pas de kappa")
+  expect_equal(ep2$statut[ep2$chiffre == "Pr\u00e9cision et kappa"], "non v\u00e9rifi\u00e9")
+  expect_match(ep2$commentaire[ep2$chiffre == "Pr\u00e9cision et kappa"], "pas de kappa")
 })
 
 test_that("parts de types : comptage fidele a la carte, position du pixel comprise", {
@@ -93,7 +93,7 @@ test_that("legendes : types_srgs.tif, s'il est present, passe en premier (SRGS, 
 
 test_that("limites : phrase sans validation, drapeaux, houppiers, strates basses, types non exprimables", {
   lim <- limites_rapport(livrables_rapport())
-  expect_true(any(grepl("Pas de validation indépendante", lim)))
+  expect_true(any(grepl("Pas de validation ind\u00e9pendante", lim)))
   expect_true(any(grepl("^Entre deux types", lim)))
   expect_false(any(grepl("Houppiers", lim)))
   d <- copie_livrables()
@@ -103,14 +103,14 @@ test_that("limites : phrase sans validation, drapeaux, houppiers, strates basses
   conf <- terra::rast(file.path(d, "confiance.tif"))
   conf$part_retours_sous_s1 <- conf[[1]] * 0 + 0.25
   ajouter_ecrire(conf, file.path(d, "confiance.tif"))
-  writeLines(c("# Journal", "- 013 : fenêtre de segmentation 3 m, provisoire",
-               "- 013 : les futaies jardinées (J) de Léoncel disparaissent par le retrait des retours de la strate 1"),
+  writeLines(c("# Journal", "- 013 : fen\u00eatre de segmentation 3 m, provisoire",
+               "- 013 : les futaies jardin\u00e9es (J) de L\u00e9oncel disparaissent par le retrait des retours de la strate 1"),
              file.path(d, "journal_aoi.md"), useBytes = TRUE)
   srgs <- normalizePath(testthat::test_path("..", "..", "inst", "extdata", "config", "srgs-aura.json"))
   lim <- limites_rapport(d, configuration = srgs, ser = "H10")
   expect_true(any(grepl("^Houppiers", lim)))
-  expect_true(any(grepl("Strates basses : .*médiane 25,0 %", lim)))
-  expect_true(any(grepl("^Journal : .*futaies jardinées \\(J\\)", lim)))
+  expect_true(any(grepl("Strates basses : .*m\u00e9diane 25,0 %", lim)))
+  expect_true(any(grepl("^Journal : .*futaies jardin\u00e9es \\(J\\)", lim)))
   expect_true(any(grepl("^Journal : 013", lim)))
   expect_true(any(grepl("non exprimables.*MFT", lim)))
 })
@@ -120,12 +120,12 @@ test_that("rendu : le rapport de demonstration se rend sans reseau et dit 'non v
   d <- copie_livrables()
   avant <- tools::md5sum(list.files(d, full.names = TRUE))
   html <- rendre_rapport(d, sortie = file.path(d, "rapport"), demo = TRUE, titre_aoi = "Test",
-                         etiquette_types = "Type (clé d'exemple)")
+                         etiquette_types = "Type (cl\u00e9 d'exemple)")
   expect_true(file.exists(html))
   txt <- paste(readLines(html, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  expect_match(txt, "non validée")
+  expect_match(txt, "non valid\u00e9e")
   expect_match(txt, "appartenance", ignore.case = TRUE)
-  expect_match(txt, "État de preuve")
+  expect_match(txt, "\u00c9tat de preuve")
   expect_match(txt, "Limites")
   # Les livrables lus par le rapport ne sont jamais modifies (garantie du mode reel).
   apres <- tools::md5sum(names(avant))

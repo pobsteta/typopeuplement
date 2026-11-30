@@ -134,7 +134,7 @@ test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif,
   expect_lt(abs(p1$appartenance_classe - 0.5), 0.2)
   # Declarations : indicatif, non valide, hypotheses, source de la relation, licence.
   decl <- paste(attr(cd, "declarations"), collapse = " ")
-  for (m in c("INDICATIVE, non validée", "arbres dominants seuls", "Fortin et al.", "LGPL-3.0", "chêne sessile", "Climat lu dans le fichier", "BM/GB est très incertaine"))
+  for (m in c("INDICATIVE, non valid\u00e9e", "arbres dominants seuls", "Fortin et al.", "LGPL-3.0", "ch\u00eane sessile", "Climat lu dans le fichier", "BM/GB est tr\u00e8s incertaine"))
     expect_true(grepl(m, decl, fixed = TRUE), info = m)
   # Ecriture : couches classe et probabilite, surfaces, titre « indicatif ».
   carte <- data.frame(x = v$x, y = v$y)
@@ -144,7 +144,7 @@ test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif,
   surf <- ecrire_classe_diametre(cd, res, d)
   r <- terra::rast(file.path(d, "classe_diametre.tif"))
   expect_equal(names(r), c("classe", "appartenance_classe"))
-  expect_match(lire_metag(r, "TITRE"), "indicative, non validée")
+  expect_match(lire_metag(r, "TITRE"), "indicative, non valid\u00e9e")
   expect_equal(sum(surf$pixels), 4)
   expect_equal(surf$ha, surf$pixels * 26.6^2 / 1e4)
   expect_false(file.exists(file.path(d, "types.tif")))

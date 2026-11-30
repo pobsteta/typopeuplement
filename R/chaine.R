@@ -760,7 +760,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
     couverts <- couverts[, setdiff(names(couverts), "part_retours_sous_s1"), drop = FALSE]
   }
   portees <- variables_portees(variables, hp, couverts[setdiff(names(couverts), "densite_houppiers")])
-  absentes <- sort(setdiff(vars, names(portees)))
+  absentes <- trier(setdiff(vars, names(portees)))
   if (length(absentes) > 0) {
     declarations <- c(declarations, sprintf(paste0(
       "Variables de la cl\u00e9 absentes de la cha\u00eene : %s ; leurs conditions sont ",
@@ -877,7 +877,7 @@ declarations_repartition <- function(types, hors_cle) {
                  fmt_pourcent(mean(hors_cle)), sum(hors_cle), n)
   typ <- types[!is.na(types)]
   if (length(typ) > 0) {
-    tab <- sort(table(typ), decreasing = TRUE)
+    tab <- sort(effectifs_tries(typ), decreasing = TRUE)
     out <- c(out, paste0("R\u00e9partition des types (pixels typ\u00e9s, n = ", length(typ), ") : ",
                          paste(sprintf("%s %s", names(tab), vapply(as.numeric(tab) / length(typ), fmt_pourcent, character(1))),
                                collapse = " ; "), "."))

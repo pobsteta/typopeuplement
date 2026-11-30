@@ -150,8 +150,8 @@ test_that("chaine sans ONF : une cle vide arrete la chaine (pas de carte sans ty
   expect_erreur(executer_chaine_fournie(v, conf), "cl. de types vide")
 })
 
-test_that("titre « non calibre pour la SER » : dit, avec un code du referentiel", {
-  expect_identical(titre_non_calibre("Couchey", "C20"), "Couchey — non calibré pour la SER C20")
+test_that("titre \u00ab non calibre pour la SER \u00bb : dit, avec un code du referentiel", {
+  expect_identical(titre_non_calibre("Couchey", "C20"), "Couchey \u2014 non calibr\u00e9 pour la SER C20")
   expect_identical(titre_non_calibre("Couchey", "C20", calibre = TRUE), "Couchey")
   expect_erreur(titre_non_calibre("Couchey", "Z99"), "hors du r.f.rentiel")
 })
@@ -648,7 +648,7 @@ test_that("borne de 10 % : le minimum de *-FO est inclus, juste en dessous aucun
   expect_equal(attr(p, "hors_cle"), c(FALSE, TRUE))
 })
 
-test_that("controle de coherence : forêt ouverte de la BD Foret contre les types *-FO du LiDAR", {
+test_that("controle de coherence : for\u00eat ouverte de la BD Foret contre les types *-FO du LiDAR", {
   carte <- data.frame(type = c("FEU-FO", "FEU-FO", "FEU-SANS", "MIX-AVEC", NA, "CON-FO"),
                       ouverte_bdforet = c(TRUE, FALSE, FALSE, FALSE, TRUE, TRUE))
   ct <- controle_foret_ouverte(carte)

@@ -67,11 +67,11 @@ dalles_mnt_ign <- function(gabarit, facteur = 2L, marge_m = 500, taille_max = 20
                            url = "https://data.geopf.fr/wms-r/wms") {
   g <- gabarit_raster(gabarit)
   code <- terra::crs(g, describe = TRUE)$code
-  if (is.na(code) || code != "2154") arreter("le gabarit doit être en Lambert-93 (EPSG:2154)")
+  if (is.na(code) || code != "2154") arreter("le gabarit doit \u00eatre en Lambert-93 (EPSG:2154)")
   facteur <- as.integer(facteur)
-  if (facteur < 1) arreter("facteur doit être un entier positif")
+  if (facteur < 1) arreter("facteur doit \u00eatre un entier positif")
   res_g <- terra::res(g)[1]
-  if (abs(terra::res(g)[2] - res_g) > 1e-9) arreter("le gabarit doit avoir des pixels carrés")
+  if (abs(terra::res(g)[2] - res_g) > 1e-9) arreter("le gabarit doit avoir des pixels carr\u00e9s")
   marge <- ceiling(marge_m / res_g) * res_g
   e <- as.vector(terra::ext(g)) + c(-marge, marge, -marge, marge)
   pas <- res_g / facteur
@@ -139,7 +139,7 @@ telecharger_mnt_ign <- function(gabarit, dossier, facteur = 2L, marge_m = 500,
                    error = function(e) conditionMessage(e))
     if (!identical(ok, 0L)) {
       unlink(tmp)
-      arreter(sprintf("téléchargement du MNT refusé (%s) : %s", dalles$url[k],
+      arreter(sprintf("t\u00e9l\u00e9chargement du MNT refus\u00e9 (%s) : %s", dalles$url[k],
                       if (is.character(ok)) ok else paste("code", ok)))
     }
     file.rename(tmp, fichiers[k])
@@ -187,11 +187,11 @@ telecharger_mnt_ign <- function(gabarit, dossier, facteur = 2L, marge_m = 500,
 calculer_relief <- function(mnt, gabarit, rayon_tpi_m = 300, pente_plate_deg = 1) {
   debut <- proc.time()[["elapsed"]]
   if (is.character(mnt)) mnt <- terra::rast(mnt)
-  if (!inherits(mnt, "SpatRaster")) arreter("mnt doit être un chemin de raster ou un SpatRaster")
+  if (!inherits(mnt, "SpatRaster")) arreter("mnt doit \u00eatre un chemin de raster ou un SpatRaster")
   mnt <- mnt[[1]]
   g <- gabarit_raster(gabarit)
   if (!terra::same.crs(mnt, g)) mnt <- terra::project(mnt, terra::crs(g), method = "bilinear")
-  if (rayon_tpi_m <= 0) arreter("rayon_tpi_m doit être strictement positif")
+  if (rayon_tpi_m <= 0) arreter("rayon_tpi_m doit \u00eatre strictement positif")
   # Grille du gabarit étendue à l'étendue du MNT (pixels entiers, même origine).
   res_g <- terra::res(g)
   eg <- as.vector(terra::ext(g))
@@ -226,7 +226,7 @@ calculer_relief <- function(mnt, gabarit, rayon_tpi_m = 300, pente_plate_deg = 1
   names(out) <- variables_relief()
   coupe <- terra::crop(out, g, snap = "near")
   if (!terra::compareGeom(coupe, g, stopOnError = FALSE)) {
-    arreter("le relief n'est pas aligné sur la grille du jeu")
+    arreter("le relief n'est pas align\u00e9 sur la grille du jeu")
   }
   # En mémoire, sur la grille exacte du gabarit (hors des fichiers temporaires de terra).
   out <- terra::rast(g, nlyrs = terra::nlyr(coupe))
@@ -257,7 +257,7 @@ milieu_pixels <- function(relief, variables) {
   names(out) <- names(relief)
   attr(out, "variables_milieu") <- names(relief)
   attr(out, "source") <- paste0("relief seul (", paste(names(relief), collapse = ", "),
-                                ") tiré du MNT RGE ALTI de l'IGN (WMS-Raster de la ",
-                                "Géoplateforme) ; ni climat ni sol")
+                                ") tir\u00e9 du MNT RGE ALTI de l'IGN (WMS-Raster de la ",
+                                "G\u00e9oplateforme) ; ni climat ni sol")
   out
 }

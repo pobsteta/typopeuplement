@@ -142,11 +142,14 @@ test_that("typer_peuplements avec `sortie` ecrit les livrables dans ce dossier",
 
 test_that("lancer_demo : chaine sur donnees synthetiques, livrables et resume a la console", {
   dossier <- file.path(tempdir(), "demo")
+  # Les messages sont gardés tels quels (UTF-8) : `cat()` les retraduirait dans la locale de la
+  # session (sous LC_ALL=C, « é » deviendrait « <U+00E9> », mission 023).
+  messages <- character()
   sortie <- utils::capture.output(
     withCallingHandlers(
       lancer_demo(dossier, chemin_config_exemple(), SER_EXEMPLE, graine = 0),
       message = function(m) {
-        cat(conditionMessage(m))
+        messages <<- c(messages, conditionMessage(m))
         invokeRestart("muffleMessage")
       }
     )
@@ -155,5 +158,5 @@ test_that("lancer_demo : chaine sur donnees synthetiques, livrables et resume a 
   md <- paste(readLines(file.path(dossier, "fiche_validation.md"), encoding = "UTF-8"), collapse = "\n")
   expect_match(md, "Fiche de validation", fixed = TRUE)
   # Resume du prototype : « précision à la grappe » (la casse et la mise en forme du chiffre sont libres).
-  expect_match(paste(sortie, collapse = "\n"), "pr\u00e9cision \u00e0 la grappe", ignore.case = TRUE)
+  expect_match(paste(c(sortie, messages), collapse = "\n"), "pr\u00e9cision \u00e0 la grappe", ignore.case = TRUE)
 })

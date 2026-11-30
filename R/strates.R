@@ -53,7 +53,7 @@ references_strates <- function(carte, facteur = NULL) {
     verifier_colonnes(carte, "famille", "la carte")
     f <- unlist(facteur)
     if (length(f) == 0 || is.null(names(f)) || any(!is.finite(f)) || any(f <= 0)) {
-      arreter("facteur doit être un vecteur (ou une liste) nommé par famille, positif")
+      arreter("facteur doit \u00eatre un vecteur (ou une liste) nomm\u00e9 par famille, positif")
     }
     k <- f[match(as.character(carte$famille), names(f))]
     k[is.na(k)] <- f[[1]]
@@ -110,17 +110,17 @@ references_strates <- function(carte, facteur = NULL) {
 #' @export
 comptes_strates <- function(points, references, plancher_m = 1, classes = 1:5) {
   verifier_colonnes(points, c("cellule", "Z", "ReturnNumber", "Classification"), "les points")
-  verifier_colonnes(references, "cellule", "les références")
+  verifier_colonnes(references, "cellule", "les r\u00e9f\u00e9rences")
   noms <- setdiff(names(references), c("cellule", "x", "y"))
-  if (length(noms) == 0) arreter("aucune hauteur de référence dans references")
+  if (length(noms) == 0) arreter("aucune hauteur de r\u00e9f\u00e9rence dans references")
   if (!all(vapply(as.data.frame(references)[noms], is.numeric, logical(1)))) {
-    arreter("les hauteurs de référence doivent être numériques (m)")
+    arreter("les hauteurs de r\u00e9f\u00e9rence doivent \u00eatre num\u00e9riques (m)")
   }
   if (anyDuplicated(references$cellule[!is.na(references$cellule)])) {
     arreter("references : une seule ligne par cellule")
   }
   if (length(plancher_m) != 1 || !is.finite(plancher_m) || plancher_m <= 0) {
-    arreter("plancher_m doit être strictement positif (m)")
+    arreter("plancher_m doit \u00eatre strictement positif (m)")
   }
   cimes <- intersect(c("h_cime", "cellule_cime"), names(points))
   if (length(cimes) == 1) arreter("points : h_cime et cellule_cime vont ensemble")
@@ -133,7 +133,7 @@ comptes_strates <- function(points, references, plancher_m = 1, classes = 1:5) {
   cel <- as.integer(points$cellule[garde])
   z <- pmax(as.numeric(points$Z[garde]), 0)
   prem <- points$ReturnNumber[garde] == 1
-  ids <- sort(unique(cel))
+  ids <- trier(unique(cel))
   nb <- length(ids)
   k <- match(cel, ids)
   rm(cel)
@@ -221,7 +221,7 @@ comptes_strates <- function(points, references, plancher_m = 1, classes = 1:5) {
 couvert_depuis_comptes <- function(comptes) {
   verifier_colonnes(comptes, c("cellule", "n_tous", "n_premiers"), "les comptes")
   refs <- sub("^p1_", "", grep("^p1_", names(comptes), value = TRUE))
-  if (length(refs) == 0) arreter("aucune référence dans les comptes (colonnes p1_*)")
+  if (length(refs) == 0) arreter("aucune r\u00e9f\u00e9rence dans les comptes (colonnes p1_*)")
   num <- setdiff(names(comptes), c("cellule", "x", "y"))
   mat <- as.matrix(as.data.frame(comptes)[num])
   if (nrow(mat) == 0) {
@@ -284,7 +284,7 @@ grille_strates <- function(gabarit) {
                 ncol = as.integer(round((gabarit$xmax - gabarit$xmin) / res[1])),
                 nrow = as.integer(round((gabarit$ymax - gabarit$ymin) / res[2]))))
   }
-  arreter("gabarit doit être un SpatRaster ou le gabarit de lire_parametres_lidar()")
+  arreter("gabarit doit \u00eatre un SpatRaster ou le gabarit de lire_parametres_lidar()")
 }
 
 # Numéro de pixel (ordre de terra : ligne par ligne depuis le nord-ouest, à partir de 1)
@@ -345,17 +345,17 @@ couvert_strates_dalle <- function(fichier, gabarit, references, plancher_m = 1,
                                   classes = 1:5, ncores = NULL, houppiers = NULL,
                                   sommets = NULL) {
   if (!requireNamespace("lasR", quietly = TRUE)) {
-    arreter(paste0("lasR n'est pas installé : le nuage de points ne peut pas être lu ",
+    arreter(paste0("lasR n'est pas install\u00e9 : le nuage de points ne peut pas \u00eatre lu ",
                    "(installation depuis r-universe, voir le README)"))
   }
   if (length(fichier) != 1) arreter("une seule dalle \u00e0 la fois (fichier de longueur 1)")
   if (!file.exists(fichier)) arreter(sprintf("dalle introuvable : %s", fichier))
-  verifier_colonnes(references, c("x", "y"), "les références")
+  verifier_colonnes(references, c("x", "y"), "les r\u00e9f\u00e9rences")
   grille <- grille_strates(gabarit)
   refs <- as.data.frame(references)
   refs$cellule <- cellules_xy(grille, refs$x, refs$y)
   refs <- refs[!is.na(refs$cellule), setdiff(names(refs), c("x", "y")), drop = FALSE]
-  if (anyDuplicated(refs$cellule)) arreter("references : deux lignes dans le même pixel")
+  if (anyDuplicated(refs$cellule)) arreter("references : deux lignes dans le m\u00eame pixel")
   masque <- NULL
   if (!is.null(houppiers)) {
     if (!segmentation_unique(houppiers)) {
@@ -413,7 +413,7 @@ couvert_strates_dalle <- function(fichier, gabarit, references, plancher_m = 1,
 #' @return Le sous-ensemble de `dalles` (même forme qu'en entrée), dans le même ordre.
 #' @export
 dalles_sur_aoi <- function(dalles, aoi, gabarit = NULL, cote_m = 1000) {
-  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit être un objet sf ou sfc")
+  if (!inherits(aoi, c("sf", "sfc"))) arreter("aoi doit \u00eatre un objet sf ou sfc")
   zone <- sf::st_union(sf::st_make_valid(sf::st_transform(sf::st_geometry(aoi), 2154)))
   if (!is.null(gabarit)) {
     g <- grille_strates(gabarit)
@@ -435,7 +435,7 @@ dalles_sur_aoi <- function(dalles, aoi, gabarit = NULL, cote_m = 1000) {
   } else if (inherits(dalles, c("sf", "sfc"))) {
     geom <- sf::st_transform(sf::st_geometry(dalles), 2154)
   } else {
-    arreter("dalles doit être un objet sf, sfc ou un vecteur de noms de dalles")
+    arreter("dalles doit \u00eatre un objet sf, sfc ou un vecteur de noms de dalles")
   }
   garde <- if (length(zone) == 0 || all(sf::st_is_empty(zone))) {
     rep(FALSE, length(geom))
@@ -459,7 +459,7 @@ lire_couverts_fournis <- function(strates, reference) {
     if (length(manque) > 0) arreter(sprintf("strates introuvables : %s", paste(manque, collapse = ", ")))
     strates <- do.call(rbind, lapply(strates, readRDS))
   }
-  if (!is.data.frame(strates)) arreter("strates doit être un data.frame ou des chemins de fichiers")
+  if (!is.data.frame(strates)) arreter("strates doit \u00eatre un data.frame ou des chemins de fichiers")
   if (any(grepl("^p1_", names(strates)))) {
     strates <- couvert_depuis_comptes(strates)
     retrait <- attr(strates, "retrait_s1")

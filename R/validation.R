@@ -261,7 +261,7 @@ fiche_en_markdown <- function(fiche) {
 #' @export
 controle_coherence <- function(types, reference, nom = "reference", exclure = NULL) {
   garde <- !is.na(types) & !is.na(reference) & !(reference %in% exclure)
-  tab <- table(as.character(types[garde]), as.character(reference[garde]))
+  tab <- table(facteur(types[garde]), facteur(reference[garde]))
   names(dimnames(tab)) <- c("type", nom)
   n <- sum(tab)
   v <- NA_real_

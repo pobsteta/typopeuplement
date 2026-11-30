@@ -98,11 +98,11 @@ test_that("houppiers : entrees refusees", {
   r <- houppiers_connus()
   expect_erreur(couvert_houppiers(r, gab_deux, data.frame(x = 5, y = 5)), "aucune hauteur")
   expect_erreur(couvert_houppiers(r, gab_deux, data.frame(x = c(5, 6), y = 5, h = 20)),
-                "même pixel")
+                "m\u00eame pixel")
   autre <- r
   autre$mnh <- terra::aggregate(r$mnh, 2)
   expect_erreur(couvert_houppiers(autre, gab_deux, data.frame(x = 5, y = 5, h = 20)),
-                "même grille")
+                "m\u00eame grille")
   expect_erreur(couvert_houppiers(list(a = 1), gab_deux, data.frame(x = 5, y = 5, h = 20)),
                 "segmentation")
 })
@@ -177,7 +177,7 @@ test_that("methode hybride (defaut) : strate 1 des houppiers, 2 a 4 des tranches
   dec <- res$fiche_validation$declarations
   expect_true(any(grepl("HYBRIDE", dec, fixed = TRUE)))
   expect_true(any(grepl("pas v\u00e9rifiable", dec, fixed = TRUE)))
-  expect_true(any(grepl("ne sert pas à la clé", dec, fixed = TRUE)))
+  expect_true(any(grepl("ne sert pas \u00e0 la cl\u00e9", dec, fixed = TRUE)))
   # Houppiers seuls, tranches seules.
   h <- executer_chaine_fournie(x$v, x$conf, strates = s, methode_strates = "houppiers")$carte
   expect_true(all(h$c1_hpot == 0.6 & h$c2_hpot == 0.1 & h$c4_hpot == 0))
@@ -361,7 +361,7 @@ test_that("part graduee : de 0 a 1, dans la carte et dans confiance.tif ; retrai
   # 1/6 + 0,2 = 0,567.
   ligne <- dec[grepl("^Somme c1", dec)]
   expect_length(ligne, 1)
-  expect_match(ligne, "au-delà de 1 sur 0,0 %", fixed = TRUE)
+  expect_match(ligne, "au-del\u00e0 de 1 sur 0,0 %", fixed = TRUE)
   d <- file.path(tempdir(), "livrables_part_s1")
   ecrire_livrables(res, d)
   conf_r <- terra::rast(file.path(d, "confiance.tif"))
