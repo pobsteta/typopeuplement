@@ -187,7 +187,8 @@ fiche_en_markdown <- function(fiche) {
                 else "Contr\u00f4le de coh\u00e9rence, **pas une validation** : les deux sources ne d\u00e9crivent ni la m\u00eame date ni la m\u00eame unit\u00e9 (50 ares contre 707 m\u00b2).",
                 "",
                 paste0("- Pixels : ", ct$n),
-                if (!is.null(ct$accord)) paste0("- Accord (m\u00eame verdict ouverte ou ferm\u00e9e) : ", fmt_pourcent(ct$accord)),
+                if (!is.null(ct$accord)) paste0("- Accord (m\u00eame verdict ouverte ou ferm\u00e9e) : ", fmt_pourcent(ct$accord),
+                                                if (!is.null(ct$base_triviale)) paste0(" ; base triviale (tout dans la classe majoritaire de la BD For\u00eat) : ", fmt_pourcent(ct$base_triviale)) else ""),
                 paste0("- V de Cram\u00e9r : ", fmt_nombre(ct$v_cramer)), "",
                 paste0("| type \\ ", ct$reference, " | ", paste(colnames(m), collapse = " | "), " |"),
                 paste0(strrep("|---", ncol(m) + 1), "|"))

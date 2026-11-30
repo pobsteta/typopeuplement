@@ -112,7 +112,7 @@ for (id in legendes) {
 ```{r}
 #| results: asis
 if (file.exists(file.path(dossier, "classe_diametre.tif"))) {
-  cat("> **Indicatif, non validé : classe de diamètre estimée de l'arbre dominant.** Arbres dominants seuls, diamètre estimé par une relation hauteur-diamètre (Fortin et al. 2019, IFN) inversée à partir de la hauteur de référence LiDAR. **Ce n'est pas la répartition PB/BM/GB du peuplement** : les petits bois sous couvert restent invisibles. La limite BM/GB est très incertaine. Cette couche ne change pas le type de peuplement ; ses hypothèses sont dans la fiche de validation.\n")
+  cat("> **Indicatif, non validé : classe de diamètre estimée de l'arbre dominant.** Arbres dominants seuls, diamètre estimé par une relation hauteur-diamètre (Fortin et al. 2019, IFN) inversée à partir de la hauteur de référence LiDAR. **Ce n'est pas la répartition PB/BM/GB du peuplement** : les petits bois sous couvert restent invisibles. La limite BM/GB est très incertaine. Cette couche ne change pas le type de peuplement ; l'appartenance à la classe n'est pas calibrée (ce n'est pas une probabilité). Ses hypothèses sont dans la fiche de validation.\n")
 } else cat("Pas de couche de classe de diamètre dans ces livrables.\n")
 ```
 
@@ -125,9 +125,9 @@ if (file.exists(f)) {
   cd <- terra::rast(f)
   cl <- cd[["classe"]]
   levels(cl) <- data.frame(valeur = 0:3, classe = c("non classé", "PB", "BM", "GB"))
-  carte(cl, "Classe de diamètre de l'arbre dominant (indicatif, non validé)",
+  carte(cl, "Classe de diamètre estimée de l'arbre dominant (indicatif, non validé)",
         col = c("grey80", "khaki", "darkolivegreen3", "darkgreen"))
-  carte(cd[["probabilite"]], "Probabilité de rester dans la classe (incertitude ; faible = près d'une borne)",
+  carte(cd[["appartenance_classe"]], "Appartenance à la classe (non calibrée, pas une probabilité ; plafonne vers 0,6 pour PB, classe étroite)",
         range = c(0, 1), col = grDevices::hcl.colors(50, "YlGnBu"))
 }
 ```
@@ -138,7 +138,7 @@ if (file.exists(fs)) {
   sf_ <- utils::read.csv(fs, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
   sf_$part <- pc(sf_$part)
   sf_$ha <- formatC(sf_$ha, format = "f", digits = 1, decimal.mark = ",")
-  names(sf_) <- c("Classe", "Libellé", "Pixels", "Surface (ha)", "Part des pixels classés")
+  names(sf_) <- c("Classe", "Libellé", "Pixels", "Surface (ha)", "Part des pixels de forêt avec composition (non classés compris)")
   tab(sf_)
 }
 ```
@@ -149,7 +149,7 @@ if (file.exists(fs)) {
 #| results: asis
 fh <- file.path(dossier, "hauteur_potentielle.tif")
 if (file.exists(fh)) {
-  cat("> **Prototype ADR 0009, non validé : hauteur potentielle.** Simple attribut du type générique : elle ne change pas le type. Apprise sur les adultes fermés repérés par le seul LiDAR (risque de circularité), à partir du relief seul. Le critère d'erreur de l'ADR 0009 n'est pas fixé pour cette SER : la couche n'est pas livrée comme hauteur potentielle validée.\n")
+  cat("> **Prototype ADR 0009, non validé : hauteur potentielle.** Simple attribut du type générique : elle ne change pas le type. Apprise sur les adultes fermés repérés par le seul LiDAR (risque de circularité), à partir du relief seul. Le critère d'erreur de l'ADR 0009 n'est pas fixé pour cette SER : la couche n'est pas livrée comme hauteur potentielle validée. Relief : MNT du LiDAR HD de l'IGN (0,5 m, classe sol, service WMS-Raster data.geopf.fr/wms-r), Licence Ouverte 2.0 (Etalab) d'après des pages tierces, non confirmée sur la page officielle de l'IGN.\n")
 } else cat("Pas de hauteur potentielle dans ces livrables (le milieu n'a pas été fourni).\n")
 ```
 

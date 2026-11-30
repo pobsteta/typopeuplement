@@ -25,7 +25,7 @@ Table des surfaces, invisible.
 }
 \description{
 Écrit dans \code{dossier} : \code{classe_diametre.tif} (couches \code{classe}, 0 non classé, 1 PB, 2 BM, 3 GB,
-et \code{probabilite}, l'incertitude), \code{correspondance_classe_diametre.csv},
+et \code{appartenance_classe}, l'incertitude, non calibrée), \code{correspondance_classe_diametre.csv},
 \code{surface_classe_diametre.csv} (pixels et hectares par classe). Le titre « indicatif, non validé »
 est dans les métadonnées. Ne touche ni \code{types.tif} ni \code{confiance.tif}.
 }

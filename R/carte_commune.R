@@ -107,8 +107,8 @@ carte_commune <- function(code_insee, sortie, tampon_m = 0, configuration = NULL
   res$fiche_validation$controle <- ct
   res$fiche_validation$declarations <- c(res$fiche_validation$declarations, sprintf(
     paste0("Contr\u00f4le de coh\u00e9rence (pas une validation) : le poste For\u00eat ouverte de la BD For\u00eat V2 croise les types ",
-           "en for\u00eat ouverte du LiDAR sur %d pixels de for\u00eat typ\u00e9s, accord %s."),
-    ct$n, fmt_pourcent(ct$accord)))
+           "en for\u00eat ouverte du LiDAR sur %d pixels de for\u00eat typ\u00e9s, accord %s, \u00e0 comparer \u00e0 la base triviale %s (tout dans la classe majoritaire de la BD For\u00eat : l'accord n'est utile que s'il la d\u00e9passe)."),
+    ct$n, fmt_pourcent(ct$accord), fmt_pourcent(ct$base_triviale)))
   livrables <- file.path(sortie, "livrables")
   ecrire_livrables(res, livrables, taille_pixel = 26.6)
   surf_classes <- ecrire_classe_diametre(cd, res, livrables)
@@ -146,6 +146,11 @@ declarations_hauteur_potentielle <- function(n_adultes, n_foret, hp) {
             format(hp$couvert_min, decimal.mark = ","), format(hp$hauteur_min_m, decimal.mark = ","), n_adultes, n_foret),
     paste0("Crit\u00e8re d'erreur de l'ADR 0009 : crit\u00e8re non fix\u00e9 pour C20 ; la RMSE de la validation crois\u00e9e par blocs est donn\u00e9e, sans seuil ",
            "\u00e0 tenir ; la hauteur potentielle n'est donc pas livr\u00e9e comme telle."),
+    paste0("Confrontation aux indices de fertilit\u00e9 de l'IFN (Bontemps et Bouriaud, ADR 0009, point 2) : non faite ; ",
+           "aucun crit\u00e8re ext\u00e9rieur au LiDAR ne contr\u00f4le cette hauteur potentielle."),
+    paste0("MNT du relief : LiDAR HD de l'IGN, MNT 0,5 m (classe sol), agr\u00e9g\u00e9 \u00e0 4 m ; service WMS-Raster https://data.geopf.fr/wms-r, couche ",
+           "IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93 (adresse url_mnt de l'index IGNF_LIDAR-HD_METADONNEE:metadata, WFS data.geopf.fr) ; ",
+           "licence : Licence Ouverte 2.0 (Etalab) d'apr\u00e8s des pages tierces, non confirm\u00e9e sur la page officielle de l'IGN."),
     paste0("Contr\u00f4le par les courbes de station de nemeton (ecart_courbes_station) : non calcul\u00e9, faute d'\u00e2ge et d'essence par pixel ",
            "(et Pascal a r\u00e9pondu \u00ab non \u00bb \u00e0 nemeton en contr\u00f4le crois\u00e9, 2026-11-23)."))
 }

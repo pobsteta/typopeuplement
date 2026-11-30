@@ -331,11 +331,16 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   # Chaîne IFN : la couche d'appartenance porte son vrai nom (arbitrage C12) ; la colonne `proba`
   # reste dans carte_types.csv pour tout lecteur existant.
   if (ifn) names(types)[names(types) == "proba"] <- "appartenance"
+  # Chaîne IFN : les drapeaux propres au gabarit H10 n'ont pas d'objet dans confiance.tif.
+  if (ifn) confiance <- confiance[, setdiff(names(confiance), c("non_precomptable", "part_pb_absente", "gb_interim")), drop = FALSE]
   couches <- list(types.tif = types, variables.tif = variables, confiance.tif = confiance)
+  titres <- c(types.tif = "Type g\u00e9n\u00e9rique national (structure IFN)",
+              variables.tif = "Variables de la cl\u00e9 g\u00e9n\u00e9rique (couvert absolu, sous-\u00e9tage relatif) et hauteur potentielle (prototype)",
+              confiance.tif = "Couche de confiance : drapeaux (hors for\u00eat, sans LiDAR, sans structure, pr\u00e8s d'un seuil, hauteur potentielle incertaine)")
   for (f in names(couches)) {
     r <- raster_couches(xy, couches[[f]], taille_pixel, crs, gabarit)
     if (ifn) {
-      terra::metags(r) <- c(TITRE = paste0("Type g\u00e9n\u00e9rique national (structure IFN), non calibr\u00e9 pour la SER ", resultat$ser),
+      terra::metags(r) <- c(TITRE = paste0(titres[[f]], ", non calibr\u00e9 pour la SER ", resultat$ser),
                             CALIBRATION = paste0("non calibr\u00e9 pour la SER ", resultat$ser),
                             APPARTENANCE = "l'appartenance n'est pas une probabilit\u00e9 (arbitrage C12)")
     }

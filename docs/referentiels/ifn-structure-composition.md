@@ -40,6 +40,11 @@ Le type d'un pixel croise la composition (p. 32) et la structure (p. 10 et 28) :
 
 ## Classe de diamètre indicative (ADR 0019, proposée)
 
-- **Relation hauteur-diamètre** : Fortin et al. (2019), Annals of Forest Science 76:1, doi:10.1007/s13595-018-0784-9, éq. 1 et 2 (p. 5), tableau 2 (p. 5) pour les valeurs moyennes de G et de pente ; coefficients de la bibliothèque `lerfobforesttools` (commit 1875a4a, LGPL-3.0) dans `inst/extdata/hd_fortin2019/`. L'article est © INRA/Springer : on le cite, on ne le recopie pas.
+- **Relation hauteur-diamètre** : Fortin et al. (2019), Annals of Forest Science 76:1, doi:10.1007/s13595-018-0784-9, éq. 1 et 2 (p. 5), tableau 2 (p. 4) pour les valeurs moyennes de G et de pente ; coefficients de la bibliothèque `lerfobforesttools` (commit 1875a4a, LGPL-3.0) dans `inst/extdata/hd_fortin2019/`. L'article est © INRA/Springer : on le cite, on ne le recopie pas.
 - **Bornes PB/BM/GB** (cm à 1,30 m) : feuillus 17,5 / 27,5 / 47,5 ; résineux GB à 42,5 ; sous 17,5 : non classé. CRPF Bourgogne et AFI, Mozziconacci et Vanstaevel (2006), *Le traitement irrégulier des chênaies de Bourgogne*, glossaire « Catégories de diamètre », p. 61 ; fiches CNPF et FORESPIR EFOROWN 13.d et 13.e ; décision de Pascal du 2026-11-30. Ce ne sont pas les catégories de l'IFN (méthodologie 2023, p. 23 : 7,5 / 22,5 / 47,5 / 67,5 cm, noms différents).
 - **Licence** : coefficients LGPL-3.0, compatibles avec une GPL-3 ; la mention d'origine est dans `inst/extdata/hd_fortin2019/LISEZ-MOI.md`.
+
+## LiDAR HD de l'IGN (nuage de points, MNT, MNH) : source et licence
+
+- Index des dalles : WFS `https://data.geopf.fr/wfs/ows`, couche `IGNF_LIDAR-HD_METADONNEE:metadata` (adresses `url_npl`, `url_mnt`, `url_mnh`). MNT 0,5 m : WMS-Raster `https://data.geopf.fr/wms-r`, couche `IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93`.
+- Licence : **Licence Ouverte 2.0 (Etalab)** d'après des pages tierces ; **non confirmée sur la page officielle de l'IGN** ; zones ZICAD exclues. À vérifier avant la première diffusion (ADR 0014).

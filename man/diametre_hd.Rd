@@ -27,7 +27,7 @@ diametre_hd(
 (Fortin et al., tableau 1 : 149,6 cm pour \emph{Quercus petraea}).}
 }
 \value{
-data.frame : \code{d} (cm), \code{hors_domaine} (\code{NA}, \code{"bas"} ou \code{"haut"}).
+data.frame : \code{d} (cm), \code{hors_domaine} (\code{NA}, \code{"bas"} ou \code{"haut"}). Erreur si la courbe n'est pas croissante.
 }
 \description{
 Bissection sur le diamètre entre \code{dmin} et \code{dmax} (la courbe est croissante sur ce domaine).

@@ -377,12 +377,13 @@ test_that("carte generique : composition et drapeaux dans les livrables, fiche j
   # Appartenance (C12) et metadonnees : la couche porte son vrai nom, le TIF dit « non calibre ».
   tif <- terra::rast(file.path(dossier, "types.tif"))
   expect_true("appartenance" %in% names(tif)); expect_false("proba" %in% names(tif))
-  expect_match(unname(terra::metags(tif)[["CALIBRATION"]]), "non calibr\u00e9 pour la SER C20")
+  expect_match(lire_metag(tif, "CALIBRATION"), "non calibr\u00e9 pour la SER C20")
   expect_true("proba" %in% names(utils::read.csv(file.path(dossier, "carte_types.csv"), nrows = 1)))
   # Messages sans objet pour la cle generique : absents de la fiche.
   expect_false(any(grepl("Couche ONF absente|part_pb absente|Hauteur potentielle", decl)))
   expect_true(any(grepl("Aucune couche de l'ONF", decl)))
   expect_false(any(c("hp_incertaine", "non_precomptable", "gb_interim", "part_pb_absente") %in% resume_drapeaux(dossier)$couche))
+  expect_false(any(c("non_precomptable", "gb_interim", "part_pb_absente") %in% names(terra::rast(file.path(dossier, "confiance.tif")))))
   expect_true(all(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil") %in% etiquettes_drapeaux()$couche))
   expect_match(etiquettes_drapeaux()$drapeau[etiquettes_drapeaux()$couche == "hors_foret"], "BD For\u00eat V2")
 })
@@ -530,6 +531,7 @@ test_that("carte_commune() de bout en bout avec des lecteurs injectes, cache ind
   expect_false(any(grepl("Niveau : producteur", fiche)))
   expect_false(any(grepl("contr\u00f4le de coh\u00e9rence seulement", fiche)))
   expect_true(any(grepl("Accord", fiche)))
+  expect_true(any(grepl("base triviale", fiche)))
   # Meme reglages : le cache sert ; autre debut de strate basse : recalcul.
   carte_commune("21200", sortie, rapport = FALSE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
   expect_equal(appels, 1L)
@@ -560,7 +562,7 @@ test_that("rapport non calibre : titre, fiche et phrases vraies pour la chaine I
   r <- carte_commune("21200", sortie, rapport = TRUE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
   html <- paste(readLines(r$rapport, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_match(html, "<title>[^<]*non calibr\u00e9 pour la SER C20")
-  for (faux in c("H0 du jeu ONF", "placettes de calibration", "viennent du producteur", "Niveau : producteur", "variables mod\u00e9lis\u00e9es", "diam\u00e8tre, couvert, hauteur", "GSM (H10)", "Couche ONF absente", "part_pb absente"))
+  for (faux in c("H0 du jeu ONF", "placettes de calibration", "viennent du producteur", "Niveau : producteur", "variables mod\u00e9lis\u00e9es", "diam\u00e8tre, couvert, hauteur", "GSM (H10)", "Couche ONF absente", "part_pb absente", "types qui en d\u00e9pendent", "Hauteur potentielle incertaine sur"))
     expect_false(grepl(faux, html, fixed = TRUE), info = faux)
   expect_match(html, "hauteur de r\u00e9f\u00e9rence", ignore.case = TRUE)
   expect_match(html, "structure IFN")
@@ -582,6 +584,7 @@ test_that("controle de coherence : forêt ouverte de la BD Foret contre les type
                       ouverte_bdforet = c(TRUE, FALSE, FALSE, FALSE, TRUE, TRUE))
   ct <- controle_foret_ouverte(carte)
   expect_equal(ct$n, 5L)
+  expect_equal(ct$base_triviale, 3 / 5)  # 3 ferm\u00e9es de la BD For\u00eat sur 5
   expect_equal(ct$accord, 4 / 5)  # accords : FEU-FO/ouverte, FEU-SANS/fermee, MIX-AVEC/fermee, CON-FO/ouverte ; desaccord : FEU-FO/fermee
 })
 
@@ -605,6 +608,10 @@ test_that("hauteur potentielle : milieu fourni, h_pot renseignee sur la foret, t
   expect_true(all(is.na(cs$h_pot)))
   expect_true(all(cs$hp_incertaine))
   expect_false(all(ca$hp_incertaine[foret]))
+  # Pas d'extrapolation hors foret : h_pot, h_pot_sd et hp_incertaine sont vides sur les pixels sans type.
+  expect_true(all(is.na(ca$h_pot[!foret])) && all(is.na(ca$h_pot_sd[!foret])) && all(is.na(ca$hp_incertaine[!foret])))
+  hpv <- terra::rast(file.path(avec$livrables, "hauteur_potentielle.tif"))
+  expect_equal(terra::global(hpv[["h_pot"]], "notNA")[[1]], sum(foret & !is.na(ca$h_pot)))
   # h_pot est un attribut : les types ne changent pas, ni les surfaces.
   expect_identical(ca$type, cs$type)
   expect_equal(avec$surfaces$ha, sans$surfaces$ha)
@@ -614,10 +621,26 @@ test_that("hauteur potentielle : milieu fourni, h_pot renseignee sur la foret, t
   expect_gt(terra::global(v[["h_pot"]], "notNA")[[1]], 200)
   expect_true(all(c("h_pot", "h_pot_sd", "rapport_h") %in% names(utils::read.csv(file.path(avec$livrables, "carte_types.csv"), nrows = 2))))
   hp <- terra::rast(file.path(avec$livrables, "hauteur_potentielle.tif"))
-  expect_match(unname(terra::metags(hp)[["TITRE"]]), "prototype ADR 0009, non valid\u00e9e")
+  expect_match(lire_metag(hp, "TITRE"), "prototype ADR 0009, non valid\u00e9e")
   expect_true(file.exists(file.path(avec$livrables, "hauteur_potentielle.csv")))
   expect_false(file.exists(file.path(sans$livrables, "hauteur_potentielle.tif")))
   fiche <- readLines(file.path(avec$livrables, "fiche_validation.md"), encoding = "UTF-8")
-  for (m in c("PROTOTYPE, NON VALID", "circularit", "crit\u00e8re non fix\u00e9 pour C20", "ecart_courbes_station", "RMSE de validation crois\u00e9e"))
+  for (m in c("PROTOTYPE, NON VALID", "circularit", "crit\u00e8re non fix\u00e9 pour C20", "ecart_courbes_station", "RMSE de validation crois\u00e9e",
+              "Bontemps et Bouriaud", "non faite", "IGNF_LIDAR-HD_MNT_ELEVATION", "Licence Ouverte 2.0", "base triviale"))
     expect_true(any(grepl(m, fiche)), info = m)
+})
+
+test_that("lire_metag lit les etiquettes des deux formes de terra (vecteur nomme, data.frame) et du fichier", {
+  r <- terra::rast(nrows = 2, ncols = 2, vals = 1:4)
+  terra::metags(r) <- c(TITRE = "un titre", AUTRE = "x")
+  f <- tempfile(fileext = ".tif"); terra::writeRaster(r, f)
+  # Relu depuis le fichier, pas depuis l'objet en memoire.
+  expect_identical(lire_metag(terra::rast(f), "TITRE"), "un titre")
+  expect_true(is.na(lire_metag(terra::rast(f), "ABSENT")))
+  # Les formes que terra peut rendre : on simule le data.frame des versions recentes.
+  m <- local({
+    terra_metags <- function(r) data.frame(layer = 0L, name = c("TITRE", "AUTRE"), value = c("un titre", "x"))
+    testthat::with_mocked_bindings(lire_metag(r, "AUTRE"), metags = terra_metags, .package = "terra")
+  })
+  expect_identical(m, "x")
 })

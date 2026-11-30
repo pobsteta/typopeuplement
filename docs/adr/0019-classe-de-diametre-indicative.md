@@ -37,12 +37,12 @@ Coefficients : bibliothèque Java `lerfobforesttools` des auteurs (github.com/CW
 | Climat | température et précipitations de mars à septembre, 1961-1990, point du fichier de la bibliothèque le plus proche du centre de l'AOI, **lu** (Couchey : voir la fiche) | Piedallu et al. 2013 via Fortin et al. |
 | Indice social | 1,3 | exemple « arbre dominant » du rapport de l'acquéreur (§ 2.6), non mesuré |
 | Coupe récente | 0 | hypothèse |
-| G des autres arbres, pente | moyennes de l'essence du tableau 2 de Fortin et al. (p. 5) : chêne sessile 25,7 m²/ha et 14 %, hêtre 28,8 et 26, pin sylvestre 25,9 et 25, pin noir 23,1 et 30 | non mesurées à Couchey |
+| G des autres arbres, pente | moyennes de l'essence du tableau 2 de Fortin et al. (p. 4) : chêne sessile 25,7 m²/ha et 14 %, hêtre 28,8 et 26, pin sylvestre 25,9 et 25, pin noir 23,1 et 30 | non mesurées à Couchey |
 | Effet aléatoire de placette | 0 | prédiction moyenne |
 
 ## Incertitude et limites
 
-- Chaque pixel porte la **probabilité de rester dans sa classe** : `P(h(borne basse) ≤ H < h(borne haute))` avec `H ~ N(h_dom, σ)`, σ de l'éq. 3 au diamètre estimé (environ 3 à 4 m). Une probabilité faible veut dire « près d'une borne ». C'est une approximation (elle suppose σ constant sur l'intervalle), non calibrée.
+- Chaque pixel porte l'**appartenance à sa classe** (`appartenance_classe`, **non calibrée**, pas une probabilité : arbitrage C12) : `P(h(borne basse) ≤ H < h(borne haute))` avec `H ~ N(h_dom, σ)`, σ de l'éq. 3 au diamètre estimé (environ 3 à 4 m). Elle plafonne pour une classe étroite : PB couvre environ 4,6 m de hauteur pour σ ≈ 3,6 m, son maximum est d'environ 0,58 ; une valeur faible ne veut dire « près d'une borne » que pour les classes larges (non classé, BM, GB). C'est une approximation (elle suppose σ constant sur l'intervalle), non calibrée.
 - **La limite BM/GB est très incertaine** : l'inversion est mal conditionnée en haut de courbe (quelques mètres de hauteur valent 10 à 20 cm de diamètre au-delà de 25 m).
 - Hors du domaine (hauteur sous celle de 7,5 cm ou au-dessus de celle de 150 cm), le diamètre est ramené aux bornes et la fiche donne la part de pixels concernés.
 - Les covariables du modèle (G des autres arbres, indice social, pente, coupe) ne sont pas connues par pixel : leurs valeurs fixées ajoutent une incertitude qu'on ne chiffre pas.
@@ -63,3 +63,10 @@ Coefficients : bibliothèque Java `lerfobforesttools` des auteurs (github.com/CW
 ## Valeurs sacrifiées
 
 La part de PB, BM, GB du peuplement (invisible sous couvert), la justesse de la limite BM/GB.
+
+## Sources du relief et licences (ajout de la relecture n° 4)
+
+- **MNT** : LiDAR HD de l'IGN, MNT 0,5 m issu de la classe sol, service WMS-Raster `https://data.geopf.fr/wms-r`, couche `IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93`, adresse `url_mnt` de l'index `IGNF_LIDAR-HD_METADONNEE:metadata` (WFS `data.geopf.fr`).
+- **Licence du LiDAR HD** (nuage de points, MNT, MNH) : Licence Ouverte 2.0 (Etalab) d'après des pages tierces (data.gouv.fr, un cabinet d'avocats) ; **non confirmée sur la page officielle de l'IGN**, à vérifier avant diffusion (ADR 0014). Les zones interdites à la captation aérienne (ZICAD) sont exclues.
+- **Confrontation aux indices de fertilité de l'IFN** (ADR 0009, point 2) : non faite.
+- **G des autres arbres** : le tableau 2 de Fortin et al. donne la surface terrière de la placette, arbre compris ; elle est prise ici pour G des autres arbres.

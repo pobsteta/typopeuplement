@@ -710,6 +710,11 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
       variables[[mhp$famille]]
     } else NULL, mhp$facteur)
   }
+  # Chaîne IFN : pas d'extrapolation de la hauteur potentielle hors forêt (pixels sans type).
+  if (chaine_ifn && !is.null(milieu)) {
+    hp[non_prec, intersect(c("h_pot", "h_pot_sd", "rapport_h", "hpot", "sd_arbres"), names(hp))] <- NA_real_
+    hp$hp_incertaine[non_prec] <- NA
+  }
   if (is.null(milieu)) {
     if (!chaine_ifn) declarations <- c(declarations, paste0(
       "Hauteur potentielle vide et signal\u00e9e partout (milieu non fourni) : ",

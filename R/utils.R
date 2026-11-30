@@ -108,3 +108,17 @@ ecrire_csv_utf8 <- function(df, chemin) {
   corps <- do.call(paste, c(colonnes, sep = ","))
   ecrire_lignes_utf8(c(entete, corps), chemin)
 }
+
+# Étiquette (métadonnée) d'un raster, quelle que soit la forme que `terra::metags()` rend selon la
+# version de terra : vecteur nommé (terra 1.7) ou data.frame / matrice `layer`, `name`, `value`
+# (terra récent). `NA` si l'étiquette n'existe pas.
+lire_metag <- function(r, nom) {
+  m <- terra::metags(r)
+  if (is.null(m) || length(m) == 0) return(NA_character_)
+  if (is.data.frame(m) || is.matrix(m)) {
+    m <- as.data.frame(m, stringsAsFactors = FALSE)
+    i <- which(m$name == nom)
+    return(if (length(i)) as.character(m$value[i[1]]) else NA_character_)
+  }
+  if (nom %in% names(m)) as.character(unname(m[[nom]])) else NA_character_
+}

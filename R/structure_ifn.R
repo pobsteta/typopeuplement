@@ -362,6 +362,9 @@ declarations_structure_ifn <- function(v, conf, marge_seuil = 0.02) {
             100 * conf$structure_ifn$foret_fermee$couvert_absolu_min,
             100 * conf$structure_ifn$foret_ouverte$couvert_absolu_min,
             100 * conf$composition$part_min),
+    paste0("LiDAR HD de l'IGN (nuage de points class\u00e9 COPC et MNT 0,5 m, service WMS-Raster https://data.geopf.fr/wms-r, couche ",
+           "IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93, adresses de l'index IGNF_LIDAR-HD_METADONNEE:metadata) : Licence Ouverte 2.0 (Etalab) d'apr\u00e8s ",
+           "des pages tierces (data.gouv.fr, cabinet d'avocats), non confirm\u00e9e sur la page officielle de l'IGN ; zones ZICAD exclues."),
     paste0("Masque for\u00eat et composition : BD For\u00eat V2 de l'IGN (WFS data.geopf.fr), licence non v\u00e9rifi\u00e9e ; ",
            "unit\u00e9 de 50 ares et date de mise \u00e0 jour propres \u00e0 la BD For\u00eat, \u00e0 une autre date que le LiDAR."),
     sprintf("Hors for\u00eat (BD For\u00eat V2) : %s des pixels de l'AOI, sans type (drapeau hors_foret).", pc(v$hors_foret)),
@@ -397,6 +400,8 @@ controle_foret_ouverte <- function(carte) {
   ct <- controle_coherence(ifelse(ok, lidar, NA), bdf, "BD For\u00eat V2, poste For\u00eat ouverte")
   t <- unclass(ct$tableau)
   case <- function(l, c) if (l %in% rownames(t) && c %in% colnames(t)) t[l, c] else 0
+  # Base triviale : l'accord qu'aurait une carte qui dirait « tout fermé » (ou « tout ouvert »).
+  ct$base_triviale <- if (ct$n > 0) max(colSums(t)) / ct$n else NA_real_
   ct$accord <- if (ct$n > 0) {
     (case("ouverte (LiDAR)", "ouverte (BD For\u00eat)") + case("ferm\u00e9e (LiDAR)", "ferm\u00e9e (BD For\u00eat)")) / ct$n
   } else NA_real_

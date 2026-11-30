@@ -180,6 +180,12 @@ etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
       paste0("Prototype, non valid\u00e9e (ADR 0009, m\u00e9thode A) : apprise sur les adultes rep\u00e9r\u00e9s par le seul LiDAR (risque de circularit\u00e9), ",
              "relief seul, crit\u00e8re non fix\u00e9 pour la SER ; attribut du type g\u00e9n\u00e9rique, elle ne change pas le type."))))
   }
+  if (ifn && file.exists(file.path(dossier, "classe_diametre.tif"))) {
+    lignes <- c(lignes, list(ligne(
+      "Classe de diam\u00e8tre de l'arbre dominant", prov,
+      paste0("Indicative, non valid\u00e9e : relation hauteur-diam\u00e8tre de Fortin et al. (2019) invers\u00e9e, essence de substitution et covariables par hypoth\u00e8se ; ",
+             "ce n'est pas la r\u00e9partition PB/BM/GB du peuplement ; l'appartenance \u00e0 la classe n'est pas calibr\u00e9e."))))
+  }
   if (sans_placette) {
     lignes <- c(lignes, list(ligne(
       "Pr\u00e9cision et kappa", nv,
@@ -229,7 +235,10 @@ limites_rapport <- function(dossier, demo = FALSE, configuration = NULL, ser = "
   e <- part("entre_deux")
   if (!is.na(e)) lim <- c(lim, paste0("Entre deux types : ", pct(e), " des pixels, o\u00f9 le second type est presque aussi plausible que le premier."))
   hp <- if (chaine_ifn(dossier) && !file.exists(file.path(dossier, "hauteur_potentielle.tif"))) NA_real_ else part("hp_incertaine")
-  if (!is.na(hp)) lim <- c(lim, paste0("Hauteur potentielle incertaine sur ", pct(hp), " des pixels : les types qui en d\u00e9pendent y sont moins s\u00fbrs."))
+  if (!is.na(hp) && chaine_ifn(dossier)) {
+    lim <- c(lim, paste0("Hauteur potentielle (prototype, non valid\u00e9e) : le drapeau \u00ab incertaine \u00bb marque ", pct(hp),
+                         " des pixels de for\u00eat, les stations les moins fertiles ; elle est un attribut et ne change aucun type."))
+  } else if (!is.na(hp)) lim <- c(lim, paste0("Hauteur potentielle incertaine sur ", pct(hp), " des pixels : les types qui en d\u00e9pendent y sont moins s\u00fbrs."))
   for (lg in seq_len(nrow(leg <- legendes_livrables(dossier, etiquette_types)))) {
     p <- parts_types(leg$raster[lg], leg$table[lg])
     absents <- p$code[p$pixels == 0]

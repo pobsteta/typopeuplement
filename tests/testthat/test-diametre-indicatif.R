@@ -70,9 +70,30 @@ test_that("climat : le point le plus proche est lu dans le fichier, jamais suppo
 
 test_that("essence de substitution : BD Foret, sinon essence par defaut de la composition", {
   di <- jsonlite::fromJSON(chemin_generique2(), simplifyVector = FALSE)$national$diametre_indicatif
-  e <- essence_hd(c("Hêtre", "Chênes décidus", "Pin laricio, pin noir", "NC", NA, "Feuillus"),
-                  c("feuillu", "feuillu", "conifere", "feuillu", "conifere", NA), di)
-  expect_identical(e, c("Fagus sylvatica", "Quercus petraea", "Pinus nigra", "Quercus petraea", "Pinus sylvestris", NA))
+  expect_warning(e <- essence_hd(c("Hêtre", "Chênes décidus", "Pin laricio, pin noir", "NC", NA, "Feuillus"),
+                                 c("feuillu", "feuillu", "conifere", "feuillu", "conifere", NA), di), "NC \\(1\\)")
+  expect_identical(as.vector(e), c("Fagus sylvatica", "Quercus petraea", "Pinus nigra", "Quercus petraea", "Pinus sylvestris", NA))
+})
+
+test_that("essence_hd : accents, casse et encodage ne changent pas la correspondance ; une essence inconnue est signalee", {
+  di <- jsonlite::fromJSON(chemin_generique2(), simplifyVector = FALSE)$national$diametre_indicatif
+  hetre <- c("H\u00eatre", "hetre", " HETRE ", "H\u00caTRE", iconv("H\u00eatre", "UTF-8", "latin1"))
+  e <- expect_no_warning(essence_hd(hetre, "feuillu", di))
+  expect_identical(as.vector(e), rep("Fagus sylvatica", 5))
+  # Une essence sans correspondance retombe sur l'essence par defaut, mais pas en silence.
+  expect_warning(e2 <- essence_hd(c("Peuplier", "Peuplier", "H\u00eatre"), "feuillu", di), "Peuplier \\(2\\)")
+  expect_identical(as.vector(e2), c("Quercus petraea", "Quercus petraea", "Fagus sylvatica"))
+  expect_equal(as.integer(attr(e2, "non_reconnues")[["Peuplier"]]), 2L)
+  # Les valeurs vides (NA) ne declenchent pas d'avertissement.
+  expect_no_warning(essence_hd(c(NA, "Feuillus"), "feuillu", di))
+})
+
+test_that("diametre_hd : une courbe non croissante est refusee, pas inversee en silence", {
+  co <- list(truc = list(i = 1L, groupe = "feuillu", effets = c("logdhp"), beta = c(-1), sigma2_placette = 1, sigma2_residu = 1))
+  expect_erreur(diametre_hd(10, "truc", cov_rapport, co), "non croissante")
+  # Une courbe croissante passe.
+  co$truc$beta <- 5
+  expect_false(is.na(diametre_hd(10, "truc", cov_rapport, co)$d))
 })
 
 test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif, rien n'est ecrit dans types.tif", {
@@ -84,7 +105,7 @@ test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif,
   cd <- classe_diametre_indicative(v, conf)
   expect_true(is.na(cd$classe[5]))  # hors forêt
   expect_true(cd$classe[1] <= cd$classe[2] && cd$classe[2] <= cd$classe[4])
-  expect_true(all(cd$probabilite[1:4] > 0 & cd$probabilite[1:4] <= 1))
+  expect_true(all(cd$appartenance_classe[1:4] > 0 & cd$appartenance_classe[1:4] <= 1))
   expect_true(all(cd$d_est[1:4] >= 7.5))
   # Un pixel exactement a la hauteur de la borne a une probabilite de rester dans sa classe d'environ 0,5.
   co <- coefficients_hd(); cl <- attr(cd, "climat")
@@ -92,7 +113,7 @@ test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif,
   v1 <- v[1, ]; v1$h_dom <- hauteur_hd(27.5, "Quercus petraea", cv, co) + 1e-6; v1$hors_foret <- FALSE
   p1 <- classe_diametre_indicative(v1, conf)
   expect_equal(p1$classe, 2L)
-  expect_lt(abs(p1$probabilite - 0.5), 0.2)
+  expect_lt(abs(p1$appartenance_classe - 0.5), 0.2)
   # Declarations : indicatif, non valide, hypotheses, source de la relation, licence.
   decl <- paste(attr(cd, "declarations"), collapse = " ")
   for (m in c("INDICATIVE, non validée", "arbres dominants seuls", "Fortin et al.", "LGPL-3.0", "chêne sessile", "Climat lu dans le fichier", "BM/GB est très incertaine"))
@@ -104,8 +125,8 @@ test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif,
   d <- file.path(tempdir(), "diam_ind"); dir.create(d, showWarnings = FALSE)
   surf <- ecrire_classe_diametre(cd, res, d)
   r <- terra::rast(file.path(d, "classe_diametre.tif"))
-  expect_equal(names(r), c("classe", "probabilite"))
-  expect_match(unname(terra::metags(r)[["TITRE"]]), "indicative, non validée")
+  expect_equal(names(r), c("classe", "appartenance_classe"))
+  expect_match(lire_metag(r, "TITRE"), "indicative, non validée")
   expect_equal(sum(surf$pixels), 4)
   expect_equal(surf$ha, surf$pixels * 26.6^2 / 1e4)
   expect_false(file.exists(file.path(d, "types.tif")))

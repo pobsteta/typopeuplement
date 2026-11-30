@@ -17,16 +17,16 @@ classe_diametre_indicative(v, conf, climat = NULL, coef = coefficients_hd())
 \item{coef}{Coefficients (\code{\link[=coefficients_hd]{coefficients_hd()}}).}
 }
 \value{
-data.frame, une ligne par ligne de \code{v} : \code{essence_hd}, \code{d_est}, \code{classe}, \code{probabilite},
+data.frame, une ligne par ligne de \code{v} : \code{essence_hd}, \code{d_est}, \code{classe}, \code{appartenance_classe},
 \code{hors_domaine}. Attributs \code{climat} et \code{declarations} (les hypothèses, pour la fiche).
 }
 \description{
 Inverse la relation de Fortin et al. (2019) à partir de \code{h_dom} (hauteur de référence LiDAR du
 pixel, \code{\link[=structure_ifn_pixels]{structure_ifn_pixels()}}) avec l'essence de substitution de la BD Forêt, les covariables
 documentées du JSON et le climat du point le plus proche du centre de l'AOI. Rend, par pixel : le
-diamètre estimé, sa classe (0 non classé, 1 PB, 2 BM, 3 GB) et la \strong{probabilité de rester dans la
-classe} compte tenu de l'écart-type de prédiction de la hauteur : \verb{P(h(D) ∈ [h(borne basse), h(borne haute)[)} avec \code{H ~ N(h_dom, sigma)}, \code{sigma} de \code{\link[=sigma_hauteur_hd]{sigma_hauteur_hd()}} au diamètre estimé.
-Une probabilité faible veut dire « près d'une borne ».
+diamètre estimé, sa classe (0 non classé, 1 PB, 2 BM, 3 GB) et l'\strong{appartenance à la classe}
+(arbitrage C12 : pas une probabilité tant qu'elle n'est pas calibrée) compte tenu de l'écart-type de prédiction de la hauteur : \verb{P(h(D) ∈ [h(borne basse), h(borne haute)[)} avec \code{H ~ N(h_dom, sigma)}, \code{sigma} de \code{\link[=sigma_hauteur_hd]{sigma_hauteur_hd()}} au diamètre estimé.
+Elle plafonne pour une classe étroite : PB couvre environ 4,6 m de hauteur pour un écart-type d'environ 3,6 m, son maximum est d'environ 0,58 ; une valeur faible ne dit « près d'une borne » que pour les classes larges (non classé, BM, GB).
 }
 \details{
 \strong{Indicatif, non validé.} C'est la classe de l'arbre dominant, pas la répartition PB/BM/GB du
