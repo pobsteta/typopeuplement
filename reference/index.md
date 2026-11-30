@@ -39,6 +39,77 @@ Cartes des types, couche de confiance, état de preuve, limites.
 - [`modele_rapport()`](https://pobsteta.github.io/typopeuplement/reference/modele_rapport.md)
   : Chemin du modèle de rapport Quarto
 
+## AOI par commune, chaîne sans ONF et structure IFN
+
+- [`aoi_commune()`](https://pobsteta.github.io/typopeuplement/reference/aoi_commune.md)
+  : AOI centrée sur une commune
+- [`carte_commune()`](https://pobsteta.github.io/typopeuplement/reference/carte_commune.md)
+  : Carte du type de peuplement d'une commune, de bout en bout
+- [`classe_diametre()`](https://pobsteta.github.io/typopeuplement/reference/classe_diametre.md)
+  : Classe de grosseur d'un diamètre (PB, BM, GB)
+- [`classe_diametre_indicative()`](https://pobsteta.github.io/typopeuplement/reference/classe_diametre_indicative.md)
+  : Classe de diamètre indicative de l'arbre dominant, par pixel
+- [`climat_hd()`](https://pobsteta.github.io/typopeuplement/reference/climat_hd.md)
+  : Température et précipitations de mars à septembre au point
+  climatique le plus proche
+- [`coefficients_hd()`](https://pobsteta.github.io/typopeuplement/reference/coefficients_hd.md)
+  : Coefficients de la relation hauteur-diamètre de Fortin et al. (2019)
+- [`controle_foret_ouverte()`](https://pobsteta.github.io/typopeuplement/reference/controle_foret_ouverte.md)
+  : Contrôle de cohérence : « forêt ouverte » de la BD Forêt contre les
+  types en forêt ouverte du LiDAR
+- [`diametre_hd()`](https://pobsteta.github.io/typopeuplement/reference/diametre_hd.md)
+  : Diamètre d'un arbre de hauteur H : inversion de la relation de
+  Fortin et al. (2019)
+- [`ecrire_classe_diametre()`](https://pobsteta.github.io/typopeuplement/reference/ecrire_classe_diametre.md)
+  : Écrire la couche de classe de diamètre indicative
+- [`ecrire_hauteur_potentielle()`](https://pobsteta.github.io/typopeuplement/reference/ecrire_hauteur_potentielle.md)
+  : Écrire la couche de hauteur potentielle (prototype)
+- [`mnt_lidar_hd()`](https://pobsteta.github.io/typopeuplement/reference/mnt_lidar_hd.md)
+  : MNT du LiDAR HD d'une liste de dalles
+- [`essence_hd()`](https://pobsteta.github.io/typopeuplement/reference/essence_hd.md)
+  : Essence du modèle pour un pixel
+- [`hauteur_hd()`](https://pobsteta.github.io/typopeuplement/reference/hauteur_hd.md)
+  : Hauteur d'un arbre de diamètre D (relation de Fortin et al., 2019)
+- [`sigma_hauteur_hd()`](https://pobsteta.github.io/typopeuplement/reference/sigma_hauteur_hd.md)
+  : Écart-type de prédiction de la hauteur (Fortin et al., 2019, éq. 3)
+- [`phrase_parts_ser()`](https://pobsteta.github.io/typopeuplement/reference/phrase_parts_ser.md)
+  : Phrase des parts de SER d'une AOI, pour la fiche et le rapport
+- [`contour_commune()`](https://pobsteta.github.io/typopeuplement/reference/contour_commune.md)
+  : Contour d'une commune, depuis son code INSEE
+- [`ser_de_aoi()`](https://pobsteta.github.io/typopeuplement/reference/ser_de_aoi.md)
+  : SER d'une AOI, déduite de son contour
+- [`grille_aoi()`](https://pobsteta.github.io/typopeuplement/reference/grille_aoi.md)
+  : Grille de 26,6 m sur une AOI
+- [`couches_onf_absentes()`](https://pobsteta.github.io/typopeuplement/reference/couches_onf_absentes.md)
+  : Couches de l'ONF absentes, et ce qui les remplace
+- [`dalles_lidar_hd()`](https://pobsteta.github.io/typopeuplement/reference/dalles_lidar_hd.md)
+  : Dalles LiDAR HD de l'IGN sur une AOI
+- [`telecharger_mnh_lidar_hd()`](https://pobsteta.github.io/typopeuplement/reference/telecharger_mnh_lidar_hd.md)
+  : Télécharger les MNH LiDAR HD d'une liste de dalles
+- [`hauteurs_mnh()`](https://pobsteta.github.io/typopeuplement/reference/hauteurs_mnh.md)
+  : Comptes de hauteurs d'un MNH
+- [`hauteurs_dalle()`](https://pobsteta.github.io/typopeuplement/reference/hauteurs_dalle.md)
+  : Comptes de hauteurs d'une dalle LiDAR HD
+- [`cellules_dalle_lidar()`](https://pobsteta.github.io/typopeuplement/reference/cellules_dalle_lidar.md)
+  : Cellules de 1 m d'une dalle de nuage de points
+- [`comptes_hauteurs()`](https://pobsteta.github.io/typopeuplement/reference/comptes_hauteurs.md)
+  : Comptes de premiers retours par pixel et par classe de hauteur
+- [`metriques_hauteur()`](https://pobsteta.github.io/typopeuplement/reference/metriques_hauteur.md)
+  : Hauteur dominante et couvert par pixel, depuis les comptes de
+  hauteurs
+- [`variables_sans_onf()`](https://pobsteta.github.io/typopeuplement/reference/variables_sans_onf.md)
+  : Variables de la chaîne sans les rasters de l'ONF
+- [`lire_bdforet()`](https://pobsteta.github.io/typopeuplement/reference/lire_bdforet.md)
+  : BD Forêt V2 de l'IGN sur une AOI
+- [`classer_bdforet()`](https://pobsteta.github.io/typopeuplement/reference/classer_bdforet.md)
+  : Masque forêt et composition d'après la BD Forêt V2
+- [`structure_ifn_pixels()`](https://pobsteta.github.io/typopeuplement/reference/structure_ifn_pixels.md)
+  : Structure verticale à la manière de l'IFN, par pixel
+- [`variables_structure_ifn()`](https://pobsteta.github.io/typopeuplement/reference/variables_structure_ifn.md)
+  : Variables de la chaîne : structure IFN, masque forêt de la BD Forêt
+- [`titre_non_calibre()`](https://pobsteta.github.io/typopeuplement/reference/titre_non_calibre.md)
+  : Titre d'un rapport ou d'une carte sans typologie locale
+
 ## Autres fonctions
 
 - [`agreger_grappes()`](https://pobsteta.github.io/typopeuplement/reference/agreger_grappes.md)

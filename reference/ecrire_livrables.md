@@ -6,6 +6,9 @@
   : un groupe de types, quand une variable manque, a sa propre valeur),
   `proba`, `type_second`, `entre_deux` (0 ou 1) ;
 
+- `composition.tif` (si la carte porte `composition`) : 1 feuillu, 2
+  conifère, 3 mixte, avec `correspondance_composition.csv` ;
+
 - `variables.tif` : `G`, `part_resineux`, `part_pb`, `part_bm`,
   `part_gb`, `N` (si lue), `h_dom`, `h_pot`, `hpot` (h_pot sans
   l'enveloppe, mode « variables fournies »), `h_pot_sd`, `rapport_h`,
@@ -17,11 +20,16 @@
   `niveau_modele` (0 : variables du producteur, 1 : SER, 2 : grande
   région *requise* — la bascule vers le modèle de grande région n'est
   pas encore écrite, c'est le modèle de la SER qui a servi) ; en mode «
-  variables fournies », aussi `non_precomptable`, `part_pb_absente` et
-  `gb_interim` (0 ou 1), et `part_retours_sous_s1` (de 0 à 1 : part des
-  retours du pixel qui passent sous la strate 1 et servent aux strates 2
-  à 4, estimées ; vide sans comptes de retours) quand le couvert des
-  strates a été calculé par la chaîne ;
+  variables fournies », aussi `non_precomptable`, `part_pb_absente`
+  `gb_interim` (0 ou 1) et, quand la chaîne les porte : `sans_onf` (les
+  couches de l'ONF manquent, voir
+  [`variables_sans_onf()`](https://pobsteta.github.io/typopeuplement/reference/variables_sans_onf.md)),
+  `hors_foret`, `sans_lidar`, `sans_structure` et `pres_du_seuil` (voir
+  [`variables_structure_ifn()`](https://pobsteta.github.io/typopeuplement/reference/variables_structure_ifn.md)),
+  et `part_retours_sous_s1` (de 0 à 1 : part des retours du pixel qui
+  passent sous la strate 1 et servent aux strates 2 à 4, estimées ; vide
+  sans comptes de retours) quand le couvert des strates a été calculé
+  par la chaîne ;
 
 - `fiche_validation.md` ; `carte_types.csv` (la carte, une ligne par
   pixel) ;

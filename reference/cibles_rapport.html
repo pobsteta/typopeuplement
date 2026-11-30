@@ -56,10 +56,12 @@ mode réel : suivi des fichiers d'un dossier déjà calculé, <strong>aucun calc
 <span>  sortie <span class="op">=</span> <span class="st">"sorties/rapport"</span>,</span>
 <span>  modele <span class="op">=</span> <span class="fu"><a href="modele_rapport.html">modele_rapport</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  titre_aoi <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">aoi</span><span class="op">)</span><span class="op">)</span> <span class="st">"Démonstration (jeu synthétique)"</span> <span class="kw">else</span> <span class="st">"AOI"</span>,</span>
-<span>  etiquette_types <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">aoi</span><span class="op">)</span><span class="op">)</span> <span class="st">"Type (clé d'exemple, pas une typologie)"</span> <span class="kw">else</span></span>
+<span>  etiquette_types <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">aoi</span><span class="op">)</span><span class="op">)</span> <span class="st">"Type (clé d'exemple, pas une typologie)"</span> <span class="kw">else</span> <span class="kw">if</span></span>
+<span>    <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">calibre</span><span class="op">)</span><span class="op">)</span> <span class="st">"Type générique national (structure IFN), non calibré"</span> <span class="kw">else</span></span>
 <span>    <span class="st">"Type GSM (H10)"</span>,</span>
 <span>  configuration <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  ser <span class="op">=</span> <span class="st">"H10"</span></span>
+<span>  ser <span class="op">=</span> <span class="st">"H10"</span>,</span>
+<span>  calibre <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -79,7 +81,7 @@ mode réel : suivi des fichiers d'un dossier déjà calculé, <strong>aucun calc
 <dd><p>Chemin du modèle <code>.qmd</code>.</p></dd>
 
 
-<dt id="arg-titre-aoi-etiquette-types-configuration-ser">titre_aoi, etiquette_types, configuration, ser<a class="anchor" aria-label="anchor" href="#arg-titre-aoi-etiquette-types-configuration-ser"></a></dt>
+<dt id="arg-titre-aoi-etiquette-types-configuration-ser-calibre">titre_aoi, etiquette_types, configuration, ser, calibre<a class="anchor" aria-label="anchor" href="#arg-titre-aoi-etiquette-types-configuration-ser-calibre"></a></dt>
 <dd><p>Voir <code><a href="rendre_rapport.html">rendre_rapport()</a></code>.</p></dd>
 
 </dl></div>

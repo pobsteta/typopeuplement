@@ -19,7 +19,8 @@ rendre_rapport(
   etiquette_types = NULL,
   configuration = NULL,
   ser = "H10",
-  modele = modele_rapport()
+  modele = modele_rapport(),
+  calibre = TRUE
 )
 ```
 
@@ -61,6 +62,12 @@ rendre_rapport(
 
   Modèle `.qmd` (par défaut
   [`modele_rapport()`](https://pobsteta.github.io/typopeuplement/reference/modele_rapport.md)).
+
+- calibre:
+
+  `TRUE` (défaut) : la clé est celle de la SER. `FALSE` : le titre porte
+  « non calibré pour la SER
+  ` » (`[`titre_non_calibre()`](https://pobsteta.github.io/typopeuplement/reference/titre_non_calibre.md)`) et l'étiquette des types dit qu'il s'agit de la clé générique non calibrée (mission 019).`
 
 ## Value
 

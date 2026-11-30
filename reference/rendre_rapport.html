@@ -56,7 +56,8 @@ LiDAR : il lit les livrables déjà écrits. <code>dossier</code> n'est jamais m
 <span>  etiquette_types <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  configuration <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ser <span class="op">=</span> <span class="st">"H10"</span>,</span>
-<span>  modele <span class="op">=</span> <span class="fu"><a href="modele_rapport.html">modele_rapport</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  modele <span class="op">=</span> <span class="fu"><a href="modele_rapport.html">modele_rapport</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  calibre <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -97,6 +98,12 @@ types de la légende que la chaîne ne sait pas exprimer.</p></dd>
 
 <dt id="arg-modele">modele<a class="anchor" aria-label="anchor" href="#arg-modele"></a></dt>
 <dd><p>Modèle <code>.qmd</code> (par défaut <code><a href="modele_rapport.html">modele_rapport()</a></code>).</p></dd>
+
+
+<dt id="arg-calibre">calibre<a class="anchor" aria-label="anchor" href="#arg-calibre"></a></dt>
+<dd><p><code>TRUE</code> (défaut) : la clé est celle de la SER. <code>FALSE</code> : le titre porte
+« non calibré pour la SER <code> » (<code><a href="titre_non_calibre.html">titre_non_calibre()</a></code>) et l'étiquette des types
+dit qu'il s'agit de la clé générique non calibrée (mission 019).</code></p></dd>
 
 </dl></div>
     <div class="section level2">
