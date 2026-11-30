@@ -12,7 +12,8 @@ rendre_rapport(
   etiquette_types = NULL,
   configuration = NULL,
   ser = "H10",
-  modele = modele_rapport()
+  modele = modele_rapport(),
+  calibre = TRUE
 )
 }
 \arguments{
@@ -34,6 +35,10 @@ types de la légende que la chaîne ne sait pas exprimer.}
 \item{ser}{Nom de la SER dans la configuration.}
 
 \item{modele}{Modèle \code{.qmd} (par défaut \code{\link[=modele_rapport]{modele_rapport()}}).}
+
+\item{calibre}{\code{TRUE} (défaut) : la clé est celle de la SER. \code{FALSE} : le titre porte
+« non calibré pour la SER \if{html}{\out{<code>}} » (\code{\link[=titre_non_calibre]{titre_non_calibre()}}) et l'étiquette des types
+dit qu'il s'agit de la clé générique non calibrée (mission 019).}
 }
 \value{
 Chemin du \code{rapport.html}.

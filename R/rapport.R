@@ -15,13 +15,20 @@ phrase_sans_placette <- function(ser) {
 etiquettes_drapeaux <- function() {
   data.frame(
     couche = c("entre_deux", "hp_incertaine", "hors_cle", "non_precomptable",
-               "part_pb_absente", "gb_interim", "part_retours_sous_s1"),
+               "part_pb_absente", "gb_interim", "sans_onf", "hors_foret", "sans_lidar",
+               "sans_structure", "pres_du_seuil", "couverture_partielle", "part_retours_sous_s1"),
     drapeau = c("Entre deux types (\u00e9cart d'appartenance faible)",
                 "Hauteur potentielle incertaine",
                 "Hors cl\u00e9 (aucun type de la cl\u00e9 ne convient)",
                 "Non pr\u00e9comptable (tiges sous le seuil de pr\u00e9comptage)",
                 "Part de petits bois absente",
                 "Gros bois provisoire (interim)",
+                "Sans rasters de l'ONF (couches absentes dites dans la fiche)",
+                "Hors for\u00eat (BD For\u00eat V2)",
+                "Sans LiDAR (aucune surface du pixel dans l'emprise du LiDAR HD)",
+                "Sans structure (terrain momentan\u00e9ment d\u00e9bois\u00e9 ou couvert < 10 %, IFN p. 10 et 28)",
+                "Pr\u00e8s d'un seuil (la marge est dite dans la fiche ; la cl\u00e9 elle-m\u00eame n'a pas de marge)",
+                "Couverture LiDAR partielle (moins de la moiti\u00e9 du pixel vue ; couvert rapport\u00e9 \u00e0 la part vue)",
                 "Part des retours sous la strate 1, m\u00e9diane (haute : strates basses bien mesur\u00e9es)"),
     stringsAsFactors = FALSE
   )
@@ -65,7 +72,8 @@ parts_types <- function(raster, table) {
     data.frame(valeur = sort(unique(v)), code = as.character(sort(unique(v))),
                libelle = "", stringsAsFactors = FALSE)
   n <- vapply(corr$valeur, function(k) sum(v == k), numeric(1))
-  data.frame(code = corr$code, libelle = corr$libelle, pixels = n,
+  ha_pixel <- prod(terra::res(r)) / 1e4
+  data.frame(code = corr$code, libelle = corr$libelle, pixels = n, ha = n * ha_pixel,
              part = if (length(v)) n / length(v) else NA_real_, stringsAsFactors = FALSE)
 }
 
@@ -90,7 +98,22 @@ resume_drapeaux <- function(dossier) {
   }
   if (length(sortie) == 0) return(data.frame(couche = character(), drapeau = character(),
                                              pixels = numeric(), part = numeric()))
-  do.call(rbind, unname(sortie))
+  out <- do.call(rbind, unname(sortie))
+  # Chaîne IFN : les drapeaux propres au gabarit H10 (précomptage, gros bois, part de petits
+  # bois, hauteur potentielle) n'ont pas d'objet ici, ils ne sont pas listés.
+  if (chaine_ifn(dossier)) {
+    sans_hp <- !file.exists(file.path(dossier, "hauteur_potentielle.tif"))
+    out <- out[!(out$couche %in% c("non_precomptable", "gb_interim", "part_pb_absente",
+                                   if (sans_hp) "hp_incertaine")), , drop = FALSE]
+  }
+  out
+}
+
+# Vrai si les livrables viennent de la chaîne « structure IFN par LiDAR et BD Forêt, sans ONF
+# ni placettes » (la fiche porte sa description).
+chaine_ifn <- function(dossier) {
+  f <- file.path(dossier, "fiche_validation.md")
+  file.exists(f) && any(grepl("structure IFN", readLines(f, encoding = "UTF-8", warn = FALSE)))
 }
 
 # Types d'une legende que la configuration dit non exprimables (cle$non_exprimables).
@@ -117,6 +140,7 @@ types_non_exprimables <- function(configuration, ser) {
 #'   avec accents dans le rapport), `commentaire`.
 #' @export
 etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
+  ifn <- chaine_ifn(dossier)
   ligne <- function(chiffre, statut, commentaire)
     data.frame(chiffre = chiffre, statut = statut, commentaire = commentaire,
                stringsAsFactors = FALSE)
@@ -137,13 +161,31 @@ etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
     ligne("Nombre de pixels, part de chaque type, part de chaque drapeau", mesure,
           "Comptage direct sur les rasters livr\u00e9s ; ce n'est pas une exactitude."),
     ligne("Type d'un pixel", nv,
-          "Sortie de la cl\u00e9 appliqu\u00e9e aux variables mod\u00e9lis\u00e9es ; non confront\u00e9e \u00e0 des relev\u00e9s ind\u00e9pendants."),
+          if (ifn) paste0("Sortie de la cl\u00e9 g\u00e9n\u00e9rique IFN appliqu\u00e9e \u00e0 la structure mesur\u00e9e par LiDAR HD et ",
+                          "\u00e0 la composition de la BD For\u00eat V2 ; non confront\u00e9e \u00e0 des relev\u00e9s ind\u00e9pendants.")
+          else "Sortie de la cl\u00e9 appliqu\u00e9e aux variables mod\u00e9lis\u00e9es ; non confront\u00e9e \u00e0 des relev\u00e9s ind\u00e9pendants."),
     ligne("Appartenance au type", prov,
           "Non calibr\u00e9e : ce n'est pas une probabilit\u00e9 (arbitrage C12) ; \u00e0 lire en ordre, pas en valeur."),
-    ligne("Seuils de la cl\u00e9 (diam\u00e8tre, couvert, hauteur)", prov,
+    if (ifn) ligne("Seuils de la cl\u00e9 (couvert, sous-\u00e9tage, composition)", "repris de la source",
+                   "Seuils de la m\u00e9thodologie IFN 2023 (p. 10, 28, 32), repris tels quels ; leur transposition au pixel est approch\u00e9e (ADR 0018).")
+    else ligne("Seuils de la cl\u00e9 (diam\u00e8tre, couvert, hauteur)", prov,
           "Seuils par r\u00e9f\u00e9rentiel (ADR 0007), certains encore provisoires dans la configuration."),
-    ligne("Hauteur potentielle", prov,
+    if (ifn) ligne("Hauteur de r\u00e9f\u00e9rence", prov,
+                   "Moyenne des 10 plus hautes cellules de 1 m du nuage LiDAR HD : approche de la hauteur de r\u00e9f\u00e9rence de l'IFN, pas mesur\u00e9e arbre par arbre.")
+    else ligne("Hauteur potentielle", prov,
           "Mod\u00e8le appris sur les adultes ferm\u00e9s ; H0 du jeu ONF non calibr\u00e9e (fiche ONF, p. 2).")))
+  if (ifn && file.exists(file.path(dossier, "hauteur_potentielle.tif"))) {
+    lignes <- c(lignes, list(ligne(
+      "Hauteur potentielle", prov,
+      paste0("Prototype, non valid\u00e9e (ADR 0009, m\u00e9thode A) : apprise sur les adultes rep\u00e9r\u00e9s par le seul LiDAR (risque de circularit\u00e9), ",
+             "relief seul, crit\u00e8re non fix\u00e9 pour la SER ; attribut du type g\u00e9n\u00e9rique, elle ne change pas le type."))))
+  }
+  if (ifn && file.exists(file.path(dossier, "classe_diametre.tif"))) {
+    lignes <- c(lignes, list(ligne(
+      "Classe de diam\u00e8tre de l'arbre dominant", prov,
+      paste0("Indicative, non valid\u00e9e : relation hauteur-diam\u00e8tre de Fortin et al. (2019) invers\u00e9e, essence de substitution et covariables par hypoth\u00e8se ; ",
+             "ce n'est pas la r\u00e9partition PB/BM/GB du peuplement ; l'appartenance \u00e0 la classe n'est pas calibr\u00e9e."))))
+  }
   if (sans_placette) {
     lignes <- c(lignes, list(ligne(
       "Pr\u00e9cision et kappa", nv,
@@ -192,8 +234,11 @@ limites_rapport <- function(dossier, demo = FALSE, configuration = NULL, ser = "
   if (!is.na(h)) lim <- c(lim, paste0("Hors cl\u00e9 : ", pct(h), " des pixels ne correspondent \u00e0 aucun type de la cl\u00e9."))
   e <- part("entre_deux")
   if (!is.na(e)) lim <- c(lim, paste0("Entre deux types : ", pct(e), " des pixels, o\u00f9 le second type est presque aussi plausible que le premier."))
-  hp <- part("hp_incertaine")
-  if (!is.na(hp)) lim <- c(lim, paste0("Hauteur potentielle incertaine sur ", pct(hp), " des pixels : les types qui en d\u00e9pendent y sont moins s\u00fbrs."))
+  hp <- if (chaine_ifn(dossier) && !file.exists(file.path(dossier, "hauteur_potentielle.tif"))) NA_real_ else part("hp_incertaine")
+  if (!is.na(hp) && chaine_ifn(dossier)) {
+    lim <- c(lim, paste0("Hauteur potentielle (prototype, non valid\u00e9e) : le drapeau \u00ab incertaine \u00bb marque ", pct(hp),
+                         " des pixels de for\u00eat, les stations les moins fertiles ; elle est un attribut et ne change aucun type."))
+  } else if (!is.na(hp)) lim <- c(lim, paste0("Hauteur potentielle incertaine sur ", pct(hp), " des pixels : les types qui en d\u00e9pendent y sont moins s\u00fbrs."))
   for (lg in seq_len(nrow(leg <- legendes_livrables(dossier, etiquette_types)))) {
     p <- parts_types(leg$raster[lg], leg$table[lg])
     absents <- p$code[p$pixels == 0]
@@ -265,11 +310,19 @@ tables_rapport <- function(dossier, sortie, demo = FALSE, configuration = NULL, 
 #' @param etiquette_types Titre de la légende de `types.tif` ; `NULL` : « Type GSM (H10) » en
 #'   mode réel, « clé d'exemple » en démonstration.
 #' @param modele Modèle `.qmd` (par défaut [modele_rapport()]).
+#' @param calibre `TRUE` (défaut) : la clé est celle de la SER. `FALSE` : le titre porte
+#'   « non calibré pour la SER <code> » ([titre_non_calibre()]) et l'étiquette des types
+#'   dit qu'il s'agit de la clé générique non calibrée (mission 019).
 #' @return Chemin du `rapport.html`.
 #' @export
 rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
                            titre_aoi = "AOI", etiquette_types = NULL,
-                           configuration = NULL, ser = "H10", modele = modele_rapport()) {
+                           configuration = NULL, ser = "H10", modele = modele_rapport(),
+                           calibre = TRUE) {
+  if (!isTRUE(calibre) && missing(ser)) {
+    arreter("calibre = FALSE : donner `ser` explicitement (aucune SER par d\u00e9faut pour une carte non calibr\u00e9e)")
+  }
+  titre_aoi <- titre_non_calibre(titre_aoi, ser, calibre)
   if (!requireNamespace("quarto", quietly = TRUE) || is.null(quarto::quarto_path()))
     stop("Quarto est requis pour rendre le rapport (paquet quarto et CLI quarto).", call. = FALSE)
   if (!nzchar(modele) || !file.exists(modele)) stop("Mod\u00e8le de rapport introuvable.", call. = FALSE)
@@ -278,10 +331,18 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
   dir.create(sortie, recursive = TRUE, showWarnings = FALSE)
   dossier <- normalizePath(dossier); sortie <- normalizePath(sortie)
   if (is.null(etiquette_types))
-    etiquette_types <- if (isTRUE(demo)) "Type (cl\u00e9 d'exemple, pas une typologie)" else "Type GSM (H10)"
+    etiquette_types <- if (isTRUE(demo)) "Type (cl\u00e9 d'exemple, pas une typologie)" else
+      if (!isTRUE(calibre)) "Type g\u00e9n\u00e9rique national (structure IFN), non calibr\u00e9" else "Type GSM (H10)"
   tables_rapport(dossier, sortie, demo, configuration, ser, etiquette_types)
   qmd <- file.path(sortie, "rapport.qmd")
   file.copy(modele, qmd, overwrite = TRUE)
+  if (!isTRUE(calibre)) {
+    # Le titre du modèle est figé dans son en-tête : une carte non calibrée le dit aussi.
+    l <- readLines(qmd, encoding = "UTF-8")
+    i <- grep("^title:", l)[1]
+    l[i] <- sprintf("title: \"Type de peuplement : rapport de l'AOI, non calibr\u00e9 pour la SER %s\"", ser)
+    writeLines(l, qmd, useBytes = FALSE)
+  }
   legendes <- legendes_livrables(dossier, etiquette_types)
   quarto::quarto_render(qmd, output_format = "html", quiet = TRUE, execute_params = list(
     dossier = dossier, tables = sortie, demo = isTRUE(demo), titre_aoi = titre_aoi,
@@ -301,13 +362,17 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
 #' @param aoi `NULL` (démonstration) ou chemin des livrables d'une AOI déjà calculée.
 #' @param sortie Dossier de travail du pipeline (rapport et, en démonstration, livrables).
 #' @param modele Chemin du modèle `.qmd`.
-#' @param titre_aoi,etiquette_types,configuration,ser Voir [rendre_rapport()].
+#' @param titre_aoi,etiquette_types,configuration,ser,calibre Voir [rendre_rapport()].
 #' @return Une liste de cibles.
 #' @export
 cibles_rapport <- function(aoi = NULL, sortie = "sorties/rapport", modele = modele_rapport(),
                            titre_aoi = if (is.null(aoi)) "D\u00e9monstration (jeu synth\u00e9tique)" else "AOI",
-                           etiquette_types = if (is.null(aoi)) "Type (cl\u00e9 d'exemple, pas une typologie)" else "Type GSM (H10)",
-                           configuration = NULL, ser = "H10") {
+                           etiquette_types = if (is.null(aoi)) "Type (cl\u00e9 d'exemple, pas une typologie)" else
+                             if (!isTRUE(calibre)) "Type g\u00e9n\u00e9rique national (structure IFN), non calibr\u00e9" else "Type GSM (H10)",
+                           configuration = NULL, ser = "H10", calibre = TRUE) {
+  if (!isTRUE(calibre) && missing(ser)) {
+    arreter("calibre = FALSE : donner `ser` explicitement (aucune SER par d\u00e9faut pour une carte non calibr\u00e9e)")
+  }
   demo <- is.null(aoi)
   livr <- if (demo) file.path(sortie, "livrables") else aoi
   if (!requireNamespace("targets", quietly = TRUE)) stop("Le paquet targets est requis.", call. = FALSE)
@@ -329,7 +394,7 @@ cibles_rapport <- function(aoi = NULL, sortie = "sorties/rapport", modele = mode
       typopeuplement::rendre_rapport(
         .(livr), sortie = .(sortie), demo = .(demo), titre_aoi = .(titre_aoi),
         etiquette_types = .(etiquette_types), configuration = .(configuration),
-        ser = .(ser), modele = modele)
+        ser = .(ser), modele = modele, calibre = .(calibre))
     }), format = "file")
   )
 }

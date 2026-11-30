@@ -140,8 +140,16 @@ fmt_pourcent <- function(x) {
 #' @return Vecteur de lignes de texte.
 #' @export
 fiche_en_markdown <- function(fiche) {
-  lignes <- c(paste0("# Fiche de validation \u2014 SER ", fiche$ser), "")
-  if (identical(fiche$mode, "variables fournies")) {
+  ifn <- !is.null(fiche$description_chaine)
+  lignes <- c(paste0("# Fiche de validation \u2014 SER ", fiche$ser,
+                     if (ifn) ", non calibr\u00e9 pour cette SER" else ""), "")
+  if (ifn) {
+    lignes <- c(lignes,
+                paste0("Carte \u00ab ", fiche$description_chaine, " \u00bb : les variables viennent du nuage de points LiDAR HD ",
+                       "et de la BD For\u00eat V2, les seuils de la m\u00e9thodologie IFN ;"),
+                "sans placettes, **pas de validation** (ni \u00e0 la placette ni \u00e0 la grappe).",
+                "")
+  } else if (identical(fiche$mode, "variables fournies")) {
     lignes <- c(lignes,
                 "Mode \u00ab variables fournies \u00bb : les variables viennent du producteur ;",
                 "sans placettes, **pas de validation** (ni \u00e0 la placette ni \u00e0 la grappe).",
@@ -175,9 +183,12 @@ fiche_en_markdown <- function(fiche) {
     m <- unclass(as.matrix(ct$tableau))
     lignes <- c(lignes,
                 paste0("## Contr\u00f4le de coh\u00e9rence avec ", ct$reference), "",
-                "Contr\u00f4le de coh\u00e9rence, **pas une validation** : la couche du producteur ne d\u00e9crit pas les m\u00eames types.",
+                if (is.null(fiche$description_chaine)) "Contr\u00f4le de coh\u00e9rence, **pas une validation** : la couche du producteur ne d\u00e9crit pas les m\u00eames types."
+                else "Contr\u00f4le de coh\u00e9rence, **pas une validation** : les deux sources ne d\u00e9crivent ni la m\u00eame date ni la m\u00eame unit\u00e9 (50 ares contre 707 m\u00b2).",
                 "",
                 paste0("- Pixels : ", ct$n),
+                if (!is.null(ct$accord)) paste0("- Accord (m\u00eame verdict ouverte ou ferm\u00e9e) : ", fmt_pourcent(ct$accord),
+                                                if (!is.null(ct$base_triviale)) paste0(" ; base triviale (tout dans la classe majoritaire de la BD For\u00eat) : ", fmt_pourcent(ct$base_triviale)) else ""),
                 paste0("- V de Cram\u00e9r : ", fmt_nombre(ct$v_cramer)), "",
                 paste0("| type \\ ", ct$reference, " | ", paste(colnames(m), collapse = " | "), " |"),
                 paste0(strrep("|---", ncol(m) + 1), "|"))
@@ -187,7 +198,10 @@ fiche_en_markdown <- function(fiche) {
     }
     lignes <- c(lignes, "")
   }
-  if (identical(fiche$niveau_modele, "producteur")) {
+  if (ifn) {
+    lignes <- c(lignes, "## Niveau du mod\u00e8le", "",
+                "- Aucun mod\u00e8le ajust\u00e9 : les seuils de l'IFN sont appliqu\u00e9s \u00e0 des mesures (pas de placettes, pas d'ajustement)", "")
+  } else if (identical(fiche$niveau_modele, "producteur")) {
     lignes <- c(lignes, "## Niveau du mod\u00e8le", "",
                 "- Niveau : producteur (variables du producteur, pas de mod\u00e8le ajust\u00e9)", "")
   } else if (!is.null(fiche$niveau_modele)) {

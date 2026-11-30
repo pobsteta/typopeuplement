@@ -184,7 +184,7 @@ pixels_dans_aoi <- function(variables, aoi) {
 
 # Sous-ensemble de lignes qui garde les attributs de lecture (gabarit, couches, temps).
 garder_lignes <- function(variables, garde) {
-  a <- attributes(variables)[c("gabarit", "couches", "temps_lecture")]
+  a <- attributes(variables)[c("gabarit", "couches", "couches_absentes", "temps_lecture")]
   out <- variables[garde, , drop = FALSE]
   rownames(out) <- NULL
   for (k in names(a)) if (!is.null(a[[k]])) attr(out, k) <- a[[k]]
@@ -258,6 +258,8 @@ correspondance_types <- function(cle, types = NULL) {
 #' - `types.tif` : `type` (valeur entière, voir la table de correspondance : un groupe de
 #'   types, quand une variable manque, a sa propre valeur), `proba`, `type_second`,
 #'   `entre_deux` (0 ou 1) ;
+#' - `composition.tif` (si la carte porte `composition`) : 1 feuillu, 2 conifère, 3 mixte, avec
+#'   `correspondance_composition.csv` ;
 #' - `variables.tif` : `G`, `part_resineux`, `part_pb`, `part_bm`, `part_gb`, `N` (si
 #'   lue), `h_dom`, `h_pot`, `hpot` (h_pot sans l'enveloppe, mode « variables fournies »),
 #'   `h_pot_sd`, `rapport_h`, les couverts des strates `c1_<ref>` à `c4_<ref>` s'ils
@@ -266,7 +268,9 @@ correspondance_types <- function(cle, types = NULL) {
 #'   variables du producteur, 1 : SER, 2 : grande région *requise* — la bascule vers le
 #'   modèle de grande région n'est pas encore écrite, c'est le modèle de la SER qui a
 #'   servi) ; en mode « variables fournies », aussi `non_precomptable`, `part_pb_absente`
-#'   et `gb_interim` (0 ou 1), et `part_retours_sous_s1` (de 0 à 1 : part des retours
+#'   `gb_interim` (0 ou 1) et, quand la chaîne les porte : `sans_onf` (les couches de l'ONF
+#'   manquent, voir [variables_sans_onf()]), `hors_foret`, `sans_lidar`, `sans_structure` et
+#'   `pres_du_seuil` (voir [variables_structure_ifn()]), et `part_retours_sous_s1` (de 0 à 1 : part des retours
 #'   du pixel qui passent sous la strate 1 et servent aux strates 2 à 4, estimées ; vide
 #'   sans comptes de retours) quand le couvert des strates a été calculé par la chaîne ;
 #' - `fiche_validation.md` ; `carte_types.csv` (la carte, une ligne par pixel) ;
@@ -301,6 +305,8 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   corr <- correspondance_types(resultat$cle, c(carte$type, carte$type_second))
   xy <- centres_pixels(carte, taille_pixel)
 
+  ifn <- !is.null(resultat$fiche_validation$description_chaine)
+  if (ifn) carte$appartenance <- carte$proba  # C12 : « appartenance » ; `proba` reste dans la carte CSV (compatibilité)
   types <- data.frame(
     type = match(carte$type, corr$code),
     proba = carte$proba,
@@ -308,7 +314,8 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
     entre_deux = as.numeric(carte$entre_deux)
   )
   noms_var <- c("G", "part_resineux", "part_pb", "part_bm", "part_gb", "N", "h_dom", "h_pot",
-                "hpot", "h_pot_sd", "rapport_h", grep("^c[1-4]_", names(carte), value = TRUE),
+                "hpot", "h_pot_sd", "rapport_h", "couvert_absolu", "sous_etage_rel",
+                grep("^c[1-4]_", names(carte), value = TRUE),
                 "densite_houppiers")
   variables <- carte[, intersect(noms_var, names(carte)), drop = FALSE]
   confiance <- data.frame(
@@ -316,20 +323,47 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
     hors_cle = as.numeric(carte$hors_cle),
     niveau_modele = rep(code_niveau_modele(resultat$niveau_modele), nrow(carte))
   )
-  for (drapeau in c("non_precomptable", "part_pb_absente", "gb_interim", "part_retours_sous_s1")) {
+  for (drapeau in c("non_precomptable", "part_pb_absente", "gb_interim", "sans_onf",
+                    "hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil",
+                    "couverture_partielle", "part_retours_sous_s1")) {
     if (drapeau %in% names(carte)) confiance[[drapeau]] <- as.numeric(carte[[drapeau]])
   }
+  # Chaîne IFN : la couche d'appartenance porte son vrai nom (arbitrage C12) ; la colonne `proba`
+  # reste dans carte_types.csv pour tout lecteur existant.
+  if (ifn) names(types)[names(types) == "proba"] <- "appartenance"
+  # Chaîne IFN : les drapeaux propres au gabarit H10 n'ont pas d'objet dans confiance.tif.
+  if (ifn) confiance <- confiance[, setdiff(names(confiance), c("non_precomptable", "part_pb_absente", "gb_interim")), drop = FALSE]
   couches <- list(types.tif = types, variables.tif = variables, confiance.tif = confiance)
+  titres <- c(types.tif = "Type g\u00e9n\u00e9rique national (structure IFN)",
+              variables.tif = "Variables de la cl\u00e9 g\u00e9n\u00e9rique (couvert absolu, sous-\u00e9tage relatif) et hauteur potentielle (prototype)",
+              confiance.tif = "Couche de confiance : drapeaux (hors for\u00eat, sans LiDAR, sans structure, pr\u00e8s d'un seuil, hauteur potentielle incertaine)")
   for (f in names(couches)) {
     r <- raster_couches(xy, couches[[f]], taille_pixel, crs, gabarit)
+    if (ifn) {
+      terra::metags(r) <- c(TITRE = paste0(titres[[f]], ", non calibr\u00e9 pour la SER ", resultat$ser),
+                            CALIBRATION = paste0("non calibr\u00e9 pour la SER ", resultat$ser),
+                            APPARTENANCE = "l'appartenance n'est pas une probabilit\u00e9 (arbitrage C12)")
+    }
     terra::writeRaster(r, file.path(dossier, f), overwrite = TRUE)
+  }
+  # Composition (IFN p. 32), classe lue dans la BD Forêt : couche à part, valeurs 1 à 3.
+  if ("composition" %in% names(carte)) {
+    comp <- data.frame(valeur = 1:3, code = c("feuillu", "conifere", "mixte"),
+                       libelle = c("Peuplement feuillu", "Peuplement conif\u00e8re",
+                                   "Peuplement de feuillus et conif\u00e8res"),
+                       stringsAsFactors = FALSE)
+    r <- raster_couches(xy, data.frame(composition = match(carte$composition, comp$code)),
+                        taille_pixel, crs, gabarit)
+    terra::writeRaster(r, file.path(dossier, "composition.tif"), overwrite = TRUE)
+    ecrire_csv_utf8(comp, file.path(dossier, "correspondance_composition.csv"))
   }
   fin_rasters <- proc.time()[["elapsed"]]
   ecrire_lignes_utf8(fiche_en_markdown(resultat$fiche_validation),
                      file.path(dossier, "fiche_validation.md"))
   ecrire_csv_utf8(carte, file.path(dossier, "carte_types.csv"))
   ecrire_csv_utf8(corr, file.path(dossier, "correspondance_types.csv"))
-  ecrire_csv_utf8(table_niveau_modele(), file.path(dossier, "correspondance_niveau_modele.csv"))
+  ecrire_csv_utf8(table_niveau_modele(resultat$fiche_validation$description_chaine),
+                  file.path(dossier, "correspondance_niveau_modele.csv"))
   if (!is.null(resultat$temps)) {
     temps <- rbind(resultat$temps,
                    data.frame(etage = c("ecriture_rasters", "ecriture_tables"),
@@ -342,11 +376,12 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
 }
 
 # Table des codes de niveau_modele (confiance.tif), livrée à côté de lui.
-table_niveau_modele <- function() {
+table_niveau_modele <- function(description = NULL) {
   data.frame(
     valeur = c(0, 1, 2),
     niveau = c("producteur", "ser", "grande_region"),
-    sens = c("variables du producteur, pas de mod\u00e8le ajust\u00e9",
+    sens = c(if (is.null(description)) "variables du producteur, pas de mod\u00e8le ajust\u00e9" else
+               paste0("aucun mod\u00e8le ajust\u00e9 : ", description),
              "mod\u00e8le ajust\u00e9 sur la SER",
              paste0("grande r\u00e9gion requise (trop peu de placettes par type) ; la bascule n'est ",
                     "pas \u00e9crite, c'est le mod\u00e8le de la SER qui a servi")),

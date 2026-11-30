@@ -1,0 +1,548 @@
+{
+ "_avertissement": "Clé GÉNÉRIQUE NATIONALE, calibrée sur aucune SER : elle applique les définitions de l'IFN à des mesures LiDAR, sans typologie locale. Toute carte qui l'emploie porte « non calibré pour la SER <code> ». Chaque seuil cite sa page de IGN, Résultats d'inventaire forestier, méthodologie 2023 (octobre 2023) (docs/referentiels/ifn-structure-composition.md). Aucun seuil de capital, aucun nom de type hors IFN. Trois des cinq modalités de structure de l'IFN (futaie régulière basse, autre peuplement régulier bas, structure verticale irrégulière) n'ont pas de seuil chiffré dans la méthodologie : elles ne sont pas produites (ADR 0018).",
+ "national": {
+  "graine": 0,
+  "predicteurs": [],
+  "variables_milieu": [
+   "altitude",
+   "pente",
+   "expo_sin",
+   "expo_cos",
+   "position_topo"
+  ],
+  "variables_cibles": [],
+  "lissage_fenetre": 1,
+  "grappe_cote_m": 70.7,
+  "placettes_min_par_type": 30,
+  "transition_demi_largeur_m": 500,
+  "structure_ifn": {
+   "source": "IGN, Résultats d'inventaire forestier, méthodologie 2023 (octobre 2023)",
+   "hauteur_reference": {
+    "nombre_plus_hauts_arbres": 10,
+    "rapport_exclusion": 0.6666666666666666,
+    "page": 28,
+    "texte": "hauteur moyenne des 10 plus hauts arbres en excluant les arbres de hauteur inférieure aux 2/3 de l'arbre le plus haut"
+   },
+   "strate_haute": {
+    "rapport_hauteur_reference": 0.6666666666666666,
+    "page": 28,
+    "texte": "arbres dont la hauteur est supérieure aux 2/3 de la hauteur de référence"
+   },
+   "strate_basse": {
+    "hauteur_min_m": 2,
+    "page": 28,
+    "texte": "arbres et arbustes, à partir de 2 mètres de hauteur"
+   },
+   "sous_etage": {
+    "couvert_relatif": 0.25,
+    "page": 28,
+    "texte": "avec sous-étage : couvert relatif supérieur à 25 % ; sans sous-étage : inférieur à 25 %"
+   },
+   "foret_fermee": {
+    "couvert_absolu_min": 0.4,
+    "pages": [
+     10,
+     28
+    ],
+    "texte": "forêt fermée : taux de couvert absolu supérieur à 40 % (p. 28), au moins égal à 40 % (p. 10)"
+   },
+   "modalites": [
+    {
+     "code": "futaie_reguliere_basse",
+     "page": 28,
+     "produite": false,
+     "raison": "définie par l'origine des tiges (franc pied) et un stade jeune, sans seuil de hauteur : non vu par le LiDAR",
+     "rangee_dans": "non distinguée : rangée selon son sous-étage dans le type …-SANS (sous-étage < 25 %) ou …-AVEC (sous-étage ≥ 25 %), sans traitement particulier"
+    },
+    {
+     "code": "autre_peuplement_regulier_bas",
+     "page": 28,
+     "produite": false,
+     "raison": "définie par l'origine des tiges (rejet) : non vu par le LiDAR",
+     "rangee_dans": "non distinguée : rangée selon son sous-étage dans le type …-SANS (sous-étage < 25 %) ou …-AVEC (sous-étage ≥ 25 %), sans traitement particulier"
+    },
+    {
+     "code": "structure_verticale_irreguliere",
+     "page": 28,
+     "produite": false,
+     "raison": "aucun seuil chiffré de régularité dans la méthodologie",
+     "rangee_dans": "non distinguée : rangée selon son sous-étage dans le type …-SANS (sous-étage < 25 %) ou …-AVEC (sous-étage ≥ 25 %), sans traitement particulier"
+    },
+    {
+     "code": "reguliere_haute_avec_sous_etage",
+     "page": 28,
+     "produite": true,
+     "regroupee_avec": "types …-AVEC (partagés avec les modalités non produites quand leur sous-étage est ≥ 25 %)"
+    },
+    {
+     "code": "reguliere_haute_sans_sous_etage",
+     "page": 28,
+     "produite": true,
+     "regroupee_avec": "types …-SANS (partagés avec les modalités non produites quand leur sous-étage est < 25 %)"
+    }
+   ],
+   "foret_ouverte": {
+    "couvert_absolu_min": 0.1,
+    "couvert_absolu_max": 0.4,
+    "pages": [
+     10,
+     28
+    ],
+    "texte": "couverture boisée ouverte : couvert absolu d'au moins 10 % et inférieur à 40 % (p. 10) ; modalité « structure de boisement ouvert » (p. 28)"
+   },
+   "sans_structure": {
+    "couvert_absolu_max": 0.1,
+    "page": 28,
+    "texte": "terrains momentanément déboisés : « pas de structure » (p. 28) ; couvert < 10 % : pas de forêt ouverte (p. 10). Aucun type, drapeau sans_structure"
+   }
+  },
+  "composition": {
+   "source": "IGN, Résultats d'inventaire forestier, méthodologie 2023 (octobre 2023)",
+   "page": 32,
+   "part_min": 0.75,
+   "texte": "feuillu si les feuillus ont un taux de couvert libre relatif d'au moins 75 % ; conifère si les conifères, au moins 75 % ; sinon feuillus et conifères (mixte)",
+   "classes": {
+    "feuillu": "Peuplement feuillu",
+    "conifere": "Peuplement conifère",
+    "mixte": "Peuplement de feuillus et conifères"
+   },
+   "origine_des_donnees": "BD Forêt V2 de l'IGN (postes tfv_g11), WFS data.geopf.fr, couche LANDCOVER.FORESTINVENTORY.V2:formation_vegetale",
+   "code_variable": {
+    "0": "non classée (aucune classe dans la BD Forêt)",
+    "1": "feuillu",
+    "2": "conifère",
+    "3": "mixte"
+   },
+   "regle_du_type_combine": "Le type d'un pixel croise la composition (p. 32) et la structure (p. 10, 28) : 3 compositions × 3 structures = 9 types ; un pixel de composition non classée garde la structure seule (3 types NC-…). Décision de Pascal, 2026-11-29."
+  },
+  "cle": {
+   "marge_entre_deux": 0.15,
+   "souplesse": {
+    "couvert_absolu": 0,
+    "sous_etage_rel": 0,
+    "composition_code": 0
+   },
+   "types": [
+    {
+     "code": "FEU-FO",
+     "libelle": "Feuillu, forêt ouverte",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.1,
+       "max": 0.4
+      }
+     ],
+     "source": "composition (IFN p. 32) : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+    },
+    {
+     "code": "FEU-SANS",
+     "libelle": "Feuillu, forêt fermée, sans sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ],
+     "source": "composition (IFN p. 32) : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+    },
+    {
+     "code": "FEU-AVEC",
+     "libelle": "Feuillu, forêt fermée, avec sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ],
+     "source": "composition (IFN p. 32) : feuillus ≥ 75 % du couvert libre relatif ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+    },
+    {
+     "code": "CON-FO",
+     "libelle": "Conifère, forêt ouverte",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.1,
+       "max": 0.4
+      }
+     ],
+     "source": "composition (IFN p. 32) : conifères ≥ 75 % ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+    },
+    {
+     "code": "CON-SANS",
+     "libelle": "Conifère, forêt fermée, sans sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ],
+     "source": "composition (IFN p. 32) : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+    },
+    {
+     "code": "CON-AVEC",
+     "libelle": "Conifère, forêt fermée, avec sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ],
+     "source": "composition (IFN p. 32) : conifères ≥ 75 % ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+    },
+    {
+     "code": "MIX-FO",
+     "libelle": "Mixte (feuillus et conifères), forêt ouverte",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 3,
+       "max": 4
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.1,
+       "max": 0.4
+      }
+     ],
+     "source": "composition (IFN p. 32) : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+    },
+    {
+     "code": "MIX-SANS",
+     "libelle": "Mixte (feuillus et conifères), forêt fermée, sans sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 3,
+       "max": 4
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ],
+     "source": "composition (IFN p. 32) : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+    },
+    {
+     "code": "MIX-AVEC",
+     "libelle": "Mixte (feuillus et conifères), forêt fermée, avec sous-étage",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 3,
+       "max": 4
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ],
+     "source": "composition (IFN p. 32) : ni feuillus ni conifères à 75 % ; p. 32 ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+    },
+    {
+     "code": "NC-FO",
+     "libelle": "Composition non classée, forêt ouverte (composition non classée : structure seule)",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.1,
+       "max": 0.4
+      }
+     ],
+     "source": "composition : poste sans composition de la BD Forêt V2 (descriptif de contenu, janvier 2016, p. 9 et 13) : structure seule ; structure : couvert absolu de 10 % à 40 % (p. 10), « structure de boisement ouvert » (p. 28)"
+    },
+    {
+     "code": "NC-SANS",
+     "libelle": "Composition non classée, forêt fermée, sans sous-étage (composition non classée : structure seule)",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "max": 0.25
+      }
+     ],
+     "source": "composition : poste sans composition de la BD Forêt V2 (descriptif de contenu, janvier 2016, p. 9 et 13) : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage < 25 % (p. 28)"
+    },
+    {
+     "code": "NC-AVEC",
+     "libelle": "Composition non classée, forêt fermée, avec sous-étage (composition non classée : structure seule)",
+     "conditions": [
+      {
+       "variable": "composition_code",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "variable": "couvert_absolu",
+       "min": 0.4
+      },
+      {
+       "variable": "sous_etage_rel",
+       "min": 0.25
+      }
+     ],
+     "source": "composition : poste sans composition de la BD Forêt V2 (descriptif de contenu, janvier 2016, p. 9 et 13) : structure seule ; structure : couvert absolu ≥ 40 % (p. 10), sous-étage ≥ 25 % (p. 28)"
+    }
+   ]
+  },
+  "origine_parametres_hors_ifn": {
+   "note": "Ces paramètres sont ceux de la chaîne, pas de l'IFN ; aucun ne définit un type de la clé générique.",
+   "marge_entre_deux": "paramètre de la chaîne (clé floue, config/exemple.json) ; sans effet ici : souplesse nulle",
+   "souplesse": "0 : seuils durs, comme l'IFN",
+   "lissage_fenetre": "1 : pas de lissage (les seuils IFN sont des seuils de pixel)",
+   "grappe_cote_m / placettes_min_par_type / transition_demi_largeur_m / graine": "paramètres de la chaîne (validation, bande de transition), inutilisés ici",
+   "variables_milieu": "relief de calculer_relief() : entrée du prototype de hauteur potentielle (ADR 0009), attribut seulement ; aucune variable n'est citée par la clé"
+  },
+  "licence": "Seuils de la méthodologie IFN 2023 : © IGN 2023, reproduction autorisée à des fins non commerciales (p. 2 du document), ce n'est pas la Licence Ouverte. BD Forêt V2 : licence non vérifiée.",
+  "diametre_indicatif": {
+   "titre": "classe de diamètre estimée de l'arbre dominant, indicative, non validée",
+   "avertissement": "Ce n'est PAS la répartition PB/BM/GB du peuplement : arbres dominants seuls, diamètre estimé par relation hauteur-diamètre ; les petits bois sous couvert restent invisibles. La limite BM/GB est très incertaine. Ne change pas le type de peuplement.",
+   "relation": {
+    "source": "Fortin M., Van Couwenberghe R., Perez V., Piedallu C. (2019), Annals of Forest Science 76:1, doi:10.1007/s13595-018-0784-9, équations 1 et 2 (p. 5) : h = 1,3 + A·ln(D+1) + B·ln²(D+1), IFN 2005-2015, 44 essences",
+    "coefficients": "bibliothèque lerfobforesttools (CWFC-CCFB), commit 1875a4acc6694f62d7b1411c7f7c94cf3713e1b2, LGPL-3.0 ; copie dans inst/extdata/hd_fortin2019/",
+    "diametre_min_cm": 7.5,
+    "diametre_max_cm": 150,
+    "effet_aleatoire_placette": 0
+   },
+   "bornes_cm": {
+    "feuillus": {
+     "pb_min": 17.5,
+     "bm_min": 27.5,
+     "gb_min": 47.5
+    },
+    "resineux": {
+     "pb_min": 17.5,
+     "bm_min": 27.5,
+     "gb_min": 42.5
+    },
+    "sous_pb": "non classé (diamètre < 17,5 cm : hors capital PB, BM, GB)",
+    "source": "CRPF Bourgogne et AFI, Mozziconacci et Vanstaevel (2006), Le traitement irrégulier des chênaies de Bourgogne, glossaire « Catégories de diamètre », p. 61 ; fiches CNPF et FORESPIR EFOROWN 13.d et 13.e (17,5 / 27,5 / 47,5 feuillus, 42,5 résineux) ; décision de Pascal du 2026-11-30. Ce ne sont pas les catégories de l'IFN (7,5 / 22,5 / 47,5 / 67,5, méthodologie 2023 p. 23)."
+   },
+   "essences_substitution": {
+    "note": "Essence de la BD Forêt V2 (attribut essence) vers essence du modèle ; à défaut, l'essence par défaut de la composition. Choix de substitution : hypothèse, pas une mesure.",
+    "Chênes décidus": "Quercus petraea",
+    "Hêtre": "Fagus sylvatica",
+    "Feuillus": "Quercus petraea",
+    "Pin sylvestre": "Pinus sylvestris",
+    "Pin laricio, pin noir": "Pinus nigra",
+    "Pins mélangés": "Pinus sylvestris",
+    "Conifères": "Pinus sylvestris",
+    "Mixte": "Quercus petraea"
+   },
+   "essence_par_composition": {
+    "feuillu": "Quercus petraea",
+    "mixte": "Quercus petraea",
+    "conifere": "Pinus sylvestris"
+   },
+   "groupe_de_bornes": {
+    "feuillu": "feuillus",
+    "mixte": "feuillus",
+    "conifere": "resineux"
+   },
+   "covariables": {
+    "indice_social": {
+     "valeur": 1.3,
+     "note": "arbre dominant : D/Dg > 1 ; valeur de l'exemple « arbre dominant » du rapport de l'acquéreur (§ 2.6), hypothèse non mesurée"
+    },
+    "coupe": {
+     "valeur": 0,
+     "note": "pas de coupe récente supposée (hypothèse)"
+    },
+    "par_essence": {
+     "note": "surface terrière moyenne des placettes (G, m²/ha) prise pour G des autres arbres, et pente moyenne (%), du tableau 2 de Fortin et al. (2019), p. 4 ; hypothèses, pas des mesures de Couchey",
+     "Quercus petraea": {
+      "G_autres": 25.7,
+      "pente": 14
+     },
+     "Fagus sylvatica": {
+      "G_autres": 28.8,
+      "pente": 26
+     },
+     "Pinus sylvestris": {
+      "G_autres": 25.9,
+      "pente": 25
+     },
+     "Pinus nigra": {
+      "G_autres": 23.1,
+      "pente": 30
+     }
+    },
+    "climat": {
+     "fichier": "hd_fortin2019/climat_points_bourgogne.csv",
+     "note": "température et précipitations de mars à septembre, 1961-1990 (Piedallu et al. 2013) : point du fichier de la bibliothèque le plus proche du centre de l'AOI, lu et non supposé",
+     "distance_max_km": 100
+    }
+   }
+  },
+  "hauteur_potentielle": {
+   "statut": "prototype, non validée (ADR 0009, méthode A) ; simple attribut du type générique (ADR 0008), ne change pas le type",
+   "couvert_min": 0.7,
+   "hauteur_min_m": 15,
+   "incertitude_relative_max": 0.2,
+   "quantile_enveloppe": 0.9,
+   "origine": "valeurs provisoires du prototype de la chaîne (adultes fermés : couvert ≥ 0,7 et hauteur ≥ 15 m, ADR 0009, contexte), pas de l'IFN ; critère d'erreur par SER (ADR 0009) : non fixé pour C20",
+   "variables_milieu": "relief seul (altitude, pente, exposition en sinus et cosinus, position topographique), calculé par calculer_relief() sur le MNT du LiDAR HD ; ni climat ni sol"
+  }
+ },
+ "ser": {
+  "A11": {},
+  "A12": {},
+  "A13": {},
+  "A21": {},
+  "A22": {},
+  "A30": {},
+  "B10": {},
+  "B21": {},
+  "B22": {},
+  "B23": {},
+  "B31": {},
+  "B32": {},
+  "B33": {},
+  "B41": {},
+  "B42": {},
+  "B43": {},
+  "B44": {},
+  "B51": {},
+  "B52": {},
+  "B53": {},
+  "B61": {},
+  "B62": {},
+  "B70": {},
+  "B81": {},
+  "B82": {},
+  "B91": {},
+  "B92": {},
+  "C11": {},
+  "C12": {},
+  "C20": {},
+  "C30": {},
+  "C41": {},
+  "C42": {},
+  "C51": {},
+  "C52": {},
+  "D11": {},
+  "D12": {},
+  "E10": {},
+  "E20": {},
+  "F11": {},
+  "F12": {},
+  "F13": {},
+  "F14": {},
+  "F15": {},
+  "F21": {},
+  "F22": {},
+  "F23": {},
+  "F30": {},
+  "F40": {},
+  "F51": {},
+  "F52": {},
+  "G11": {},
+  "G12": {},
+  "G13": {},
+  "G21": {},
+  "G22": {},
+  "G23": {},
+  "G30": {},
+  "G41": {},
+  "G42": {},
+  "G50": {},
+  "G60": {},
+  "G70": {},
+  "G80": {},
+  "G90": {},
+  "H10": {},
+  "H21": {},
+  "H22": {},
+  "H30": {},
+  "H41": {},
+  "H42": {},
+  "I11": {},
+  "I12": {},
+  "I13": {},
+  "I21": {},
+  "I22": {},
+  "J10": {},
+  "J21": {},
+  "J22": {},
+  "J23": {},
+  "J24": {},
+  "J30": {},
+  "J40": {},
+  "K11": {},
+  "K12": {},
+  "K13": {},
+  "L1": {},
+  "L2": {},
+  "L3": {},
+  "L4": {},
+  "L5": {}
+ }
+}

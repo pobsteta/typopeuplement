@@ -9,10 +9,12 @@ cibles_rapport(
   sortie = "sorties/rapport",
   modele = modele_rapport(),
   titre_aoi = if (is.null(aoi)) "Démonstration (jeu synthétique)" else "AOI",
-  etiquette_types = if (is.null(aoi)) "Type (clé d'exemple, pas une typologie)" else
+  etiquette_types = if (is.null(aoi)) "Type (clé d'exemple, pas une typologie)" else if
+    (!isTRUE(calibre)) "Type générique national (structure IFN), non calibré" else
     "Type GSM (H10)",
   configuration = NULL,
-  ser = "H10"
+  ser = "H10",
+  calibre = TRUE
 )
 }
 \arguments{
@@ -22,7 +24,7 @@ cibles_rapport(
 
 \item{modele}{Chemin du modèle \code{.qmd}.}
 
-\item{titre_aoi, etiquette_types, configuration, ser}{Voir \code{\link[=rendre_rapport]{rendre_rapport()}}.}
+\item{titre_aoi, etiquette_types, configuration, ser, calibre}{Voir \code{\link[=rendre_rapport]{rendre_rapport()}}.}
 }
 \value{
 Une liste de cibles.

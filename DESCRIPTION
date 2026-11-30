@@ -32,6 +32,7 @@ Imports:
 Suggests:
     knitr,
     lasR,
+    lidR,
     nemeton,
     pkgdown,
     quarto,

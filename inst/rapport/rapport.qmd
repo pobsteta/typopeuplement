@@ -26,6 +26,8 @@ execute:
 # (`params$dossier`) et les tables ecrites par tables_rapport() (`params$tables`) ; il ne
 # depend pas du paquet et ne calcule rien de nouveau. Rasters en Lambert-93 (EPSG:2154),
 # x = est, y = nord, en metres. Une carte par figure : le titre et les axes ne se chevauchent pas.
+options(OutDec = ",")  # une seule notation décimale : la virgule
+pc <- function(x) paste0(formatC(100 * x, format = "f", digits = 1, decimal.mark = ","), " %")
 dossier <- params$dossier
 tables <- params$tables
 demo <- isTRUE(params$demo)
@@ -97,9 +99,81 @@ for (id in legendes) {
 for (id in legendes) {
   cat("\n**", titre_legende(id), " : part des pixels par type**\n\n", sep = "")
   p <- lire(paste0("parts_", id, ".csv"))
-  p$part <- sprintf("%.1f %%", 100 * p$part)
+  p$part <- pc(p$part)
+  if ("ha" %in% names(p)) p$ha <- formatC(p$ha, format = "f", digits = 1, decimal.mark = ",")
+  names(p)[names(p) == "ha"] <- "surface (ha)"
   print(tab(p))
   cat("\n")
+}
+```
+
+## Classe de diamètre indicative (non validée)
+
+```{r}
+#| results: asis
+if (file.exists(file.path(dossier, "classe_diametre.tif"))) {
+  cat("> **Indicatif, non validé : classe de diamètre estimée de l'arbre dominant.** Arbres dominants seuls, diamètre estimé par une relation hauteur-diamètre (Fortin et al. 2019, IFN) inversée à partir de la hauteur de référence LiDAR. **Ce n'est pas la répartition PB/BM/GB du peuplement** : les petits bois sous couvert restent invisibles. La limite BM/GB est très incertaine. Cette couche ne change pas le type de peuplement ; l'appartenance à la classe n'est pas calibrée (ce n'est pas une probabilité). Ses hypothèses sont dans la fiche de validation.\n")
+} else cat("Pas de couche de classe de diamètre dans ces livrables.\n")
+```
+
+```{r}
+#| label: carte-classe-diametre
+#| fig-height: 5.5
+#| fig-width: 8
+f <- file.path(dossier, "classe_diametre.tif")
+if (file.exists(f)) {
+  cd <- terra::rast(f)
+  cl <- cd[["classe"]]
+  levels(cl) <- data.frame(valeur = 0:3, classe = c("non classé", "PB", "BM", "GB"))
+  carte(cl, "Classe de diamètre estimée de l'arbre dominant (indicatif, non validé)",
+        col = c("grey80", "khaki", "darkolivegreen3", "darkgreen"))
+  carte(cd[["appartenance_classe"]], "Appartenance à la classe (non calibrée, pas une probabilité ; plafonne vers 0,6 pour PB, classe étroite)",
+        range = c(0, 1), col = grDevices::hcl.colors(50, "YlGnBu"))
+}
+```
+
+```{r}
+fs <- file.path(dossier, "surface_classe_diametre.csv")
+if (file.exists(fs)) {
+  sf_ <- utils::read.csv(fs, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+  sf_$part <- pc(sf_$part)
+  sf_$ha <- formatC(sf_$ha, format = "f", digits = 1, decimal.mark = ",")
+  names(sf_) <- c("Classe", "Libellé", "Pixels", "Surface (ha)", "Part des pixels de forêt avec composition (non classés compris)")
+  tab(sf_)
+}
+```
+
+## Hauteur potentielle (prototype, non validée)
+
+```{r}
+#| results: asis
+fh <- file.path(dossier, "hauteur_potentielle.tif")
+if (file.exists(fh)) {
+  cat("> **Prototype ADR 0009, non validé : hauteur potentielle.** Simple attribut du type générique : elle ne change pas le type. Apprise sur les adultes fermés repérés par le seul LiDAR (risque de circularité), à partir du relief seul. Le critère d'erreur de l'ADR 0009 n'est pas fixé pour cette SER : la couche n'est pas livrée comme hauteur potentielle validée. Relief : MNT du LiDAR HD de l'IGN (0,5 m, classe sol, service WMS-Raster data.geopf.fr/wms-r), Licence Ouverte 2.0 (Etalab) d'après des pages tierces, non confirmée sur la page officielle de l'IGN.\n")
+} else cat("Pas de hauteur potentielle dans ces livrables (le milieu n'a pas été fourni).\n")
+```
+
+```{r}
+#| label: cartes-hauteur-potentielle
+#| fig-height: 5.5
+#| fig-width: 8
+if (file.exists(fh)) {
+  hp <- terra::rast(fh)
+  carte(hp[["h_pot"]], "Hauteur potentielle, prototype ADR 0009, non validée (m)", col = grDevices::hcl.colors(50, "YlGn", rev = TRUE))
+  carte(hp[["h_pot_sd"]], "Incertitude de la hauteur potentielle (m), prototype", col = grDevices::hcl.colors(50, "YlOrRd", rev = TRUE))
+}
+```
+
+```{r}
+fr <- file.path(dossier, "hauteur_potentielle.csv")
+if (file.exists(fr)) {
+  hr <- utils::read.csv(fr, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+  g <- function(m) hr$valeur[hr$mesure == m]
+  tt <- data.frame(Mesure = c("RMSE de la validation croisée par blocs (m)", "h_pot, minimum (m)", "h_pot, 25 % (m)", "h_pot, médiane (m)",
+                              "h_pot, 75 % (m)", "h_pot, maximum (m)", "Pixels de forêt sans h_pot", "Pixels de forêt « hauteur potentielle incertaine »"),
+                   Valeur = c(formatC(c(g("rmse_cv_m"), g("h_pot_q0"), g("h_pot_q25"), g("h_pot_q50"), g("h_pot_q75"), g("h_pot_q100")), format = "f", digits = 2, decimal.mark = ","),
+                              pc(g("part_h_pot_vide")), pc(g("part_hp_incertaine"))))
+  tab(tt)
 }
 ```
 
@@ -113,7 +187,8 @@ d'appartenance du pixel au type retenu ; elle n'est pas calibrée.
 #| fig-height: 5.5
 #| fig-width: 8
 t1 <- terra::rast(file.path(dossier, "types.tif"))
-if ("proba" %in% names(t1)) carte(t1[["proba"]], "Appartenance au type retenu (non calibrée)", range = c(0, 1))
+nm_app <- intersect(c("appartenance", "proba"), names(t1))[1]
+if (!is.na(nm_app)) carte(t1[[nm_app]], "Appartenance au type retenu (non calibrée)", range = c(0, 1))
 dr <- lire("drapeaux.csv")
 if (!is.null(dr) && nrow(dr) > 0) for (k in seq_len(nrow(dr))) {
   couche <- dr$couche[k]
@@ -134,14 +209,23 @@ if (!is.null(dr) && nrow(dr) > 0) for (k in seq_len(nrow(dr))) {
 
 ```{r}
 if (!is.null(dr)) {
-  dr$part <- sprintf("%.1f %%", 100 * dr$part)
+  dr$part <- pc(dr$part)
   tab(dr[, c("drapeau", "pixels", "part")], col.names = c("Drapeau", "Pixels", "Part des pixels (médiane pour la part des retours)"))
 }
 ```
 
 ## Fiche de validation
 
-> **Ces chiffres ne sont pas une validation indépendante** : ils viennent de placettes de calibration ou de placettes synthétiques.
+```{r}
+#| results: asis
+f0 <- file.path(dossier, "fiche_validation.md")
+sans_placette <- file.exists(f0) && any(grepl("pas de validation", readLines(f0, encoding = "UTF-8", warn = FALSE)))
+if (sans_placette) {
+  cat("> **Aucune validation** : il n'y a pas de placettes. Seul un contrôle de cohérence est donné, quand il existe ; la carte est produite, non validée.\n")
+} else {
+  cat("> **Ces chiffres ne sont pas une validation indépendante** : ils viennent de placettes de calibration ou de placettes synthétiques.\n")
+}
+```
 
 ```{r}
 #| results: asis

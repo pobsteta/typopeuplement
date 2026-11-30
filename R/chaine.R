@@ -134,8 +134,9 @@ resume_resultat <- function(res) {
   if (identical(res$niveau_modele, "producteur")) {
     types_ok <- !is.na(c$type)
     return(c(
-      sprintf("SER %s : %d pixels, dont %d typ\u00e9s (variables du producteur, pas de validation)",
-              f$ser, nrow(c), sum(types_ok)),
+      sprintf("SER %s : %d pixels, dont %d typ\u00e9s (%s, pas de validation)",
+              f$ser, nrow(c), sum(types_ok),
+              if (is.null(f$description_chaine)) "variables du producteur" else f$description_chaine),
       sprintf("  pixels entre deux types : %s", fmt_pourcent(mean(c$entre_deux[types_ok]))),
       sprintf("  pixels non pr\u00e9comptables : %s", fmt_pourcent(mean(c$non_precomptable))),
       sprintf("  hauteur potentielle incertaine : %s", fmt_pourcent(mean(c$hp_incertaine))),
@@ -626,13 +627,29 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
     }
   }
 
+  # Couches de l'ONF absentes (chaîne sans ONF, mission 019) : chacune est dite.
+  absentes_onf <- attr(variables, "couches_absentes")
+  sans_onf <- !is.null(absentes_onf) && nrow(absentes_onf) > 0
+  masque_foret <- "hors_foret" %in% names(variables)
+  chaine_ifn <- !is.null(attr(variables, "description_chaine"))
+  if (sans_onf) declarations <- c(declarations, declarations_sans_onf(absentes_onf, masque_foret, chaine_ifn))
+  declarations <- c(declarations, as.character(attr(variables, "declarations")))
+
   non_prec <- if ("non_precomptable" %in% names(variables)) {
     as.logical(variables$non_precomptable) %in% TRUE
   } else rep(FALSE, n)
+  # Pixels sans type pour une autre raison que le précomptage (hors forêt, sans LiDAR, sans
+  # structure) : ils ont chacun leur drapeau, distinct de non_precomptable.
+  drapeaux_extra <- intersect(c("hors_foret", "sans_lidar", "sans_structure", "pres_du_seuil", "couverture_partielle"),
+                              names(variables))
+  non_prec_drapeau <- non_prec
+  for (f in intersect(c("hors_foret", "sans_lidar", "sans_structure"), drapeaux_extra)) {
+    non_prec <- non_prec | (as.logical(variables[[f]]) %in% TRUE)
+  }
   pb_absente <- if ("part_pb_absente" %in% names(variables)) {
     as.logical(variables$part_pb_absente) %in% TRUE
   } else if ("part_pb" %in% names(variables)) is.na(variables$part_pb) else rep(TRUE, n)
-  if (any(pb_absente)) {
+  if (any(pb_absente) && !chaine_ifn) {
     declarations <- c(declarations, paste0(
       "part_pb absente du jeu : ses conditions sont neutralis\u00e9es (drapeau part_pb_absente)."))
   }
@@ -693,8 +710,13 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
       variables[[mhp$famille]]
     } else NULL, mhp$facteur)
   }
+  # Chaîne IFN : pas d'extrapolation de la hauteur potentielle hors forêt (pixels sans type).
+  if (chaine_ifn && !is.null(milieu)) {
+    hp[non_prec, intersect(c("h_pot", "h_pot_sd", "rapport_h", "hpot", "sd_arbres"), names(hp))] <- NA_real_
+    hp$hp_incertaine[non_prec] <- NA
+  }
   if (is.null(milieu)) {
-    declarations <- c(declarations, paste0(
+    if (!chaine_ifn) declarations <- c(declarations, paste0(
       "Hauteur potentielle vide et signal\u00e9e partout (milieu non fourni) : ",
       "rapport_h neutralis\u00e9 dans la cl\u00e9."))
   } else if (is.null(mhp)) {
@@ -786,14 +808,19 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
       data.frame(x = variables$x, y = variables$y)
     } else NULL
     gardees <- intersect(c("G", "part_resineux", "part_pb", "part_bm", "part_gb", "N", "h_dom",
-                           "couvert", "famille", "typo_etage"), names(variables))
+                           "couvert", "famille", "typo_etage", "couvert_absolu", "sous_etage_rel",
+                           "composition", "composition_code", "tfv_g11", "essence", "ouverte_bdforet"), names(variables))
     morceaux <- list(data.frame(i = variables$i, j = variables$j), xy, tout,
                      as.data.frame(variables)[, gardees, drop = FALSE],
                      hp[, c("h_pot", "hpot", "h_pot_sd", "rapport_h", "hp_incertaine", "sd_arbres")],
                      couverts,
                      estimees,
-                     data.frame(non_precomptable = non_prec, part_pb_absente = pb_absente,
+                     data.frame(non_precomptable = non_prec_drapeau, part_pb_absente = pb_absente,
                                 gb_interim = gb_interim & !non_prec),
+                     if (sans_onf) data.frame(sans_onf = rep(TRUE, n)),
+                     if (length(drapeaux_extra) > 0) {
+                       as.data.frame(lapply(variables[drapeaux_extra], function(v) as.logical(v) %in% TRUE))
+                     },
                      p_cols)
     out <- do.call(cbind, morceaux[!vapply(morceaux, is.null, logical(1))])
     rownames(out) <- NULL
@@ -816,6 +843,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
     placette = NULL,
     grappe = NULL,
     niveau_modele = "producteur",
+    description_chaine = attr(variables, "description_chaine"),
     controle = controle,
     declarations = declarations
   )
@@ -854,4 +882,22 @@ declarations_repartition <- function(types, hors_cle) {
                                collapse = " ; "), "."))
   }
   out
+}
+
+# Déclarations de la fiche pour les couches de l'ONF absentes : une phrase par couche.
+declarations_sans_onf <- function(absentes, masque_foret = FALSE, chaine_ifn = FALSE) {
+  if (chaine_ifn) {
+    # La clé générique ne cite aucune variable de l'ONF : on dit seulement d'où viennent h_dom et couvert.
+    return(c("Aucune couche de l'ONF n'est utilis\u00e9e (drapeau sans_onf) : la hauteur et le couvert viennent du nuage de points LiDAR HD ; la cl\u00e9 g\u00e9n\u00e9rique ne cite aucune variable de l'ONF.",
+             sprintf("Couche ONF remplac\u00e9e : %s (%s), par %s.", absentes$fichier[!is.na(absentes$remplacement)],
+                     absentes$variable[!is.na(absentes$remplacement)], absentes$remplacement[!is.na(absentes$remplacement)])))
+  }
+  lignes <- ifelse(is.na(absentes$remplacement),
+                   sprintf("Couche ONF absente : %s (%s), rien ne la remplace ; ses conditions sont neutralis\u00e9es.",
+                           absentes$fichier, absentes$variable),
+                   sprintf("Couche ONF absente : %s (%s), remplac\u00e9e par %s.",
+                           absentes$fichier, absentes$variable, absentes$remplacement))
+  c("Cha\u00eene sans rasters de l'ONF (drapeau sans_onf) : aucune variable du producteur.", lignes,
+    if (masque_foret) character(0) else
+      "Pas de masque forestier : tout pixel mesur\u00e9 est typ\u00e9, for\u00eat ou non (BD For\u00eat non branch\u00e9e).")
 }

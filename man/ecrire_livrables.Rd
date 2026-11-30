@@ -24,6 +24,8 @@ Le chemin du dossier, invisible.
 \item \code{types.tif} : \code{type} (valeur entière, voir la table de correspondance : un groupe de
 types, quand une variable manque, a sa propre valeur), \code{proba}, \code{type_second},
 \code{entre_deux} (0 ou 1) ;
+\item \code{composition.tif} (si la carte porte \code{composition}) : 1 feuillu, 2 conifère, 3 mixte, avec
+\code{correspondance_composition.csv} ;
 \item \code{variables.tif} : \code{G}, \code{part_resineux}, \code{part_pb}, \code{part_bm}, \code{part_gb}, \code{N} (si
 lue), \code{h_dom}, \code{h_pot}, \code{hpot} (h_pot sans l'enveloppe, mode « variables fournies »),
 \code{h_pot_sd}, \code{rapport_h}, les couverts des strates \verb{c1_<ref>} à \verb{c4_<ref>} s'ils
@@ -32,7 +34,9 @@ ont été fournis, et \code{densite_houppiers} (tiges/ha) si les houppiers ont s
 variables du producteur, 1 : SER, 2 : grande région \emph{requise} — la bascule vers le
 modèle de grande région n'est pas encore écrite, c'est le modèle de la SER qui a
 servi) ; en mode « variables fournies », aussi \code{non_precomptable}, \code{part_pb_absente}
-et \code{gb_interim} (0 ou 1), et \code{part_retours_sous_s1} (de 0 à 1 : part des retours
+\code{gb_interim} (0 ou 1) et, quand la chaîne les porte : \code{sans_onf} (les couches de l'ONF
+manquent, voir \code{\link[=variables_sans_onf]{variables_sans_onf()}}), \code{hors_foret}, \code{sans_lidar}, \code{sans_structure} et
+\code{pres_du_seuil} (voir \code{\link[=variables_structure_ifn]{variables_structure_ifn()}}), et \code{part_retours_sous_s1} (de 0 à 1 : part des retours
 du pixel qui passent sous la strate 1 et servent aux strates 2 à 4, estimées ; vide
 sans comptes de retours) quand le couvert des strates a été calculé par la chaîne ;
 \item \code{fiche_validation.md} ; \code{carte_types.csv} (la carte, une ligne par pixel) ;
