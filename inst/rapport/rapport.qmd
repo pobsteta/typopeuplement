@@ -143,6 +143,40 @@ if (file.exists(fs)) {
 }
 ```
 
+## Hauteur potentielle (prototype, non validée)
+
+```{r}
+#| results: asis
+fh <- file.path(dossier, "hauteur_potentielle.tif")
+if (file.exists(fh)) {
+  cat("> **Prototype ADR 0009, non validé : hauteur potentielle.** Simple attribut du type générique : elle ne change pas le type. Apprise sur les adultes fermés repérés par le seul LiDAR (risque de circularité), à partir du relief seul. Le critère d'erreur de l'ADR 0009 n'est pas fixé pour cette SER : la couche n'est pas livrée comme hauteur potentielle validée.\n")
+} else cat("Pas de hauteur potentielle dans ces livrables (le milieu n'a pas été fourni).\n")
+```
+
+```{r}
+#| label: cartes-hauteur-potentielle
+#| fig-height: 5.5
+#| fig-width: 8
+if (file.exists(fh)) {
+  hp <- terra::rast(fh)
+  carte(hp[["h_pot"]], "Hauteur potentielle, prototype ADR 0009, non validée (m)", col = grDevices::hcl.colors(50, "YlGn", rev = TRUE))
+  carte(hp[["h_pot_sd"]], "Incertitude de la hauteur potentielle (m), prototype", col = grDevices::hcl.colors(50, "YlOrRd", rev = TRUE))
+}
+```
+
+```{r}
+fr <- file.path(dossier, "hauteur_potentielle.csv")
+if (file.exists(fr)) {
+  hr <- utils::read.csv(fr, fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+  g <- function(m) hr$valeur[hr$mesure == m]
+  tt <- data.frame(Mesure = c("RMSE de la validation croisée par blocs (m)", "h_pot, minimum (m)", "h_pot, 25 % (m)", "h_pot, médiane (m)",
+                              "h_pot, 75 % (m)", "h_pot, maximum (m)", "Pixels de forêt sans h_pot", "Pixels de forêt « hauteur potentielle incertaine »"),
+                   Valeur = c(formatC(c(g("rmse_cv_m"), g("h_pot_q0"), g("h_pot_q25"), g("h_pot_q50"), g("h_pot_q75"), g("h_pot_q100")), format = "f", digits = 2, decimal.mark = ","),
+                              pc(g("part_h_pot_vide")), pc(g("part_hp_incertaine"))))
+  tab(tt)
+}
+```
+
 ## Couche de confiance
 
 Chaque carte porte sa couche de confiance. L'**appartenance** est le degré

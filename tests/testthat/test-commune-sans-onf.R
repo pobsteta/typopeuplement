@@ -485,6 +485,20 @@ lecteur_complet <- function(url, couche, cql_filter = NULL, bbox = NULL) {
   lecteur_local(url, couche, cql_filter, bbox)
 }
 
+
+# Telechargement factice : un MNT synthetique (pente reguliere) pour url_mnt, un fichier texte sinon.
+tel_dem <- function(d, dossier, champ) {
+  f <- file.path(tempdir(), paste0("faux_", champ, if (champ == "url_mnt") ".tif" else ""))
+  if (champ == "url_mnt") {
+    b <- sf::st_bbox(d)
+    r <- terra::rast(xmin = b[["xmin"]], xmax = b[["xmax"]], ymin = b[["ymin"]], ymax = b[["ymax"]], resolution = 20, crs = "EPSG:2154")
+    xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
+    terra::values(r) <- 300 + 0.05 * (xy[, 1] - b[["xmin"]]) + 0.03 * (xy[, 2] - b[["ymin"]]) + 15 * sin(xy[, 1] / 300)
+    terra::writeRaster(r, f, overwrite = TRUE)
+  } else writeLines("x", f)
+  f
+}
+
 test_that("carte_commune() de bout en bout avec des lecteurs injectes, cache indexe par les reglages", {
   sortie <- file.path(tempdir(), "carte_commune_test")
   unlink(sortie, recursive = TRUE)
@@ -499,7 +513,7 @@ test_that("carte_commune() de bout en bout avec des lecteurs injectes, cache ind
     g$lo <- 1L; g$hi <- 0L
     g
   }
-  tel <- function(d, dossier, champ) { f <- file.path(tempdir(), paste0("faux_", champ)); writeLines("x", f); f }
+  tel <- tel_dem
   r <- carte_commune("21200", sortie, rapport = FALSE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
   expect_equal(appels, 1L)
   expect_true(all(file.exists(file.path(r$livrables, c("types.tif", "confiance.tif", "variables.tif", "composition.tif", "fiche_validation.md")))))
@@ -542,11 +556,11 @@ test_that("rapport non calibre : titre, fiche et phrases vraies pour la chaine I
     g <- expand.grid(cx = as.integer(seq(floor(b[["xmin"]]), ceiling(b[["xmax"]]), by = 2)), cy = as.integer(seq(floor(b[["ymin"]]), ceiling(b[["ymax"]]), by = 4)))
     g$zmax <- 20; g$lo <- 1L; g$hi <- 0L; g
   }
-  tel <- function(d, dossier, champ) { f <- file.path(tempdir(), paste0("faux_", champ)); writeLines("x", f); f }
+  tel <- tel_dem
   r <- carte_commune("21200", sortie, rapport = TRUE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
   html <- paste(readLines(r$rapport, encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_match(html, "<title>[^<]*non calibr\u00e9 pour la SER C20")
-  for (faux in c("H0 du jeu ONF", "placettes de calibration", "viennent du producteur", "Niveau : producteur", "variables mod\u00e9lis\u00e9es", "diam\u00e8tre, couvert, hauteur", "GSM (H10)", "Hauteur potentielle incertaine", "Couche ONF absente", "part_pb absente"))
+  for (faux in c("H0 du jeu ONF", "placettes de calibration", "viennent du producteur", "Niveau : producteur", "variables mod\u00e9lis\u00e9es", "diam\u00e8tre, couvert, hauteur", "GSM (H10)", "Couche ONF absente", "part_pb absente"))
     expect_false(grepl(faux, html, fixed = TRUE), info = faux)
   expect_match(html, "hauteur de r\u00e9f\u00e9rence", ignore.case = TRUE)
   expect_match(html, "structure IFN")
@@ -569,4 +583,41 @@ test_that("controle de coherence : forêt ouverte de la BD Foret contre les type
   ct <- controle_foret_ouverte(carte)
   expect_equal(ct$n, 5L)
   expect_equal(ct$accord, 4 / 5)  # accords : FEU-FO/ouverte, FEU-SANS/fermee, MIX-AVEC/fermee, CON-FO/ouverte ; desaccord : FEU-FO/fermee
+})
+
+test_that("hauteur potentielle : milieu fourni, h_pot renseignee sur la foret, types inchanges, prototype dit", {
+  b <- sf::st_bbox(lecteur_local("x", "ADMINEXPRESS"))
+  cx0 <- floor((b[["xmin"]] + b[["xmax"]]) / 2); cy0 <- floor((b[["ymin"]] + b[["ymax"]]) / 2)
+  cellules <- function(npl, mnt, bas_m = 2, classes = c(2L, 3L, 4L, 5L)) {
+    # Fenetre pleine de 800 m x 800 m, hauteur croissant doucement vers l'est : des adultes fermes.
+    g <- expand.grid(cx = as.integer(cx0 + 0:799), cy = as.integer(cy0 + 0:799))
+    g$zmax <- 17 + 8 * (g$cx - cx0) / 800
+    g$lo <- 1L; g$hi <- 0L; g
+  }
+  s1 <- file.path(tempdir(), "hp_avec"); s0 <- file.path(tempdir(), "hp_sans")
+  unlink(c(s1, s0), recursive = TRUE)
+  avec <- carte_commune("21200", s1, rapport = FALSE, lire = lecteur_complet, telecharger = tel_dem, lire_cellules = cellules)
+  sans <- carte_commune("21200", s0, rapport = FALSE, lire = lecteur_complet, telecharger = tel_dem, lire_cellules = cellules, milieu = FALSE)
+  ca <- avec$resultat$carte; cs <- sans$resultat$carte
+  foret <- !is.na(ca$type)
+  expect_gt(sum(foret), 200)
+  expect_true(all(!is.na(ca$h_pot[foret & !is.na(ca$h_dom)])))
+  expect_true(all(is.na(cs$h_pot)))
+  expect_true(all(cs$hp_incertaine))
+  expect_false(all(ca$hp_incertaine[foret]))
+  # h_pot est un attribut : les types ne changent pas, ni les surfaces.
+  expect_identical(ca$type, cs$type)
+  expect_equal(avec$surfaces$ha, sans$surfaces$ha)
+  # Sorties : variables.tif et carte_types.csv portent h_pot ; couche titree « prototype ».
+  v <- terra::rast(file.path(avec$livrables, "variables.tif"))
+  expect_true(all(c("h_pot", "h_pot_sd", "rapport_h") %in% names(v)))
+  expect_gt(terra::global(v[["h_pot"]], "notNA")[[1]], 200)
+  expect_true(all(c("h_pot", "h_pot_sd", "rapport_h") %in% names(utils::read.csv(file.path(avec$livrables, "carte_types.csv"), nrows = 2))))
+  hp <- terra::rast(file.path(avec$livrables, "hauteur_potentielle.tif"))
+  expect_match(unname(terra::metags(hp)[["TITRE"]]), "prototype ADR 0009, non valid\u00e9e")
+  expect_true(file.exists(file.path(avec$livrables, "hauteur_potentielle.csv")))
+  expect_false(file.exists(file.path(sans$livrables, "hauteur_potentielle.tif")))
+  fiche <- readLines(file.path(avec$livrables, "fiche_validation.md"), encoding = "UTF-8")
+  for (m in c("PROTOTYPE, NON VALID", "circularit", "crit\u00e8re non fix\u00e9 pour C20", "ecart_courbes_station", "RMSE de validation crois\u00e9e"))
+    expect_true(any(grepl(m, fiche)), info = m)
 })

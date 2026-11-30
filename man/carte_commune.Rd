@@ -17,7 +17,8 @@ carte_commune(
   marge_seuil = 0.02,
   telecharger = function(d, dossier, champ) telecharger_mnh_lidar_hd(d, dossier, champ =
     champ),
-  lire_cellules = cellules_dalle_lidar
+  lire_cellules = cellules_dalle_lidar,
+  milieu = TRUE
 )
 }
 \arguments{
@@ -43,6 +44,10 @@ sont alors \code{sans_lidar}).}
 
 \item{telecharger, lire_cellules}{Fonctions injectables (essais sans réseau ni nuage) :
 \verb{function(dalle, dossier, champ)} rend le chemin du fichier ; \verb{function(npl, mnt, bas_m, classes)} rend les cellules.}
+
+\item{milieu}{\code{TRUE} (défaut) : relief de la commune (\code{\link[=mnt_lidar_hd]{mnt_lidar_hd()}}, \code{\link[=calculer_relief]{calculer_relief()}},
+\code{\link[=milieu_pixels]{milieu_pixels()}}) donné à la chaîne, qui renseigne la hauteur potentielle \code{h_pot} (attribut, prototype
+ADR 0009, non validé ; ne change pas le type). \code{FALSE} : \code{h_pot} vide, \code{hp_incertaine} partout.}
 }
 \value{
 Liste : \code{aoi}, \code{resultat}, \code{livrables}, \code{rapport} (chemin ou \code{NULL}), \code{surfaces}

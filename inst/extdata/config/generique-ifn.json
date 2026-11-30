@@ -5,7 +5,10 @@
   "predicteurs": [],
   "variables_milieu": [
    "altitude",
-   "pente"
+   "pente",
+   "expo_sin",
+   "expo_cos",
+   "position_topo"
   ],
   "variables_cibles": [],
   "lissage_fenetre": 1,
@@ -356,7 +359,7 @@
    "souplesse": "0 : seuils durs, comme l'IFN",
    "lissage_fenetre": "1 : pas de lissage (les seuils IFN sont des seuils de pixel)",
    "grappe_cote_m / placettes_min_par_type / transition_demi_largeur_m / graine": "paramètres de la chaîne (validation, bande de transition), inutilisés ici",
-   "variables_milieu": "unique entrée de la hauteur potentielle, non utilisée par cette clé"
+   "variables_milieu": "relief de calculer_relief() : entrée du prototype de hauteur potentielle (ADR 0009), attribut seulement ; aucune variable n'est citée par la clé"
   },
   "licence": "Seuils de la méthodologie IFN 2023 : © IGN 2023, reproduction autorisée à des fins non commerciales (p. 2 du document), ce n'est pas la Licence Ouverte. BD Forêt V2 : licence non vérifiée.",
   "diametre_indicatif": {
@@ -438,6 +441,15 @@
      "distance_max_km": 100
     }
    }
+  },
+  "hauteur_potentielle": {
+   "statut": "prototype, non validée (ADR 0009, méthode A) ; simple attribut du type générique (ADR 0008), ne change pas le type",
+   "couvert_min": 0.7,
+   "hauteur_min_m": 15,
+   "incertitude_relative_max": 0.2,
+   "quantile_enveloppe": 0.9,
+   "origine": "valeurs provisoires du prototype de la chaîne (adultes fermés : couvert ≥ 0,7 et hauteur ≥ 15 m, ADR 0009, contexte), pas de l'IFN ; critère d'erreur par SER (ADR 0009) : non fixé pour C20",
+   "variables_milieu": "relief seul (altitude, pente, exposition en sinus et cosinus, position topographique), calculé par calculer_relief() sur le MNT du LiDAR HD ; ni climat ni sol"
   }
  },
  "ser": {

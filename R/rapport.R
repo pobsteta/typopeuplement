@@ -102,7 +102,9 @@ resume_drapeaux <- function(dossier) {
   # Chaîne IFN : les drapeaux propres au gabarit H10 (précomptage, gros bois, part de petits
   # bois, hauteur potentielle) n'ont pas d'objet ici, ils ne sont pas listés.
   if (chaine_ifn(dossier)) {
-    out <- out[!(out$couche %in% c("non_precomptable", "gb_interim", "part_pb_absente", "hp_incertaine")), , drop = FALSE]
+    sans_hp <- !file.exists(file.path(dossier, "hauteur_potentielle.tif"))
+    out <- out[!(out$couche %in% c("non_precomptable", "gb_interim", "part_pb_absente",
+                                   if (sans_hp) "hp_incertaine")), , drop = FALSE]
   }
   out
 }
@@ -172,6 +174,12 @@ etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
                    "Moyenne des 10 plus hautes cellules de 1 m du nuage LiDAR HD : approche de la hauteur de r\u00e9f\u00e9rence de l'IFN, pas mesur\u00e9e arbre par arbre.")
     else ligne("Hauteur potentielle", prov,
           "Mod\u00e8le appris sur les adultes ferm\u00e9s ; H0 du jeu ONF non calibr\u00e9e (fiche ONF, p. 2).")))
+  if (ifn && file.exists(file.path(dossier, "hauteur_potentielle.tif"))) {
+    lignes <- c(lignes, list(ligne(
+      "Hauteur potentielle", prov,
+      paste0("Prototype, non valid\u00e9e (ADR 0009, m\u00e9thode A) : apprise sur les adultes rep\u00e9r\u00e9s par le seul LiDAR (risque de circularit\u00e9), ",
+             "relief seul, crit\u00e8re non fix\u00e9 pour la SER ; attribut du type g\u00e9n\u00e9rique, elle ne change pas le type."))))
+  }
   if (sans_placette) {
     lignes <- c(lignes, list(ligne(
       "Pr\u00e9cision et kappa", nv,
@@ -220,7 +228,7 @@ limites_rapport <- function(dossier, demo = FALSE, configuration = NULL, ser = "
   if (!is.na(h)) lim <- c(lim, paste0("Hors cl\u00e9 : ", pct(h), " des pixels ne correspondent \u00e0 aucun type de la cl\u00e9."))
   e <- part("entre_deux")
   if (!is.na(e)) lim <- c(lim, paste0("Entre deux types : ", pct(e), " des pixels, o\u00f9 le second type est presque aussi plausible que le premier."))
-  hp <- if (chaine_ifn(dossier)) NA_real_ else part("hp_incertaine")
+  hp <- if (chaine_ifn(dossier) && !file.exists(file.path(dossier, "hauteur_potentielle.tif"))) NA_real_ else part("hp_incertaine")
   if (!is.na(hp)) lim <- c(lim, paste0("Hauteur potentielle incertaine sur ", pct(hp), " des pixels : les types qui en d\u00e9pendent y sont moins s\u00fbrs."))
   for (lg in seq_len(nrow(leg <- legendes_livrables(dossier, etiquette_types)))) {
     p <- parts_types(leg$raster[lg], leg$table[lg])
