@@ -96,7 +96,7 @@ t_fo <- empiler(lapply(seq_len(nrow(fo)), function(k) {
   r <- rattacher(fo$espece[k])
   attendu <- c(feuillu = "feuillus", conifere = "resineux")[[fo$groupe[k]]]
   if (!identical(r$groupe, attendu)) stop("groupe incohérent pour ", fo$espece[k])
-  rem <- r$remarque
+  rem <- r$remarque[!is.na(r$remarque)]
   if (fo$nom_java[k] == "PIN_NOIR_D_AUTRICHE") rem <- paste(c(rem, "le code de la biblioth\u00e8que dit pin noir d'Autriche (subsp. nigra), son nom latin est l'esp\u00e8ce : rattach\u00e9 au rang esp\u00e8ce, comme la source"), collapse = " ; ")
   if (fo$nom_java[k] == "PEUPLIER_CULTIVE") rem <- paste(c(rem, "peupliers cultivés de la bibliothèque : genre Populus, pas une espèce"), collapse = " ; ")
   list(code_source = fo$nom_java[k], libelle_source = fo$espece[k], cd_ref = r$cd_ref, nom_latin = r$nom_latin,
@@ -113,19 +113,21 @@ stopifnot(nrow(sc) == 128L)
 SRC_PSDRF <- "PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)"
 # Codes sans nom latin, absents ou en double : traités un par un ; groupe lu dans l'abréviation
 # française, PROVISOIRE (aucune table du jeu ne le dit) ; aucun cd_ref attribué.
+NOTICE_P8 <- "notice PSDRF du 22/02/2012, p. 8 (§ 4.6 : « si l’identification semble impossible, noter R.D ou F.D ou IND »)"
 MANUELS <- list(
-  "F.D" = list(groupe = "feuillus", rem = "provisoire : sans nom latin dans la table ; lu « feuillu divers » (abréviation), groupe seulement, pas de cd_ref"),
-  "R.D" = list(groupe = "resineux", rem = "provisoire : sans nom latin dans la table ; lu « résineux divers » (abréviation), groupe seulement, pas de cd_ref"),
+  "F.D" = list(groupe = "feuillus", rem = paste0("provisoire : sans nom latin dans la table ; code d'essence non identifiée de la ", NOTICE_P8, " ; lu « feuillu divers » (abréviation), groupe seulement, pas de cd_ref")),
+  "R.D" = list(groupe = "resineux", rem = paste0("provisoire : sans nom latin dans la table ; code d'essence non identifiée de la ", NOTICE_P8, " ; lu « résineux divers » (abréviation), groupe seulement, pas de cd_ref")),
   "FRU" = list(groupe = "feuillus", rem = "provisoire : sans nom latin dans la table ; lu « fruitier » (abréviation), plusieurs genres possibles, groupe seulement, pas de cd_ref"),
   "SAP" = list(groupe = "resineux", rem = "provisoire : sans nom latin dans la table ; lu « sapin » (abréviation) ; si c'est bien le sapin, TAXREF v18 donne NOM_VERN « Sapin » au genre Abies (CD_REF 188665) : proposition à vérifier, pas de cd_ref"),
-  "IND" = list(groupe = NA_character_, rem = "sans nom latin dans la table ; lu « indéterminé » : ni groupe ni cd_ref"),
+  "IND" = list(groupe = NA_character_, rem = paste0("sans nom latin dans la table ; code d'essence non identifiée de la ", NOTICE_P8, " : ni groupe ni cd_ref")),
   "COR" = list(groupe = "feuillus", rem = "provisoire : code en double dans la table (Sorbus domestica, puis Cornus sp) : pas de cd_ref ; les deux sont des feuillus, le groupe n'en dépend pas"),
   "CORM" = list(groupe = "feuillus", rem = "provisoire : absent de SpeciesCode.csv (présent dans Trees.csv) ; lu « cormier » (abréviation) ; TAXREF v18 donne NOM_VERN « Cormier » à Cormus domestica (CD_REF 92488) : proposition à vérifier, pas de cd_ref"),
   "Het" = list(groupe = "feuillus", rem = "provisoire : absent de SpeciesCode.csv (présent dans Trees.csv) ; lu comme le code HET en minuscules (Fagus sylvatica, CD_REF 97947) : proposition à vérifier, pas de cd_ref"))
 codes <- unique(sc$Species)
 t_ps <- empiler(c(lapply(codes, function(cd) {
   noms <- sc$SpName[sc$Species == cd]
-  lib <- paste(ifelse(is.na(noms), "NA", noms), collapse = " | ")
+  # Libellé absent de la table (NA) : un vrai NA, pas la chaîne « NA ».
+  lib <- if (all(is.na(noms))) NA_character_ else paste(noms[!is.na(noms)], collapse = " | ")
   if (cd %in% names(MANUELS)) {
     mm <- MANUELS[[cd]]
     return(list(code_source = cd, libelle_source = lib, cd_ref = NA_character_, nom_latin = NA_character_,
@@ -149,7 +151,7 @@ if (!identical(ancien, t_ps$groupe[avec_nom])) stop("groupe TAXREF différent du
 # « essences feuillues (y compris peuplier) », p. 10), nom latin d'un taxon unique (sinon NA).
 # Le rattachement d'un nom vernaculaire est contrôlé : le vernaculaire du descriptif doit figurer
 # dans NOM_VERN de la ligne TAXREF retenue.
-P <- "IGN, BD Forêt V2, descriptif de contenu, janvier 2016"
+P <- "IGN, BD Forêt V2, descriptif de contenu, édition de janvier 2016 (pages à revérifier : PDF de l'IGN inaccessible le 2026-11-30)"
 bdf <- list(
   c("FF0", "Forêt fermée sans couvert arboré", "NR", NA, NA, "p. 9 et 15"),
   c("FF1-00", "Forêt fermée de feuillus purs en îlots", "Feuillus", "feuillus", NA, "p. 9 et 15"),
@@ -163,7 +165,7 @@ bdf <- list(
   c("FF2-00", "Forêt fermée de conifères purs en îlots", "Conifères", "resineux", NA, "p. 10 et 15"),
   c("FF2-51-51", "Forêt fermée de pin maritime pur", "Pin maritime", "resineux", "Pinus pinaster", "p. 10 et 15"),
   c("FF2-52-52", "Forêt fermée de pin sylvestre pur", "Pin sylvestre", "resineux", "Pinus sylvestris", "p. 10 et 15"),
-  c("FF2G53-53", "Forêt fermée de pin laricio ou pin noir pur", "Pin laricio, pin noir", "resineux", "Pinus nigra", "p. 10 et 15"),
+  c("FF2G53-53", "Forêt fermée de pin laricio ou pin noir pur", "Pin laricio, pin noir", "resineux", NA, "p. 10 et 15"),
   c("FF2-57-57", "Forêt fermée de pin d’Alep pur", "Pin d'Alep", "resineux", "Pinus halepensis", "p. 10 et 15"),
   c("FF2G58-58", "Forêt fermée de pin à crochets ou pin cembro pur", "Pin à crochets, pin cembro", "resineux", NA, "p. 10 et 15"),
   c("FF2-81-81", "Forêt fermée d’un autre pin pur", "Pin autre", "resineux", NA, "p. 11 et 15"),
@@ -184,7 +186,7 @@ bdf <- list(
   c("LA4", "Lande", "NC", NA, NA, "p. 12 et 16"),
   c("LA6", "Formation herbacée", "NC", NA, NA, "p. 12 et 16"))
 VERN <- c("FF1-09-09" = "Hêtre", "FF1-10-10" = "Châtaignier", "FF1-14-14" = "Robinier",
-          "FF2-51-51" = "Pin maritime", "FF2-52-52" = "Pin sylvestre", "FF2G53-53" = "Pin noir",
+          "FF2-51-51" = "Pin maritime", "FF2-52-52" = "Pin sylvestre",
           "FF2-57-57" = "Pin d'Alep", "FF2-63-63" = "Mélèze", "FF2-64-64" = "Douglas", "FP" = "Peuplier")
 REM_BDF <- c(
   "FF1G01-01" = "regroupement de plusieurs espèces (chênes pédonculé, pubescent, sessile, rouge…, p. 9) : pas de cd_ref",
@@ -193,7 +195,7 @@ REM_BDF <- c(
   "FF1-00-00" = "mélange : groupe seulement, pas de cd_ref",
   "FF1-00" = "îlots, essence non recherchée (p. 9) : groupe seulement, pas de cd_ref",
   "FF2-00" = "îlots, essence non recherchée (p. 10) : groupe seulement, pas de cd_ref",
-  "FF2G53-53" = "rang espèce : le poste regroupe pin laricio et pin noir (p. 10), sous-espèces laricio (138841) et nigra (138843) de Pinus nigra dans TAXREF v18",
+  "FF2G53-53" = "regroupement de peuplements purs ou mélangés de pin laricio et de pin noir (p. 10 ; sous-espèces laricio 138841 et nigra 138843 de Pinus nigra dans TAXREF v18) : groupe seulement, pas de cd_ref ; essence du modèle par substitution (generique-ifn.json)",
   "FF2G58-58" = "deux espèces (Pinus uncinata, Pinus cembra, p. 10) : pas de cd_ref",
   "FF2-81-81" = "un pin non recherché (p. 11) : pas de cd_ref",
   "FF2-80-80" = "mélange : groupe seulement, pas de cd_ref",

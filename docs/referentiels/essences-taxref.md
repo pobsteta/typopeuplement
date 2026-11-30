@@ -6,7 +6,7 @@
 - **Version figée :** TAXREF **v18** (MNHN/PatriNat, 2025), la même que sylvostation (`config.yml` : `taxref_version: "18"`) ; bloc `essences` de `inst/extdata/config/generique-ifn.json` (URL, MD5).
 - **Fichiers produits :** `inst/extdata/essences/` : extrait TAXREF (134 lignes) et trois tables de correspondance, BD Forêt V2 (32 postes `CODE_TFV`), PSDRF (129 codes), Fortin et al. 2019 (44 essences). Script : `inst/scripts/essences-taxref.R`.
 
-Les règles de rattachement, la liste des rattachements provisoires, les sources (pages du descriptif de la BD Forêt V2 : p. 9 à 12, 14, 15 et 16) et les licences sont dans `inst/extdata/essences/LISEZ-MOI.md`, qui accompagne les fichiers (un lien plutôt qu'une copie).
+Les règles de rattachement, la liste des rattachements provisoires, les sources (pages du descriptif de la BD Forêt V2, édition de janvier 2016 : p. 9 à 12, 14, 15 et 16 ; **pages à revérifier**, PDF de l'IGN inaccessible le 2026-11-30, édition en ligne de février 2014 révisée en novembre 2018) et les licences sont dans `inst/extdata/essences/LISEZ-MOI.md`, qui accompagne les fichiers (un lien plutôt qu'une copie).
 
 ## Chaîne de correspondance
 

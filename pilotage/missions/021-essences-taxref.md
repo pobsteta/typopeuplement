@@ -50,7 +50,7 @@ Par `dev`, le 2026-11-30, branche `travail-021`.
 
 | Table | Lignes | Avec `cd_ref` | Provisoires |
 |---|---|---|---|
-| BD Forêt V2 (postes `CODE_TFV`, descriptif p. 9-12, 14-16) | 32 | 10 | 0 (vernaculaires contrôlés contre `NOM_VERN` de TAXREF) |
+| BD Forêt V2 (postes `CODE_TFV`, descriptif p. 9-12, 14-16, pages à revérifier) | 32 | 9 | 0 (vernaculaires contrôlés contre `NOM_VERN` de TAXREF) |
 | PSDRF (`SpeciesCode.csv` + `CORM`, `Het`) | 129 | 121 | 17 : 10 noms corrigés (cd_ref proposé), 7 codes sans `cd_ref` (`F.D`, `R.D`, `FRU`, `SAP`, `COR`, `CORM`, `Het`) ; `IND` sans groupe |
 | Fortin 2019 / lerfob | 44 | 44 | 0 |
 
@@ -61,7 +61,16 @@ Par `dev`, le 2026-11-30, branche `travail-021`.
 - Sous `LC_ALL=C` : valeurs des rasters, `carte_types.csv`, pixels et hectares par type et par classe identiques. Mais le rendu Quarto du rapport échoue, des accents sortent en `<U+00E9>` dans les CSV de libellés et la fiche, et `surface_par_type.csv` est trié autrement. **Ce n'est pas dû à la mission** : `main` (1b27eda) sous `C` donne exactement les mêmes fichiers et la même erreur. Défaut préexistant, hors périmètre, à ouvrir en mission.
 - PSDRF complet (238 719 tiges) sous les deux locales : groupe de chaque tige et surface terrière par classe identiques à `main`.
 
-**Tests.** `.claude/test-command` : sous `C.UTF-8`, 249 tests R, 0 échec, 7 sautés, avec terra 1.7.65 et 1.9.60 ; pytest 17 réussis. Sous `LC_ALL=C` : les tests de la mission (tables, `essence_hd`, `lire_psdrf`, dont les tests de locale) passent ; 6 tests échouent, tous **préexistants** et échouant aussi sur `main` sous `C` (libellés accentués des déclarations et du rapport : `classe indicative…`, `parts de types…`, `rendu…`, `pipeline…`, `etiquette…`, `lancer_demo…`) ; sur `main`, l'ancien test `essence_hd : accents…` échouait aussi sous `C`, il est remplacé. `pkgdown::check_pkgdown()` : aucun problème.
+**Tests.** `.claude/test-command` : sous `C.UTF-8`, 249 tests R, 0 échec, 7 sautés, avec terra 1.7.65 et 1.9.60 ; pytest 17 réussis. Sous `LC_ALL=C` (terra 1.7.65) : les tests de la mission passent (tables, `essence_hd`, `lire_psdrf`, `classer_bdforet`, dont les tests de locale) ; **12 tests échouent, tous préexistants**, qui échouent aussi sur `main` (1b27eda) sous `C` (libellés accentués des sorties, de la fiche et du rapport) :
+- `test-commune-sans-onf.R` : « titre « non calibré pour la SER » … », « carte générique : composition et drapeaux… », « rapport non calibré… (quarto) », « hauteur potentielle : milieu fourni… » ;
+- `test-dev-houppiers.R` : « houppiers : entrées refusées » ;
+- `test-dev-strates-chaine.R` : « strates : un point du terrain tombe dans le bon pixel… » ;
+- `test-diametre-indicatif.R` : « classe indicative : probabilité, hors forêt exclu… » ;
+- `test-rapport.R` : « parts de types… », « rendu : le rapport de démonstration… », « pipeline : le rapport se refait… », « étiquette : la démonstration ne dit jamais GSM… » ;
+- `test-typer-peuplements.R` : « lancer_demo : chaîne sur données synthétiques… ».
+
+Sur `main`, un 13e échouait aussi sous `C` (« essence_hd : accents, casse et encodage… ») ; il est remplacé par les tests par code, qui passent. `pkgdown::check_pkgdown()` : aucun problème.
 
 **Reste.** Vérification un à un des 17 rattachements PSDRF provisoires par le relecteur ; licence de TAXREF à confirmer ; défaut des sorties texte sous `LC_ALL=C` (préexistant).
 
+**Reprise après relecture (2026-11-30).** M1 : `FF2G53-53` (pin laricio ou pin noir) devient un regroupement, groupe seulement, sans `cd_ref` (9 postes avec `cd_ref` au lieu de 10) ; substitution `"FF2G53-53": "113683"` (Pinus nigra) ajoutée dans `generique-ifn.json`, source : ADR 0019 et descriptif p. 10 ; Couchey sous `C.UTF-8` toujours identique à `couchey-reel7`. Mineurs : remarques sans « NA ; » ; `libelle_source` vide en vrai NA (PSDRF) ; BOM écrit `\ufeff` ; compte des tests sous `C` corrigé (12, listés) ; descriptif de la BD Forêt : pages à revérifier, écart d'édition noté ; avertissement de `classer_bdforet()` sans colonne `code_tfv`, avec test ; notice PSDRF p. 8 citée pour `F.D`, `R.D`, `IND`.

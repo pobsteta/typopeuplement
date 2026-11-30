@@ -34,8 +34,10 @@ test_that("tables : une ligne par code, colonnes attendues, cd_ref et noms tires
 test_that("BD Foret V2 : 32 postes du descriptif, melanges et regroupements sans cd_ref", {
   t <- table_essences("bdforet_v2")
   cd <- stats::setNames(t$cd_ref, t$code_source)
-  expect_equal(unname(cd[c("FF1-09-09", "FF2-52-52", "FF2G53-53", "FF2-63-63")]), c("97947", "113703", "113683", "923853"))
-  sans <- c("FF1G01-01", "FF1G06-06", "FF1-49-49", "FF1-00-00", "FF2-80-80", "FF2G58-58", "FF2G61-61",
+  expect_equal(unname(cd[c("FF1-09-09", "FF2-52-52", "FF2-63-63")]), c("97947", "113703", "923853"))
+  expect_equal(sum(!is.na(cd)), 9L)
+  # Regroupement pin laricio ou pin noir : groupe seulement (relecture de la mission 021).
+  sans <- c("FF2G53-53", "FF1G01-01", "FF1G06-06", "FF1-49-49", "FF1-00-00", "FF2-80-80", "FF2G58-58", "FF2G61-61",
             "FF31", "FF32", "FO1", "FO2", "FO3", "FF0", "LA6")
   expect_true(all(is.na(cd[sans])))
   g <- stats::setNames(t$groupe, t$code_source)
@@ -50,6 +52,10 @@ test_that("PSDRF : codes sans nom latin, absents ou en double traites un par un,
   expect_true(all(is.na(s$cd_ref)))
   expect_equal(s$groupe, c("feuillus", "resineux", "feuillus", "resineux", NA, "feuillus", "feuillus", "feuillus"))
   expect_true(all(grepl("^provisoire", s$remarque[s$code_source != "IND"])))
+  # Libellé absent : un vrai NA ; codes non identifiés cités dans la notice PSDRF, p. 8.
+  expect_true(all(is.na(s$libelle_source[s$code_source %in% c("F.D", "R.D", "FRU", "SAP", "IND", "CORM", "Het")])))
+  expect_true(all(grepl("notice PSDRF du 22/02/2012, p. 8", s$remarque[s$code_source %in% c("F.D", "R.D", "IND")], fixed = TRUE)))
+  expect_false(any(grepl("^NA ; ", c(t$remarque, table_essences("fortin2019")$remarque))))
   # Noms de la source corriges avant rattachement : provisoires, un par un.
   corr <- t[grepl("^provisoire : nom de la source corrig", t$remarque), ]
   expect_setequal(corr$code_source, c("AIL", "CHX", "CHZ", "NOI", "PEX", "P.Z", "P.L", "P.O", "ROB", "SAC"))

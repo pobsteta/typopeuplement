@@ -13,7 +13,8 @@ classer_bdforet(x, y, bdforet)
 }
 \value{
 data.frame : \code{foret}, \code{composition}, \code{ouverte_bdforet}, \code{tfv_g11}, \code{essence} (libellé,
-affichage seulement), \code{code_tfv} (code du poste, \code{NA} si la couche n'a pas la colonne).
+affichage seulement), \code{code_tfv} (code du poste ; si la couche n'a pas la colonne : \code{NA} et un
+avertissement).
 }
 \description{
 Pour chaque point (centre de pixel), la formation végétale qui le contient :

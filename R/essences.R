@@ -16,7 +16,7 @@ lire_csv_octets <- function(fichier, encodage = "UTF-8", ...) {
   octets <- readBin(fichier, "raw", file.size(fichier))
   texte <- iconv(rawToChar(octets), from = encodage, to = "UTF-8")
   if (is.na(texte)) arreter(sprintf("%s : octets invalides pour l'encodage %s", basename(fichier), encodage))
-  texte <- sub("^﻿", "", texte)
+  texte <- sub("^\ufeff", "", texte)
   lignes <- strsplit(texte, "\r?\n")[[1]]
   lignes <- lignes[nzchar(trimws(lignes))]
   out <- utils::read.csv(text = enc2utf8(lignes), stringsAsFactors = FALSE, encoding = "UTF-8", ...)
