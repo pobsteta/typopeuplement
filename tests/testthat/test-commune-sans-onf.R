@@ -283,11 +283,18 @@ test_that("composition et masque forestier d'apres la BD Foret V2", {
   carre <- function(x0) sf::st_polygon(list(rbind(c(x0, 0), c(x0 + 100, 0), c(x0 + 100, 100), c(x0, 100), c(x0, 0))))
   noms <- c("Forêt fermée feuillus", "Forêt fermée conifères", "Forêt fermée mixte",
             "Forêt ouverte feuillus", "Peupleraie", "Forêt fermée sans couvert arboré")
-  bdf <- sf::st_sf(tfv_g11 = noms, geometry = sf::st_sfc(lapply(100 * (0:5), carre), crs = 2154))
-  cl <- classer_bdforet(x = 100 * (0:6) + 50, y = rep(50, 7), bdf)
+  codes <- c("FF1-00-00", "FF2-00-00", "FF31", "FO1", "FP", "FF0")
+  bdf <- sf::st_sf(tfv_g11 = noms, code_tfv = codes, geometry = sf::st_sfc(lapply(100 * (0:5), carre), crs = 2154))
+  cl <- expect_no_warning(classer_bdforet(x = 100 * (0:6) + 50, y = rep(50, 7), bdf))
+  expect_identical(cl$code_tfv, c(codes, NA))
   expect_identical(cl$composition, c("feuillu", "conifere", "mixte", "feuillu", NA, NA, NA))
   expect_identical(cl$foret, c(TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE))
   expect_identical(cl$ouverte_bdforet, c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE))
+  # Sans colonne code_tfv : codes vides et avertissement qui compte les points en forêt, pas de remplacement muet.
+  bdf$code_tfv <- NULL
+  expect_warning(cl0 <- classer_bdforet(x = 100 * (0:6) + 50, y = rep(50, 7), bdf), "pas de colonne code_tfv ; 5 points")
+  expect_true(all(is.na(cl0$code_tfv)))
+  expect_identical(cl0$composition, cl$composition)
 })
 
 
@@ -305,7 +312,7 @@ test_that("variables IFN : hors foret, sans lidar, sans structure et pres du seu
   zone <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 3, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
   aoi <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 4, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
   # BD Foret sur les pixels 1 a 3 seulement : le 4e est hors foret.
-  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", geometry = zone)
+  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", code_tfv = "FF1-00-00", geometry = zone)
   # Lidar sur les trois premiers pixels : le 4e n'a pas de couvert 0, il n'a pas de LiDAR.
   dalles <- sf::st_sf(url_mnh = "x", geometry = zone)
   st <- structure_test()[1:2, ]
@@ -330,7 +337,7 @@ test_that("variables IFN : hors foret, sans lidar, sans structure et pres du seu
   v2 <- variables_structure_ifn(st2, g, bdf, aoi = aoi, dalles = dalles)
   expect_equal(v2$pres_du_seuil[order(v2$x)][1:3], c(TRUE, TRUE, FALSE))
   # Pas de pres_du_seuil hors foret (meme a 41 % de couvert).
-  bdf_hors <- sf::st_sf(tfv_g11 = "Formation herbac\u00e9e", geometry = zone)
+  bdf_hors <- sf::st_sf(tfv_g11 = "Formation herbac\u00e9e", code_tfv = "LA6", geometry = zone)
   expect_false(any(variables_structure_ifn(st2, g, bdf_hors, aoi = aoi, dalles = dalles)$pres_du_seuil))
   # Couverture partielle : moins de la moitie du pixel vue.
   vp <- variables_structure_ifn(st2, g, bdf, aoi = aoi, dalles = dalles, part_lidar = stats::setNames(c(0.3, 1, 1), 1:3))
@@ -342,7 +349,7 @@ test_that("carte generique : composition et drapeaux dans les livrables, fiche j
   g <- grille_test()
   zone <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 3, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
   aoi <- sf::st_as_sfc(sf::st_bbox(c(xmin = 0, xmax = 26.6 * 4, ymin = 26.6 * 3, ymax = 26.6 * 4), crs = sf::st_crs(2154)))
-  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e mixte", geometry = zone)
+  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e mixte", code_tfv = "FF31", geometry = zone)
   dalles <- sf::st_sf(url_mnh = "x", geometry = zone)
   v <- variables_structure_ifn(structure_test()[2:3, ], g, bdf, aoi = aoi, dalles = dalles,
                                declarations = "AOI factice.")
@@ -442,7 +449,7 @@ test_that("reseau : un refus de lire_wfs_sf est dit, une BD Foret tronquee est r
   expect_erreur(lire_wfs_sf("http://127.0.0.1:9/wfs", "couche", cql_filter = "a=1"), "refus")
   expect_erreur(lire_wfs_sf("http://127.0.0.1:9/wfs", "couche"), "sans filtre")
   a <- aoi_commune("21200", 0, lecteur_local)
-  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", geometry = sf::st_geometry(a))
+  bdf <- sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", code_tfv = "FF1-00-00", geometry = sf::st_geometry(a))
   ok <- lire_bdforet(a, function(url, couche, cql_filter = NULL, bbox = NULL) bdf)
   expect_equal(nrow(ok), 1L)
   tronque <- bdf; attr(tronque, "tronque") <- TRUE
@@ -481,7 +488,7 @@ lecteur_complet <- function(url, couche, cql_filter = NULL, bbox = NULL) {
                      url_npl = "https://exemple.invalide/LHD_FXX_0001_0001_PTS_x.copc.laz", geometry = carre))
   }
   if (grepl("FORESTINVENTORY", couche)) {
-    return(sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", geometry = sf::st_geometry(lecteur_local(url, "ADMINEXPRESS"))))
+    return(sf::st_sf(tfv_g11 = "For\u00eat ferm\u00e9e feuillus", code_tfv = "FF1-00-00", geometry = sf::st_geometry(lecteur_local(url, "ADMINEXPRESS"))))
   }
   lecteur_local(url, couche, cql_filter, bbox)
 }

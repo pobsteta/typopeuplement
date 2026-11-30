@@ -1,0 +1,130 @@
+"code_source","libelle_source","cd_ref","nom_latin","groupe","source","remarque"
+"ALF","Sorbus latifolia","975602","Karpatiosorbus latifolia","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","synonyme TAXREF (CD_NOM 124325) du nom de référence"
+"AIL","Ailantus altissima","80824","Ailanthus altissima","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Ailanthus altissima » avant rattachement, à vérifier"
+"ALB","Sorbus aria","83732","Aria edulis","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","synonyme TAXREF (CD_NOM 124306) du nom de référence"
+"ALT","Sorbus torminalis","975515","Torminalis glaberrima","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","synonyme TAXREF (CD_NOM 124346) du nom de référence"
+"ALI","Sorbus sp","197762","Sorbus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"AME","Amelanchier ovalis","82103","Amelanchier ovalis","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ARB","Arbutus unedo","83481","Arbutus unedo","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"AUBP","Crataegus laevigata","92864","Crataegus laevigata","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"AUBM","Crataegus monogyna","92876","Crataegus monogyna","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"AUBE","Crataegus sp","191232","Crataegus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"AUB","Alnus incana","81570","Alnus incana","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"AUG","Alnus glutinosa","81569","Alnus glutinosa","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"AUV","Alnus viridis","131226","Alnus alnobetula subsp. alnobetula","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","synonyme TAXREF (CD_NOM 81579) du nom de référence"
+"AUL","Alnus sp","939298","Alnus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"BAH","Impatiens glandulifera","103547","Impatiens glandulifera","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"BOP","Betula pubescens","85904","Betula pubescens","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"BOV","Betula pendula","85903","Betula pendula","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"BOU","Betula sp","189857","Betula","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"BOUR","Frangula alnus","98887","Frangula alnus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"BUD","Buddleja sp","190093","Buddleja","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"BUI","Buxus sp","190133","Buxus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"CAM","Lonicera xylosteum","106595","Lonicera xylosteum","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CALO","Calocedrus sp","190229","Calocedrus","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"CEA","Cedrus atlantica","89452","Cedrus atlantica","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CED","Cedrus sp","190425","Cedrus","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"CEG","Prunus padus","116109","Prunus padus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CER","Prunus cerasus","116054","Prunus cerasus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CST","Prunus mahaleb","116096","Prunus mahaleb","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CET","Prunus serotina","116137","Prunus serotina","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHA","Carpinus betulus","89200","Carpinus betulus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHT","Castanea sativa","89304","Castanea sativa","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHC","Quercus cerris","116670","Quercus cerris","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHX","Quercus rosacea","116842","Quercus x rosacea","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Quercus x rosacea » avant rattachement, à vérifier"
+"CHL","Quercus suber","116774","Quercus suber","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHP","Quercus robur","116759","Quercus robur","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHY","Quercus pubescens","116751","Quercus pubescens","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHR","Quercus rubra","116762","Quercus rubra","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHS","Quercus petraea","521658","Quercus petraea","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CHE","Quercus sp","197006","Quercus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"CHZ","Quercus tauza","116754","Quercus pyrenaica","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Quercus toza » avant rattachement, à vérifier ; synonyme TAXREF (CD_NOM 116789) du nom de référence"
+"CHV","Quercus ilex","116704","Quercus ilex","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CIS","Cistus sp","190862","Cistus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"COR","Sorbus domestica | Cornus sp",NA,NA,"feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : code en double dans la table (Sorbus domestica, puis Cornus sp) : pas de cd_ref ; les deux sont des feuillus, le groupe n'en dépend pas"
+"COM","Cornus mas","92497","Cornus mas","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"COS","Cornus sanguinea","92501","Cornus sanguinea","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CYA","Laburnum alpinum","104715","Laburnum alpinum","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"CYC","Laburnum vulgare","104716","Laburnum anagyroides","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","synonyme TAXREF (CD_NOM 104721) du nom de référence"
+"CYT","Laburnum sp","193767","Laburnum","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"DOU","Pseudotsuga menziesii","116216","Pseudotsuga menziesii","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"EGL","Rosa canina","118073","Rosa canina","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"EPC","Picea abies","113432","Picea abies","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ERO","Acer opalus","79770","Acer opalus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ERC","Acer campestre","79734","Acer campestre","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ERM","Acer monspessulanum","79763","Acer monspessulanum","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ERN","Acer negundo","79766","Acer negundo","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ERP","Acer platanoides","79779","Acer platanoides","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ERA","Acer sp","188731","Acer","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"ERS","Acer pseudoplatanus","79783","Acer pseudoplatanus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"IND",NA,NA,NA,NA,"PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","sans nom latin dans la table ; code d'essence non identifiée de la notice PSDRF du 22/02/2012, p. 8 (§ 4.6 : « si l’identification semble impossible, noter R.D ou F.D ou IND ») : ni groupe ni cd_ref"
+"F.D",NA,NA,NA,"feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : sans nom latin dans la table ; code d'essence non identifiée de la notice PSDRF du 22/02/2012, p. 8 (§ 4.6 : « si l’identification semble impossible, noter R.D ou F.D ou IND ») ; lu « feuillu divers » (abréviation), groupe seulement, pas de cd_ref"
+"FRF","Fraxinus ornus","98933","Fraxinus ornus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"FRC","Fraxinus excelsior","98921","Fraxinus excelsior","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"FRO","Fraxinus angustifolia","98910","Fraxinus angustifolia","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"FRE","Fraxinus sp","192622","Fraxinus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"FRU",NA,NA,NA,"feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : sans nom latin dans la table ; lu « fruitier » (abréviation), plusieurs genres possibles, groupe seulement, pas de cd_ref"
+"FUS","Euonymus europaeus","609982","Euonymus europaeus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"GEB","Cytisus scoparius","94164","Cytisus scoparius","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"GEC","Juniperus communis","104397","Juniperus communis","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"GEN","Juniperus sibirica","1039508","Juniperus communis var. saxatilis","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","synonyme TAXREF (CD_NOM 104414) du nom de référence"
+"GRO","Ribes sp","197220","Ribes","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"HET","Fagus sylvatica","97947","Fagus sylvatica","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"HOU","Ilex aquifolium","103514","Ilex aquifolium","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"IF","Taxus baccata","125816","Taxus baccata","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"LIE","Hedera sp","193114","Hedera","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"MAR","Aesculus hippocastanum","80334","Aesculus hippocastanum","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"MEE","Larix decidua","105042","Larix decidua","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"MEL","Larix sp","923853","Larix","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"MER","Prunus avium","116043","Prunus avium","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"NEF","Mespilus germanica","92854","Crataegus germanica","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","synonyme TAXREF (CD_NOM 108421) du nom de référence"
+"NER","Rhamnus alaternus","117526","Rhamnus alaternus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"NEA","Rhamnus alpina","117528","Rhamnus alpina","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"NEP","Rhamnus cathartica","117530","Rhamnus cathartica","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"NOI","Coryllus avellana","92606","Corylus avellana","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Corylus avellana » avant rattachement, à vérifier"
+"NOY","Juglans regia","104076","Juglans regia","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ORC","Ulmus minor","128175","Ulmus minor","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ORT","Ulmus glabra","128169","Ulmus glabra","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"ORM","Ulmus sp","198789","Ulmus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"ORD","Ulmus laevis","128171","Ulmus laevis","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"PEB","Populus alba","115110","Populus alba","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"PEX","Populus ×canescens","115168","Populus x canescens","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Populus x canescens » avant rattachement, à vérifier"
+"PEN","Populus nigra","115145","Populus nigra","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"PEU","Populus sp.","196579","Populus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"TRE","Populus tremula","115156","Populus tremula","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.X","Pinus uncinata","113708","Pinus uncinata","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.C","Pinus cembra","113651","Pinus cembra","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.A","Pinus halepensis","113665","Pinus halepensis","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.Z","Pinus nigra ssp salzmanni","138844","Pinus nigra subsp. salzmannii","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Pinus nigra subsp. salzmannii » avant rattachement, à vérifier"
+"P.L","Pinus nigra ssp laricio","138841","Pinus nigra subsp. laricio","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Pinus nigra subsp. laricio » avant rattachement, à vérifier"
+"P.M","Pinus pinaster","113689","Pinus pinaster","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.MU","Pinus mugo","113682","Pinus mugo","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.O","Pinus nigra ssp nigra","138843","Pinus nigra subsp. nigra","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Pinus nigra subsp. nigra » avant rattachement, à vérifier"
+"P.P","Pinus pinea","113690","Pinus pinea","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.S","Pinus sylvestris","113703","Pinus sylvestris","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"P.W","Pinus strobus","113702","Pinus strobus","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"PIN","Pinus sp","196293","Pinus","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"POI","Pyrus communis","116574","Pyrus communis","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"POM","Malus sylvestris","107217","Malus sylvestris","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"PRU","Prunus spinosa","116142","Prunus spinosa","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"R.D",NA,NA,NA,"resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : sans nom latin dans la table ; code d'essence non identifiée de la notice PSDRF du 22/02/2012, p. 8 (§ 4.6 : « si l’identification semble impossible, noter R.D ou F.D ou IND ») ; lu « résineux divers » (abréviation), groupe seulement, pas de cd_ref"
+"ROB","Robinia pseudacacia","117860","Robinia pseudoacacia","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Robinia pseudoacacia » avant rattachement, à vérifier"
+"RON","Rubus sp","197281","Rubus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"S.P","Abies alba","79319","Abies alba","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"S.V","Abies grandis","79333","Abies grandis","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"S.N","Abies nordmanniana","79345","Abies nordmanniana","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"SAP",NA,NA,NA,"resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : sans nom latin dans la table ; lu « sapin » (abréviation) ; si c'est bien le sapin, TAXREF v18 donne NOM_VERN « Sapin » au genre Abies (CD_REF 188665) : proposition à vérifier, pas de cd_ref"
+"SAB","Salix alba","119915","Salix alba","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"SAC","Salix cinerea ssp. oleifolia","119948","Salix atrocinerea","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","provisoire : nom de la source corrigé en « Salix cinerea subsp. oleifolia » avant rattachement, à vérifier ; synonyme TAXREF (CD_NOM 140447) du nom de référence"
+"SAM","Salix caprea","119977","Salix caprea","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"SAR","Salix atrocinerea","119948","Salix atrocinerea","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"SAU","Salix sp","197334","Salix","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"SOR","Sorbus aucuparia","124308","Sorbus aucuparia","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"SUN","Sambucus nigra","120717","Sambucus nigra","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"SUR","Sambucus sp","445553","Sambucus","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"THU","Thuya sp","198441","Thuja","resineux","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre) ; synonyme TAXREF (CD_NOM 936690) du nom de référence"
+"TIG","Tilia platyphyllos","126650","Tilia platyphyllos","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"TIP","Tilia cordata","126628","Tilia cordata","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)",NA
+"TIL","Tilia sp","198461","Tilia","feuillus","PSDRF_C1_2023, SpeciesCode.csv (Cateau et al. 2024 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)","rang genre (taxon de la source au genre)"
+"CORM",NA,NA,NA,"feuillus","PSDRF_C1_2023, Trees.csv (code absent de SpeciesCode.csv)","provisoire : absent de SpeciesCode.csv (présent dans Trees.csv) ; lu « cormier » (abréviation) ; TAXREF v18 donne NOM_VERN « Cormier » à Cormus domestica (CD_REF 92488) : proposition à vérifier, pas de cd_ref"
+"Het",NA,NA,NA,"feuillus","PSDRF_C1_2023, Trees.csv (code absent de SpeciesCode.csv)","provisoire : absent de SpeciesCode.csv (présent dans Trees.csv) ; lu comme le code HET en minuscules (Fagus sylvatica, CD_REF 97947) : proposition à vérifier, pas de cd_ref"

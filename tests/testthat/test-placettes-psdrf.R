@@ -173,7 +173,9 @@ test_that("lire_psdrf : table des essences en ISO-8859-1 lue en entier, quelle q
   expect_equal(nrow(ps$essences), 6L)
   expect_true(grepl("\u00e9", ps$essences$SpName[ps$essences$Species == "ALF"]))
   expect_equal(ps$arbres$groupe, c("feuillus", "resineux", "feuillus", "feuillus", NA, "feuillus"))
-  expect_equal(ps$arbres$nom_latin[6], "Sorbus domestica")   # COR en double : première ligne
+  # Par le code et la table TAXREF du paquet, pas par le nom de SpeciesCode.csv.
+  expect_equal(ps$arbres$cd_ref[1:2], c("197006", "196293"))  # CHE Quercus sp, PIN Pinus sp (genres)
+  expect_true(is.na(ps$arbres$cd_ref[6]))                      # COR en double : pas de cd_ref, groupe feuillus
   # Locale non UTF-8 : même résultat (la lecture ne dépend pas de la locale).
   ancien <- Sys.getlocale("LC_CTYPE")
   ok <- suppressWarnings(Sys.setlocale("LC_CTYPE", "C"))
@@ -183,6 +185,10 @@ test_that("lire_psdrf : table des essences en ISO-8859-1 lue en entier, quelle q
     expect_equal(nrow(psc$essences), 6L)
     expect_equal(psc$arbres$groupe, ps$arbres$groupe)
   }
+  # Un code absent de la table de correspondance est signalé avec ses effectifs, sans groupe.
+  cat("1,1,XYZ,20,NA,5,f,31.83,1\n1,1,XYZ,21,NA,5,f,31.83,1\n", file = file.path(d, "Trees.csv"), append = TRUE)
+  expect_warning(ps2 <- lire_psdrf(d), "XYZ \\(2\\)")
+  expect_true(all(is.na(ps2$arbres$groupe[ps2$arbres$Species == "XYZ"])))
   # Un fichier absent arrête la lecture.
   unlink(file.path(d, "Plots.csv"))
   expect_erreur(lire_psdrf(d), "fichiers PSDRF absents")

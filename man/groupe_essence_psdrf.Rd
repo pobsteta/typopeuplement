@@ -15,5 +15,6 @@ groupe_essence_psdrf(nom_latin)
 \description{
 Classement botanique par le genre (premier mot du nom latin) : conifères (gymnospermes) en
 \code{"resineux"}, le reste en \code{"feuillus"}. L'if (\emph{Taxus}) et le genévrier (\emph{Juniperus}) sont des
-conifères.
+conifères. Depuis la mission 021, \code{\link[=lire_psdrf]{lire_psdrf()}} ne s'en sert plus (le groupe vient de la table
+de correspondance TAXREF, \code{\link[=table_essences]{table_essences()}}) : elle sert de contrôle à la construction de la table.
 }

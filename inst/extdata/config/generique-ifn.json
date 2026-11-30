@@ -362,6 +362,12 @@
    "variables_milieu": "relief de calculer_relief() : entrée du prototype de hauteur potentielle (ADR 0009), attribut seulement ; aucune variable n'est citée par la clé"
   },
   "licence": "Seuils de la méthodologie IFN 2023 : © IGN 2023, reproduction autorisée à des fins non commerciales (p. 2 du document), ce n'est pas la Licence Ouverte. BD Forêt V2 : licence non vérifiée.",
+  "essences": {
+   "taxref_version": "18",
+   "taxref_url": "https://assets.patrinat.fr/files/referentiel/TAXREF_v18_2025.zip",
+   "taxref_md5": "f3b4b9d7d656c2ac57a00c03fc74b805",
+   "note": "Version figée, la même que sylvostation (config.yml : taxref_version \"18\"). Toutes les correspondances d'essences passent par le cd_ref de cette version : tables inst/extdata/essences/*_taxref_v18.csv (LISEZ-MOI.md), construites par inst/scripts/essences-taxref.R (mission 021)."
+  },
   "diametre_indicatif": {
    "titre": "classe de diamètre estimée de l'arbre dominant, indicative, non validée",
    "avertissement": "Ce n'est PAS la répartition PB/BM/GB du peuplement : arbres dominants seuls, diamètre estimé par relation hauteur-diamètre ; les petits bois sous couvert restent invisibles. La limite BM/GB est très incertaine. Ne change pas le type de peuplement.",
@@ -387,20 +393,28 @@
     "source": "CRPF Bourgogne et AFI, Mozziconacci et Vanstaevel (2006), Le traitement irrégulier des chênaies de Bourgogne, glossaire « Catégories de diamètre », p. 61 ; fiches CNPF et FORESPIR EFOROWN 13.d et 13.e (17,5 / 27,5 / 47,5 feuillus, 42,5 résineux) ; décision de Pascal du 2026-11-30. Ce ne sont pas les catégories de l'IFN (7,5 / 22,5 / 47,5 / 67,5, méthodologie 2023 p. 23)."
    },
    "essences_substitution": {
-    "note": "Essence de la BD Forêt V2 (attribut essence) vers essence du modèle ; à défaut, l'essence par défaut de la composition. Choix de substitution : hypothèse, pas une mesure.",
-    "Chênes décidus": "Quercus petraea",
-    "Hêtre": "Fagus sylvatica",
-    "Feuillus": "Quercus petraea",
-    "Pin sylvestre": "Pinus sylvestris",
-    "Pin laricio, pin noir": "Pinus nigra",
-    "Pins mélangés": "Pinus sylvestris",
-    "Conifères": "Pinus sylvestris",
-    "Mixte": "Quercus petraea"
+    "note": "Poste CODE_TFV de la BD Forêt V2 vers cd_ref TAXREF v18 de l'essence du modèle (mission 021 : par code, jamais par libellé). Seuls les postes sans taxon unique y figurent : chênes décidus, feuillus, pin laricio ou pin noir, conifères, pins mélangés, mixtes. Les postes d'un taxon unique (hêtre FF1-09-09, pin sylvestre FF2-52-52…) passent par le cd_ref de la table inst/extdata/essences/bdforet_v2_taxref_v18.csv. À défaut, l'essence par défaut de la composition. Choix de substitution : hypothèse, pas une mesure (ADR 0019, « Hypothèses », essence de substitution). FF2G53-53 (pin laricio ou pin noir, regroupement : descriptif de contenu de la BD Forêt V2, p. 10) : Pinus nigra, essence PIN_NOIR_D_AUTRICHE de Fortin et al. (2019), choix de l'ADR 0019 (« pin laricio, pin noir → pin noir »), relecture de la mission 021. cd_ref : 521658 Quercus petraea, 113703 Pinus sylvestris, 113683 Pinus nigra.",
+    "FF1G01-01": "521658",
+    "FF1-00": "521658",
+    "FF1-49-49": "521658",
+    "FF1-00-00": "521658",
+    "FO1": "521658",
+    "FF2G53-53": "113683",
+    "FF2-00": "113703",
+    "FF2-80-80": "113703",
+    "FF2-90-90": "113703",
+    "FF2-91-91": "113703",
+    "FF2-00-00": "113703",
+    "FO2": "113703",
+    "FF31": "521658",
+    "FF32": "521658",
+    "FO3": "521658"
    },
    "essence_par_composition": {
-    "feuillu": "Quercus petraea",
-    "mixte": "Quercus petraea",
-    "conifere": "Pinus sylvestris"
+    "note": "cd_ref TAXREF v18 : 521658 Quercus petraea, 113703 Pinus sylvestris",
+    "feuillu": "521658",
+    "mixte": "521658",
+    "conifere": "113703"
    },
    "groupe_de_bornes": {
     "feuillu": "feuillus",

@@ -8,7 +8,7 @@ classe_diametre_indicative(v, conf, climat = NULL, coef = coefficients_hd())
 }
 \arguments{
 \item{v}{data.frame de \code{\link[=variables_structure_ifn]{variables_structure_ifn()}} (colonnes \code{x}, \code{y}, \code{h_dom}, \code{composition},
-\code{essence}, \code{hors_foret}, \code{sans_lidar}, \code{sans_structure}).}
+\code{code_tfv}, \code{hors_foret}, \code{sans_lidar}, \code{sans_structure}).}
 
 \item{conf}{Configuration effective (\code{\link[=lire_configuration]{lire_configuration()}} de \code{generique-ifn.json}).}
 

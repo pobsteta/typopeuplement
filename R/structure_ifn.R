@@ -215,7 +215,9 @@ lire_bdforet <- function(aoi, lire = lire_wfs_sf) {
 #'
 #' @param x,y Coordonnées des points (m, Lambert-93).
 #' @param bdforet `sf` de [lire_bdforet()].
-#' @return data.frame : `foret`, `composition`, `ouverte_bdforet`, `tfv_g11`.
+#' @return data.frame : `foret`, `composition`, `ouverte_bdforet`, `tfv_g11`, `essence` (libellé,
+#'   affichage seulement), `code_tfv` (code du poste ; si la couche n'a pas la colonne : `NA` et un
+#'   avertissement).
 #' @export
 classer_bdforet <- function(x, y, bdforet) {
   pts <- sf::st_as_sf(data.frame(x = x, y = y), coords = c("x", "y"), crs = 2154)
@@ -228,9 +230,19 @@ classer_bdforet <- function(x, y, bdforet) {
            ifelse(grepl("conif", g11), "conifere",
            ifelse(grepl("mixte", g11), "mixte", NA_character_))))
   ess <- if ("essence" %in% names(bdf)) as.character(bdf$essence)[idx] else rep(NA_character_, length(idx))
+  # Le code du poste (CODE_TFV) porte l'essence pour les calculs ; le libellé `essence` sert à l'affichage.
+  if ("code_tfv" %in% names(bdf)) {
+    code <- as.character(bdf$code_tfv)[idx]
+  } else {
+    # Sans code de poste, l'essence ne peut pas être lue : on le dit, plutôt que remplacer en silence.
+    code <- rep(NA_character_, length(idx))
+    warning(sprintf(paste0("classer_bdforet : la BD For\u00eat n'a pas de colonne code_tfv ; %d points en for\u00eat ",
+                           "sans code de poste prendront l'essence par d\u00e9faut de leur composition"), sum(est_foret)),
+            call. = FALSE)
+  }
   data.frame(foret = est_foret, composition = compo,
              ouverte_bdforet = !is.na(g11) & grepl("^For.t ouverte", g11), tfv_g11 = g11,
-             essence = ess, stringsAsFactors = FALSE)
+             essence = ess, code_tfv = code, stringsAsFactors = FALSE)
 }
 
 #' Variables de la chaîne : structure IFN, masque forêt de la BD Forêt
@@ -269,6 +281,7 @@ classer_bdforet <- function(x, y, bdforet) {
 #' @param declarations Phrases ajoutées à la fiche.
 #' @return data.frame comme [variables_sans_onf()], plus `couvert_absolu`, `sous_etage_rel`,
 #'   `composition`, `composition_code` (1 feuillu, 2 conifère, 3 mixte, 0 non classée), `tfv_g11`,
+#'   `essence` (libellé), `code_tfv` (code du poste de la BD Forêt V2),
 #'   `hors_foret`, `sans_lidar`, `sans_structure`, `pres_du_seuil`, `couverture_partielle`.
 #' @export
 variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dalles = NULL,
@@ -311,6 +324,7 @@ variables_structure_ifn <- function(structure, gabarit, bdforet, aoi = NULL, dal
   out$composition_code[cl$foret & is.na(out$composition_code)] <- 0
   out$tfv_g11 <- cl$tfv_g11
   out$essence <- cl$essence
+  out$code_tfv <- cl$code_tfv
   out$ouverte_bdforet <- cl$ouverte_bdforet
   out$hors_foret <- !cl$foret
   out$sans_structure <- cl$foret & !out$sans_lidar & out$couvert_absolu < seuil_ouverte
