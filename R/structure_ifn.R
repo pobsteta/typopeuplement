@@ -413,7 +413,7 @@ declarations_structure_ifn <- function(v, conf, marge_seuil = 0.02) {
            "des pages tierces (data.gouv.fr, cabinet d'avocats), non confirm\u00e9e sur la page officielle de l'IGN ; zones ZICAD exclues."),
     paste0("Masque for\u00eat et composition : BD For\u00eat V2 de l'IGN (WFS data.geopf.fr), licence non v\u00e9rifi\u00e9e ; ",
            "unit\u00e9 de 50 ares et date de mise \u00e0 jour propres \u00e0 la BD For\u00eat, \u00e0 une autre date que le LiDAR. ",
-           "Lus par le code du poste (code_tfv) dans la table inst/extdata/essences/bdforet_v2_taxref_v18.csv (colonnes foret et groupe), ",
+           "Lus par le code du poste (code_tfv) dans la table inst/extdata/essences/bdforet_v2_taxref_v18.csv (colonnes foret, groupe et ouverte), ",
            "jamais par le libell\u00e9 ; landes (LA4) et formations herbac\u00e9es (LA6) hors for\u00eat (d\u00e9cision de Pascal du 2026-11-30 ; d\u00e9finition IFN, couvert arbor\u00e9 \u2265 10 %)."),
     sprintf(paste0("Peupleraies (poste FP de la BD For\u00eat V2) : %s des pixels de l'AOI, en for\u00eat, composition feuillu, ",
                    "typ\u00e9es comme le reste (d\u00e9cision de Pascal du 2026-11-30 ; drapeau peupleraie)."), pc(v$peupleraie %in% TRUE)),
