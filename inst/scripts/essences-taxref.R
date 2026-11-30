@@ -213,7 +213,7 @@ REM_BDF <- c(
   "FF0" = "sans couvert arboré : ni groupe ni cd_ref", "FO0" = "sans couvert arboré : ni groupe ni cd_ref",
   "LA4" = "hors forêt : ni groupe ni cd_ref", "LA6" = "hors forêt : ni groupe ni cd_ref")
 # Statut forêt de chaque poste (mission 022) : le masque forêt se lit par code, plus par le libellé
-# TFV_G11. Un statut sans source est « à vérifier » (valeur gardée : celle de la chaîne avant 022).
+# TFV_G11. Landes et formations herbacées : hors forêt, décision de Pascal du 2026-11-30.
 FORET_BDF <- function(code, page, tfv) {
   if (grepl("^F[FO]", code)) {
     return(list(TRUE, sprintf("%s, %s : poste « %s » de la nomenclature TFV", P, page, tfv)))
@@ -221,12 +221,10 @@ FORET_BDF <- function(code, page, tfv) {
   switch(code,
     FP = list(TRUE, paste0("décision de Pascal du 2026-11-30 (mission 022) : peupleraie en forêt, composition feuillus, ",
                            "drapeau peupleraie ; statut forêt du poste dans le descriptif non relu (PDF inaccessible)")),
-    LA4 = list(FALSE, paste0("à vérifier : hors forêt dans la chaîne avant la mission 022 (libellé hors « Forêt fermée » ",
-                             "et « Forêt ouverte ») ; la définition IGN adoptée de la FAO exclurait les landes (ADR 0011, ",
-                             "sans page citée) ; descriptif BD Forêt V2 non relu (PDF inaccessible le 2026-11-30)")),
-    LA6 = list(FALSE, paste0("à vérifier : hors forêt dans la chaîne avant la mission 022 (libellé hors « Forêt fermée » ",
-                             "et « Forêt ouverte ») ; aucune définition lue ; descriptif BD Forêt V2 non relu (PDF ",
-                             "inaccessible le 2026-11-30)")),
+    LA4 = list(FALSE, paste0("décision de Pascal du 2026-11-30 ; définition IFN, couvert arboré ≥ 10 % ; ",
+                             "page du descriptif BD Forêt V2 encore à citer (PDF inaccessible le 2026-11-30)")),
+    LA6 = list(FALSE, paste0("décision de Pascal du 2026-11-30 ; définition IFN, couvert arboré ≥ 10 % ; ",
+                             "page du descriptif BD Forêt V2 encore à citer (PDF inaccessible le 2026-11-30)")),
     stop("BD Forêt : statut forêt non tranché pour ", code))
 }
 t_bdf <- empiler(lapply(bdf, function(b) {

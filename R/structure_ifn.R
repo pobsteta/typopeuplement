@@ -209,7 +209,7 @@ lire_bdforet <- function(aoi, lire = lire_wfs_sf) {
 #' **par le code du poste** (`code_tfv`) dans la table de [table_essences()] (`"bdforet_v2"`),
 #' jamais par un libellé (mission 022) :
 #' - `foret` : colonne `foret` de la table (forêt fermée, forêt ouverte et peupleraie ; landes et
-#'   formations herbacées hors forêt, statut « à vérifier », voir `source_foret`) ; faux hors BD
+#'   formations herbacées hors forêt, décision de Pascal du 2026-11-30, voir `source_foret`) ; faux hors BD
 #'   Forêt et pour un code inconnu ;
 #' - `composition` : `"feuillu"`, `"conifere"` ou `"mixte"` d'après la colonne `groupe` de la table
 #'   (les trois classes à 75 % de l'IFN, p. 32 : la BD Forêt V2 définit ses postes par les mêmes
@@ -399,7 +399,7 @@ declarations_structure_ifn <- function(v, conf, marge_seuil = 0.02) {
     paste0("Masque for\u00eat et composition : BD For\u00eat V2 de l'IGN (WFS data.geopf.fr), licence non v\u00e9rifi\u00e9e ; ",
            "unit\u00e9 de 50 ares et date de mise \u00e0 jour propres \u00e0 la BD For\u00eat, \u00e0 une autre date que le LiDAR. ",
            "Lus par le code du poste (code_tfv) dans la table inst/extdata/essences/bdforet_v2_taxref_v18.csv (colonnes foret et groupe), ",
-           "jamais par le libell\u00e9 ; landes (LA4) et formations herbac\u00e9es (LA6) hors for\u00eat, statut \u00e0 v\u00e9rifier."),
+           "jamais par le libell\u00e9 ; landes (LA4) et formations herbac\u00e9es (LA6) hors for\u00eat (d\u00e9cision de Pascal du 2026-11-30 ; d\u00e9finition IFN, couvert arbor\u00e9 \u2265 10 %)."),
     sprintf(paste0("Peupleraies (poste FP de la BD For\u00eat V2) : %s des pixels de l'AOI, en for\u00eat, composition feuillu, ",
                    "typ\u00e9es comme le reste (d\u00e9cision de Pascal du 2026-11-30 ; drapeau peupleraie)."), pc(v$peupleraie %in% TRUE)),
     sprintf("Hors for\u00eat (BD For\u00eat V2) : %s des pixels de l'AOI, sans type (drapeau hors_foret).", pc(v$hors_foret)),

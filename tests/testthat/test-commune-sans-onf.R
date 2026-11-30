@@ -314,9 +314,10 @@ test_that("table BD Foret V2 : statut foret de chaque poste, avec sa source (mis
   expect_true(all(fo[grepl("^F[FO]", names(fo))]))
   expect_true(fo[["FP"]])
   expect_false(fo[["LA4"]]); expect_false(fo[["LA6"]])
-  # Peupleraie : decision de Pascal ; landes et formations herbacees : sans source, a verifier.
+  # Peupleraie, landes et formations herbacees : decisions de Pascal du 2026-11-30.
   expect_match(t$source_foret[t$code_source == "FP"], "Pascal du 2026-11-30")
-  expect_true(all(startsWith(t$source_foret[t$code_source %in% c("LA4", "LA6")], "\u00e0 v\u00e9rifier")))
+  expect_true(all(grepl("^d\u00e9cision de Pascal du 2026-11-30 ; d\u00e9finition IFN", t$source_foret[t$code_source %in% c("LA4", "LA6")])))
+  expect_false(any(grepl("\u00e0 v\u00e9rifier", t$source_foret)))
   expect_identical(t$groupe[t$code_source == "FP"], "feuillus")
 })
 
