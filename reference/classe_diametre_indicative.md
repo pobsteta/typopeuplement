@@ -52,8 +52,11 @@ classe_diametre_indicative(v, conf, climat = NULL, coef = coefficients_hd())
 ## Value
 
 data.frame, une ligne par ligne de `v` : `essence_hd`, `d_est`,
-`classe`, `appartenance_classe`, `hors_domaine`. Attributs `climat` et
-`declarations` (les hypothèses, pour la fiche).
+`classe`, `appartenance_classe`, `hors_domaine`. Attributs `climat`,
+`declarations` (les hypothèses, pour la fiche), `n_peupleraie` (pixels
+de peupleraie exclus), `inconnus` et `sans_essence_modele` (codes et
+effectifs, voir
+[`essence_hd()`](https://pobsteta.github.io/typopeuplement/reference/essence_hd.md)).
 
 ## Details
 

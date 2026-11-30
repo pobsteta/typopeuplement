@@ -24,6 +24,10 @@ aucun ne passe par `non_precomptable` :
 - `couverture_partielle` : moins de la moitié du pixel est vue par le
   LiDAR ; le couvert est rapporté à la part vue ;
 
+- `peupleraie` : le pixel est dans une peupleraie de la BD Forêt V2
+  (poste `FP`) ; il est en forêt, composition feuillus, et typé comme
+  les autres ;
+
 - `pres_du_seuil` (pixels de forêt typables seulement) : couvert absolu
   à moins de `marge_seuil` d'un seuil de la clé (10 %, 40 %), ou couvert
   relatif du sous-étage à moins de `marge_seuil` de 25 %. Ce n'est pas
@@ -107,7 +111,7 @@ plus `couvert_absolu`, `sous_etage_rel`, `composition`,
 `composition_code` (1 feuillu, 2 conifère, 3 mixte, 0 non classée),
 `tfv_g11`, `essence` (libellé), `code_tfv` (code du poste de la BD Forêt
 V2), `hors_foret`, `sans_lidar`, `sans_structure`, `pres_du_seuil`,
-`couverture_partielle`.
+`couverture_partielle`, `peupleraie`.
 
 ## Details
 
