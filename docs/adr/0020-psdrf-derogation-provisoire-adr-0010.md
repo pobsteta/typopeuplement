@@ -1,7 +1,7 @@
 # ADR 0020 — Placettes PSDRF : dérogation provisoire à l'ADR 0010 pour le modèle PB/BM/GB
 
 - **Date :** 2026-11-30
-- **Statut :** proposée par `dev` (mission 020) ; **à valider par Pascal**
+- **Statut :** proposée par `dev` (mission 020) ; **à valider par Pascal**. Premier ajustement fait ; décision de Pascal du 2026-11-30 : « pas de carte, garder l'outil » (voir la section dédiée)
 - **Tranchée par :** Pascal pour la voie (« PSDRF d'abord, Groma ensuite », 2026-11-30) ; les garde-fous et leurs seuils ci-dessous sont proposés, non tranchés
 - **Complète, sans la modifier :** ADR 0010 (placettes), pour la durée du provisoire ; précise ADR 0006 (validation) et ADR 0007 (surface terrière par classe)
 
@@ -41,12 +41,41 @@ L'inventaire de l'`acquereur` (mission 020, point 1) n'a trouvé aucune source p
 - **Validation croisée spatiale par blocs** de 20 km, un site entier par bloc (ADR 0006, C11) ; RMSE et biais par classe, sur G et sur les parts ; comparaison au modèle nul (moyenne des autres blocs) et à la couche indicative de la mission 019 (ADR 0019), aux placettes.
 - Incertitude des parts : RMSE de validation croisée par tercile de capital prédit ; écart-type de G total par infinitesimal jackknife.
 
-## Ce qu'a donné le premier ajustement (2026-11-30)
+## Ce qu'a donné le premier ajustement (2026-11-30, constat de `dev`)
 
 - Effectifs : 560 placettes de la GRECO C après filtres (N = 10 ans), dont 225 en C20, mais **10 sites seulement** (9 blocs) ; N = 8 ans : 258 et 113. Le filtre de coupe n'en écarte que 4. Le site 29, à 2 km de Couchey, est écarté (13 à 17 ans d'écart).
 - Validation croisée spatiale : G total RMSE 12,8 m²/ha contre 13,5 pour le modèle nul (R² ≈ 0) ; par classe de 5 cm, pas mieux que la moyenne ; parts PB R² 0,42, GB 0,29, BM nul. La catégorie dominante n'est pas mieux prédite que par la couche indicative de la mission 019 (47,5 % contre 48,6 %).
 - Le signal existe dans les placettes (corrélations de 0,4 à 0,6 entre h_q95 ou h_moy et G capital, parts PB et GB), mais les écarts entre sites dominent : avec 10 sites, la forêt aléatoire n'apprend pas un niveau de G qui se transpose d'un site à l'autre. Piste non retenue ici : un modèle linéaire à quatre métriques fait un peu mieux en blocs (G total R² 0,12, part PB 0,47).
 - Couchey est en partie hors du domaine (canopée plus basse : 35 % des pixels sous le 5e centile des placettes en h_q95).
+
+## Résultat du premier ajustement et décision de Pascal (2026-11-30)
+
+**Placettes** : 560 de la GRECO C après filtres (écart vol − relevé ≤ 10 ans, sans coupe), dont 225 en C20, **dans 10 sites seulement** (9 blocs de validation de 20 km). Écart ≤ 8 ans : 258 et 113.
+
+**Validation croisée spatiale par blocs** (forêt `ranger` par cible, métriques du MNH) :
+
+| Variable | RMSE | Biais | R² | RMSE du modèle nul |
+|---|---|---|---|---|
+| G total (m²/ha) | 12,8 | +0,2 | −0,01 | 13,5 |
+| G capital (m²/ha) | 11,4 | 0,0 | 0,19 | 13,4 |
+| Part PB | 0,20 | −0,01 | 0,42 | 0,27 |
+| Part BM | 0,23 | +0,02 | −0,02 | 0,23 |
+| Part GB | 0,25 | −0,01 | 0,29 | 0,32 |
+| Part de taillis | 0,20 | 0,00 | 0,14 | 0,23 |
+| G par classe de 5 cm (feuillus) | — | — | −0,05 à 0,11 | — |
+
+Catégorie dominante (PB, BM, GB) sur 356 placettes : modèle 47,5 %, **couche indicative de la mission 019 48,6 %**, base triviale 35,4 %. En C20 seule, G total est biaisé de +6,9 m²/ha. Couchey sort en partie du domaine des placettes (35 % des pixels sous le 5e centile de h_q95).
+
+**Décision de Pascal (2026-11-30) : « pas de carte, garder l'outil ».**
+- **Pas de carte livrée** : le modèle fait moins bien que la couche 019 (ADR 0019), qui reste la référence pour la classe de diamètre. La carte d'étude de Couchey reste hors du dépôt.
+- **L'outil est gardé** (`R/placettes_psdrf.R`, ses tests, le bloc `modele_placettes` du JSON, le script d'étude `inst/scripts/psdrf-couchey.R`), **non branché dans la chaîne de carte**, en attente des placettes Groma au protocole de l'ADR 0010.
+
+**Ce qu'il faudrait pour réessayer :**
+- **plus de sites** : avec 10 sites, les écarts entre sites dominent et ne se transposent pas d'un bloc à l'autre ;
+- **des placettes au protocole de l'ADR 0010** : 15 m de rayon, centre au GNSS de précision, relevées à quelques années du vol (Groma) ;
+- **le nuage de points** : métriques de pénétration et de distribution verticale, pour voir les petits bois sous le couvert ;
+- **la croissance corrigée** entre le relevé et le vol (ou des relevés contemporains du vol) ;
+- et, à essayer sur ces données, un modèle plus simple (un modèle linéaire à quatre métriques faisait un peu mieux en blocs : G total R² 0,12, part PB 0,47).
 
 ## Ce que la dérogation coûte
 

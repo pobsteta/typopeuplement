@@ -1,3 +1,8 @@
+# ÉTUDE, PAS UN LIVRABLE. Décision de Pascal du 2026-11-30 : « pas de carte, garder l'outil ». La
+# carte des parts PB/BM/GB qu'il produit fait moins bien que la couche indicative de la mission 019
+# (ADR 0019), qui reste la référence ; ses sorties restent hors du dépôt. Le script est gardé pour
+# réapprendre le modèle sur les placettes Groma au protocole de l'ADR 0010.
+#
 # Mission 020 (ADR 0020, provisoire, hors protocole ADR 0010) : modèle de surface terrière par
 # classe de diamètre et par groupe d'essences appris sur les placettes PSDRF de la GRECO C, avec
 # les métriques du MNH LiDAR HD ; validation croisée spatiale par blocs ; carte de Couchey.

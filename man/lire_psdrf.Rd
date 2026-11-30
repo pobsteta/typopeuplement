@@ -15,5 +15,7 @@ Liste : \code{arbres}, \code{placettes}, \code{essences}.
 \description{
 Lit \code{Trees.csv} (arbres vivants précomptables), \code{Plots.csv} et \code{SpeciesCode.csv} de l'archive
 publique \code{PSDRF_C1_2023} (Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0), et ajoute à chaque
-arbre son nom latin et son groupe (\code{\link[=groupe_essence_psdrf]{groupe_essence_psdrf()}}).
+arbre son nom latin et son groupe (\code{\link[=groupe_essence_psdrf]{groupe_essence_psdrf()}}). Les codes absents de la table
+des essences (\code{F.D}, \code{R.D}, \code{FRU}, \code{CORM}, \code{Het}, \code{SAP}) reçoivent le groupe lu dans leur
+abréviation (\strong{hypothèse provisoire}, non sourcée) ; \code{IND} (indéterminé) reste sans groupe.
 }

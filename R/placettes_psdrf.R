@@ -1,3 +1,6 @@
+# OUTIL D'ÉTUDE, non branché dans la chaîne de carte (décision de Pascal du 2026-11-30 : « pas de
+# carte, garder l'outil ») : il servira à réapprendre le modèle sur les placettes Groma (ADR 0010).
+#
 # Placettes du PSDRF (premier cycle des réserves forestières) : surface terrière par classe de
 # diamètre et par groupe d'essences, métriques du MNH LiDAR HD aux placettes, filtres de qualité,
 # validation croisée spatiale par blocs (mission 020, ADR 0020 : dérogation provisoire à l'ADR 0010).
@@ -31,8 +34,9 @@ groupe_essence_psdrf <- function(nom_latin) {
   out
 }
 
-# Codes d'essence de Trees.csv absents de SpeciesCode.csv : groupe lu dans l'abréviation française
-# (hypothèse de lecture, pas une table du jeu). « IND » (indéterminé) n'a pas de groupe.
+# Codes d'essence de Trees.csv absents de SpeciesCode.csv : groupe lu dans l'abréviation française.
+# HYPOTHÈSE PROVISOIRE de `dev` (mission 020), pas une table du jeu ni une source : à confirmer
+# (notice ou détenteurs du jeu). « IND » (indéterminé) n'a pas de groupe.
 CODES_HORS_TABLE_PSDRF <- c("F.D" = "feuillus",  # feuillu divers
                             "R.D" = "resineux",  # résineux divers
                             "FRU" = "feuillus",  # fruitier
@@ -46,7 +50,7 @@ CODES_HORS_TABLE_PSDRF <- c("F.D" = "feuillus",  # feuillu divers
 #' publique `PSDRF_C1_2023` (Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0), et ajoute à chaque
 #' arbre son nom latin et son groupe ([groupe_essence_psdrf()]). Les codes absents de la table
 #' des essences (`F.D`, `R.D`, `FRU`, `CORM`, `Het`, `SAP`) reçoivent le groupe lu dans leur
-#' abréviation (hypothèse) ; `IND` (indéterminé) reste sans groupe.
+#' abréviation (**hypothèse provisoire**, non sourcée) ; `IND` (indéterminé) reste sans groupe.
 #'
 #' @param dossier Dossier qui contient les fichiers extraits de l'archive.
 #' @return Liste : `arbres`, `placettes`, `essences`.

@@ -52,4 +52,4 @@ Les arbitrages eux-mêmes sont inscrits au journal (`pilotage/journal.md`, ligne
 
 | ADR | Sujet | Décision de Pascal |
 |---|---|---|
-| [0020](0020-psdrf-derogation-provisoire-adr-0010.md) | Modèle PB/BM/GB appris sur le PSDRF par dérogation provisoire à l'ADR 0010 (qu'elle complète sans la modifier) | « PSDRF d'abord, Groma ensuite » (2026-11-30, mission 020) ; garde-fous proposés, à valider |
+| [0020](0020-psdrf-derogation-provisoire-adr-0010.md) | Modèle PB/BM/GB appris sur le PSDRF par dérogation provisoire à l'ADR 0010 (qu'elle complète sans la modifier) | « PSDRF d'abord, Groma ensuite », puis « pas de carte, garder l'outil » (2026-11-30, mission 020) ; proposée, à valider |

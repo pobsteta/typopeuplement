@@ -27,7 +27,8 @@ sans tige rend des zéros. \code{NULL} : les placettes des tiges.}
 \value{
 data.frame, une ligne par placette : \code{NumSite}, \code{NumPlot}, \verb{g_feu_<centre>},
 \verb{g_res_<centre>} (m²/ha), \code{g_total}, \code{g_feuillus}, \code{g_resineux}, \code{g_taillis}, \code{part_taillis}
-(\code{NA} si \code{g_total} est nul), \code{n_tiges}.
+(\code{NA} si \code{g_total} est nul), \code{n_tiges}. Les tiges sans groupe (essence indéterminée) sont
+écartées et comptées dans les attributs \code{n_sans_groupe} et \code{g_sans_groupe} (somme des m²/ha).
 }
 \description{
 Somme, par placette, la surface terrière à l'hectare de chaque tige vivante (\verb{Nha · π D1² / 40 000}, le poids publié porte le plan cercle de 10 m et angle fixe, \code{\link[=verifier_poids_psdrf]{verifier_poids_psdrf()}})

@@ -453,7 +453,7 @@
   },
   "modele_placettes": {
    "titre": "Parts PB/BM/GB et surface terrière : provisoire, hors protocole ADR 0010 (PSDRF), non validée",
-   "statut": "ADR 0020 (proposée) : dérogation provisoire à l'ADR 0010, décision de Pascal du 2026-11-30 (« PSDRF d'abord, Groma ensuite »). Les placettes Groma au protocole de l'ADR 0010 remplaceront ou valideront ce modèle.",
+   "statut": "ADR 0020 (proposée) : dérogation provisoire à l'ADR 0010, décision de Pascal du 2026-11-30 (« PSDRF d'abord, Groma ensuite »), puis « pas de carte, garder l'outil » (2026-11-30) : aucune carte n'est livrée, les paramètres servent à l'étude et à réapprendre le modèle sur les placettes Groma au protocole de l'ADR 0010.",
    "source_placettes": "PSDRF premier cycle des réserves, Cateau et al. 2024, Ecology 105(7) e4324 ; Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0 ; notice PSDRF du 22/02/2012",
    "ser": "C20",
    "plan": {
