@@ -1,0 +1,45 @@
+"code_source","libelle_source","cd_ref","nom_latin","groupe","source","remarque"
+"SAPIN_PECTINE","Abies alba","79319","Abies alba","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ERABLE_CHAMPETRE","Acer campestre","79734","Acer campestre","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ERABLE_DE_MONTPELLIER","Acer monspessulanum","79763","Acer monspessulanum","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ERABLE_A_FEUILLES_D_OBIER","Acer opalus","79770","Acer opalus","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ERABLE_SYCOMORE","Acer pseudoplatanus","79783","Acer pseudoplatanus","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"AULNE_GLUTINEUX","Alnus glutinosa","81569","Alnus glutinosa","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ARBOUSIER","Arbutus unedo","83481","Arbutus unedo","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"BOULEAU_VERRUQUEUX","Betula pendula","85903","Betula pendula","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHARME","Carpinus betulus","89200","Carpinus betulus","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHATAIGNIER","Castanea sativa","89304","Castanea sativa","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"NOISETIER_COUDRIER","Corylus avellana","92606","Corylus avellana","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"AUBEPINE_MONOGYNE","Crataegus monogyna","92876","Crataegus monogyna","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"HETRE","Fagus sylvatica","97947","Fagus sylvatica","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"FRENE_COMMUN","Fraxinus excelsior","98921","Fraxinus excelsior","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"HOUX","Ilex aquifolium","103514","Ilex aquifolium","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"MELEZE_D_EUROPE","Larix decidua","105042","Larix decidua","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"EPICEA_COMMUN","Picea abies","113432","Picea abies","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"EPICEA_DE_SITKA","Picea sitchensis","113444","Picea sitchensis","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"PIN_D_ALEP","Pinus halepensis","113665","Pinus halepensis","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"PIN_NOIR_D_AUTRICHE","Pinus nigra","113683","Pinus nigra","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)","NA ; le code de la bibliothèque dit pin noir d'Autriche (subsp. nigra), son nom latin est l'espèce : rattaché au rang espèce, comme la source"
+"PIN_LARICIO_DE_CORSE","Pinus nigra var. corsicana","138841","Pinus nigra subsp. laricio","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)","synonyme TAXREF (CD_NOM 613563) du nom de référence"
+"PIN_MARITIME","Pinus pinaster","113689","Pinus pinaster","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"PIN_SYLVESTRE","Pinus sylvestris","113703","Pinus sylvestris","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"PIN_A_CROCHETS","Pinus uncinata","113708","Pinus uncinata","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"PEUPLIER_CULTIVE","Populus spp.","196579","Populus","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)","rang genre (taxon de la source au genre) ; peupliers cultivés de la bibliothèque : genre Populus, pas une espèce"
+"TREMBLE","Populus tremula","115156","Populus tremula","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"MERISIER","Prunus avium","116043","Prunus avium","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"DOUGLAS","Pseudotsuga menziesii","116216","Pseudotsuga menziesii","resineux","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHENE_VERT","Quercus ilex","116704","Quercus ilex","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHENE_SESSILE","Quercus petraea","521658","Quercus petraea","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHENE_PUBESCENT","Quercus pubescens","116751","Quercus pubescens","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHENE_TAUZIN","Quercus pyrenaica","116754","Quercus pyrenaica","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHENE_PEDONCULE","Quercus robur","116759","Quercus robur","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHENE_ROUGE","Quercus rubra","116762","Quercus rubra","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"CHENE_LIEGE","Quercus suber","116774","Quercus suber","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ROBINIER_FAUX_ACACIA","Robinia pseudoacacia","117860","Robinia pseudoacacia","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"SAULE_MARSAULT","Salix caprea","119977","Salix caprea","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"SAULE_CENDRE","Salix cinerea","119991","Salix cinerea","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ALISIER_BLANC","Sorbus aria","83732","Aria edulis","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)","synonyme TAXREF (CD_NOM 124306) du nom de référence"
+"SORBIER_DES_OISELEURS","Sorbus aucuparia","124308","Sorbus aucuparia","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ALISIER_TORMINAL","Sorbus torminalis","975515","Torminalis glaberrima","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)","synonyme TAXREF (CD_NOM 124346) du nom de référence"
+"TILLEUL_A_PETITES_FEUILLES","Tilia cordata","126628","Tilia cordata","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"TILLEUL_A_GRANDES_FEUILLES","Tilia platyphyllos","126650","Tilia platyphyllos","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA
+"ORME_CHAMPETRE","Ulmus minor","128175","Ulmus minor","feuillus","Fortin et al. (2019), Ann. For. Sci. 76:1 ; lerfobforesttools commit 1875a4a (inst/extdata/hd_fortin2019/especes.csv)",NA

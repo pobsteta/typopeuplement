@@ -22,7 +22,8 @@ GENRES_RESINEUX <- c("Abies", "Calocedrus", "Cedrus", "Chamaecyparis", "Cupressu
 #'
 #' Classement botanique par le genre (premier mot du nom latin) : conifères (gymnospermes) en
 #' `"resineux"`, le reste en `"feuillus"`. L'if (*Taxus*) et le genévrier (*Juniperus*) sont des
-#' conifères.
+#' conifères. Depuis la mission 021, [lire_psdrf()] ne s'en sert plus (le groupe vient de la table
+#' de correspondance TAXREF, [table_essences()]) : elle sert de contrôle à la construction de la table.
 #'
 #' @param nom_latin Noms latins (« Quercus petraea », « Pinus nigra »...).
 #' @return `"feuillus"` ou `"resineux"` ; `NA` pour un nom absent.
@@ -34,63 +35,42 @@ groupe_essence_psdrf <- function(nom_latin) {
   out
 }
 
-# Codes d'essence sans nom latin : `F.D`, `R.D`, `FRU`, `SAP` et `IND` sont dans SpeciesCode.csv mais
-# sans nom latin (NA) ; `CORM` et `Het` sont absents de la table. Groupe lu dans l'abréviation
-# française : HYPOTHÈSE PROVISOIRE de `dev` (mission 020), pas une table du jeu ni une source, à
-# confirmer (notice ou détenteurs du jeu). « IND » (indéterminé) n'a pas de groupe.
-# Autre défaut de la table : `COR` y figure deux fois (Sorbus domestica, puis Cornus sp) ; `match()`
-# prend la première ligne. Les deux sont des feuillus : le groupe n'en dépend pas.
-CODES_HORS_TABLE_PSDRF <- c("F.D" = "feuillus",  # feuillu divers
-                            "R.D" = "resineux",  # résineux divers
-                            "FRU" = "feuillus",  # fruitier
-                            "CORM" = "feuillus", # cormier (Sorbus domestica)
-                            "Het" = "feuillus",  # hêtre (code HET en minuscules)
-                            "SAP" = "resineux")  # sapin
-
-# Lit un CSV en ISO-8859-1 sans dépendre de la locale : les octets sont convertis en UTF-8 avant
-# l'analyse (sous LC_ALL=C, `fileEncoding = "latin1"` arrête la lecture au premier caractère accentué
-# et perd des lignes sans le dire). Le nombre de lignes lues est contrôlé.
-lire_csv_latin1 <- function(fichier) {
-  octets <- readBin(fichier, "raw", file.size(fichier))
-  texte <- iconv(rawToChar(octets), from = "latin1", to = "UTF-8")
-  lignes <- strsplit(texte, "\r?\n")[[1]]
-  lignes <- lignes[nzchar(trimws(lignes))]
-  out <- utils::read.csv(text = enc2utf8(lignes), stringsAsFactors = FALSE, encoding = "UTF-8")
-  if (nrow(out) != length(lignes) - 1L) {
-    arreter(sprintf("lecture incomplète de %s : %d lignes lues sur %d", basename(fichier), nrow(out), length(lignes) - 1L))
-  }
-  for (k in seq_along(out)) if (is.character(out[[k]])) Encoding(out[[k]]) <- "UTF-8"
-  out
-}
-
 #' Lire le jeu PSDRF (premier cycle)
 #'
 #' Lit `Trees.csv` (arbres vivants précomptables), `Plots.csv` et `SpeciesCode.csv` de l'archive
 #' publique `PSDRF_C1_2023` (Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0), et ajoute à chaque
-#' arbre son nom latin et son groupe ([groupe_essence_psdrf()]). Les codes sans nom latin dans la
-#' table (`F.D`, `R.D`, `FRU`, `SAP`) ou absents de la table (`CORM`, `Het`) reçoivent le groupe lu
-#' dans leur abréviation (**hypothèse provisoire**, non sourcée) ; `IND` (indéterminé) reste sans
-#' groupe. `COR` est deux fois dans la table : la première ligne (Sorbus domestica) est prise.
-#' La table des essences, en ISO-8859-1, est lue indépendamment de la locale ; une lecture
-#' incomplète arrête la fonction.
+#' arbre son `cd_ref` TAXREF, son nom latin de référence et son groupe, **par le code d'essence**
+#' (`Species`) et la table de correspondance du paquet ([table_essences()] `"psdrf"`, mission 021),
+#' jamais par un libellé. Les codes sans nom latin (`F.D`, `R.D`, `FRU`, `SAP`), absents de la table
+#' du jeu (`CORM`, `Het`) ou en double (`COR`) ont un groupe **provisoire** et pas de `cd_ref` ;
+#' `IND` (indéterminé) n'a pas de groupe. Un code de `Trees.csv` absent de la table de
+#' correspondance produit un avertissement qui le nomme, avec ses effectifs, et reste sans groupe.
+#' La table des essences du jeu, en ISO-8859-1, est lue en octets, indépendamment de la locale ;
+#' une lecture incomplète arrête la fonction.
 #'
 #' @param dossier Dossier qui contient les fichiers extraits de l'archive.
-#' @return Liste : `arbres`, `placettes`, `essences`.
+#' @param correspondance Table de correspondance ([table_essences()] `"psdrf"`).
+#' @return Liste : `arbres` (plus `cd_ref`, `nom_latin`, `groupe`), `placettes`, `essences`.
 #' @export
-lire_psdrf <- function(dossier) {
+lire_psdrf <- function(dossier, correspondance = table_essences("psdrf")) {
   f <- file.path(dossier, c("Trees.csv", "Plots.csv", "SpeciesCode.csv"))
   manque <- f[!file.exists(f)]
   if (length(manque) > 0) arreter(sprintf("fichiers PSDRF absents : %s", paste(basename(manque), collapse = ", ")))
   arbres <- utils::read.csv(f[1], stringsAsFactors = FALSE)
   placettes <- utils::read.csv(f[2], stringsAsFactors = FALSE)
-  essences <- lire_csv_latin1(f[3])
+  essences <- lire_csv_octets(f[3], "latin1")
   verifier_colonnes(arbres, c("NumSite", "NumPlot", "Species", "Diam1", "Dist", "Coppice", "Nha", "Gha"), "Trees.csv")
   arbres$NumPlot <- as.character(arbres$NumPlot)
   placettes$NumPlot <- as.character(placettes$NumPlot)
-  arbres$nom_latin <- essences$SpName[match(arbres$Species, essences$Species)]
-  arbres$groupe <- groupe_essence_psdrf(arbres$nom_latin)
-  hors <- is.na(arbres$nom_latin) & arbres$Species %in% names(CODES_HORS_TABLE_PSDRF)
-  arbres$groupe[hors] <- unname(CODES_HORS_TABLE_PSDRF[arbres$Species[hors]])
+  k <- match(as.character(arbres$Species), correspondance$code_source)
+  arbres$cd_ref <- correspondance$cd_ref[k]
+  arbres$nom_latin <- correspondance$nom_latin[k]
+  arbres$groupe <- correspondance$groupe[k]
+  inconnus <- effectifs_codes(arbres$Species[is.na(k)])
+  if (length(inconnus$table) > 0) {
+    warning(sprintf("lire_psdrf : codes d'essence absents de la table de correspondance, sans groupe : %s", inconnus$texte),
+            call. = FALSE)
+  }
   list(arbres = arbres, placettes = placettes, essences = essences)
 }
 

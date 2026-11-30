@@ -4,21 +4,25 @@
 \alias{lire_psdrf}
 \title{Lire le jeu PSDRF (premier cycle)}
 \usage{
-lire_psdrf(dossier)
+lire_psdrf(dossier, correspondance = table_essences("psdrf"))
 }
 \arguments{
 \item{dossier}{Dossier qui contient les fichiers extraits de l'archive.}
+
+\item{correspondance}{Table de correspondance (\code{\link[=table_essences]{table_essences()}} \code{"psdrf"}).}
 }
 \value{
-Liste : \code{arbres}, \code{placettes}, \code{essences}.
+Liste : \code{arbres} (plus \code{cd_ref}, \code{nom_latin}, \code{groupe}), \code{placettes}, \code{essences}.
 }
 \description{
 Lit \code{Trees.csv} (arbres vivants précomptables), \code{Plots.csv} et \code{SpeciesCode.csv} de l'archive
 publique \code{PSDRF_C1_2023} (Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0), et ajoute à chaque
-arbre son nom latin et son groupe (\code{\link[=groupe_essence_psdrf]{groupe_essence_psdrf()}}). Les codes sans nom latin dans la
-table (\code{F.D}, \code{R.D}, \code{FRU}, \code{SAP}) ou absents de la table (\code{CORM}, \code{Het}) reçoivent le groupe lu
-dans leur abréviation (\strong{hypothèse provisoire}, non sourcée) ; \code{IND} (indéterminé) reste sans
-groupe. \code{COR} est deux fois dans la table : la première ligne (Sorbus domestica) est prise.
-La table des essences, en ISO-8859-1, est lue indépendamment de la locale ; une lecture
-incomplète arrête la fonction.
+arbre son \code{cd_ref} TAXREF, son nom latin de référence et son groupe, \strong{par le code d'essence}
+(\code{Species}) et la table de correspondance du paquet (\code{\link[=table_essences]{table_essences()}} \code{"psdrf"}, mission 021),
+jamais par un libellé. Les codes sans nom latin (\code{F.D}, \code{R.D}, \code{FRU}, \code{SAP}), absents de la table
+du jeu (\code{CORM}, \code{Het}) ou en double (\code{COR}) ont un groupe \strong{provisoire} et pas de \code{cd_ref} ;
+\code{IND} (indéterminé) n'a pas de groupe. Un code de \code{Trees.csv} absent de la table de
+correspondance produit un avertissement qui le nomme, avec ses effectifs, et reste sans groupe.
+La table des essences du jeu, en ISO-8859-1, est lue en octets, indépendamment de la locale ;
+une lecture incomplète arrête la fonction.
 }

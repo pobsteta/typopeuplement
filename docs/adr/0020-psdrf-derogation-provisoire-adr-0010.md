@@ -21,7 +21,7 @@ L'inventaire de l'`acquereur` (mission 020, point 1) n'a trouvé aucune source p
 | Centre au GNSS de précision, au mètre | centre « connu à 5 m près » (notice, § 1.3), par cheminement ou GPS ; **aucune précision publiée** par placette | les métriques LiDAR sont moyennées sur l'incertitude du centre (voir les garde-fous) ; le recalage arbres–MNH n'est pas fait |
 | Écart au vol LiDAR HD fixé au pilote, sans coupe | relevés 2005-2019, vols 2021-2025 : **3 à 19 ans d'écart** | filtre d'écart (paramètre) et filtre de coupe ; la croissance entre relevé et vol n'est pas corrigée |
 | Couvert des strates | absent | sans effet ici (pas de clé GSM) |
-| Groupes d'essences | **presque aucun résineux** : 449 tiges sur 24 748 en C20, 53 placettes sur 880 avec un résineux autre que l'if ou le genévrier | le groupe résineux n'est appris que par catégorie (sous-PB, PB, BM, GB), pas par classe de 5 cm ; ses prédictions ne sont pas fiables |
+| Groupes d'essences | groupe tiré du code d'essence par la table PSDRF → TAXREF v18 (mission 021, `docs/referentiels/essences-taxref.md` ; codes sans nom latin, absents ou en double : groupe provisoire, sans `cd_ref`) ; **presque aucun résineux** : 449 tiges sur 24 748 en C20, 53 placettes sur 880 avec un résineux autre que l'if ou le genévrier | le groupe résineux n'est appris que par catégorie (sous-PB, PB, BM, GB), pas par classe de 5 cm ; ses prédictions ne sont pas fiables |
 | Origine des tiges | présente (`Coppice`, notée sous 30 cm surtout) | part de taillis calculable |
 
 ## Garde-fous (chacun paramétré dans `generique-ifn.json`, bloc `modele_placettes`, et compté)

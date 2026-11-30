@@ -42,6 +42,7 @@ pixel porte \code{couverture_partielle}.}
 \value{
 data.frame comme \code{\link[=variables_sans_onf]{variables_sans_onf()}}, plus \code{couvert_absolu}, \code{sous_etage_rel},
 \code{composition}, \code{composition_code} (1 feuillu, 2 conifère, 3 mixte, 0 non classée), \code{tfv_g11},
+\code{essence} (libellé), \code{code_tfv} (code du poste de la BD Forêt V2),
 \code{hors_foret}, \code{sans_lidar}, \code{sans_structure}, \code{pres_du_seuil}, \code{couverture_partielle}.
 }
 \description{

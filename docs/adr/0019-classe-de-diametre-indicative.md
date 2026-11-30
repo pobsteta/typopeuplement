@@ -32,7 +32,7 @@ Coefficients : bibliothèque Java `lerfobforesttools` des auteurs (github.com/CW
 | Hypothèse | Valeur | Origine |
 |---|---|---|
 | Hauteur d'entrée | `h_dom` = hauteur de référence LiDAR du pixel (moyenne des 10 plus hautes cellules de 1 m, ADR 0018) | proche de la hauteur dominante, pas d'un arbre moyen |
-| Essence de substitution | BD Forêt V2 (`essence`) : chênes décidus, feuillus, mixte → chêne sessile ; hêtre → hêtre ; pin sylvestre, pins mélangés, conifères → pin sylvestre ; pin laricio, pin noir → pin noir. À défaut : chêne sessile (feuillu, mixte), pin sylvestre (conifère) | choix de substitution, pas une mesure |
+| Essence de substitution | BD Forêt V2, **par le code du poste** (`code_tfv`, puis `cd_ref` TAXREF v18 ; mission 021, `docs/referentiels/essences-taxref.md`), pas par le libellé `essence` : chênes décidus, feuillus, mixte → chêne sessile ; hêtre → hêtre ; pin sylvestre, pins mélangés, conifères → pin sylvestre ; pin laricio, pin noir → pin noir. À défaut : chêne sessile (feuillu, mixte), pin sylvestre (conifère) | choix de substitution, pas une mesure |
 | Bornes des mixtes | celles des feuillus | hypothèse |
 | Climat | température et précipitations de mars à septembre, 1961-1990, point du fichier de la bibliothèque le plus proche du centre de l'AOI, **lu** (Couchey : voir la fiche) | Piedallu et al. 2013 via Fortin et al. |
 | Indice social | 1,3 | exemple « arbre dominant » du rapport de l'acquéreur (§ 2.6), non mesuré |

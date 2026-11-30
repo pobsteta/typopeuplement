@@ -4,19 +4,44 @@
 \alias{essence_hd}
 \title{Essence du modèle pour un pixel}
 \usage{
-essence_hd(essence, composition, conf)
+essence_hd(
+  code_tfv,
+  composition,
+  conf,
+  bdforet = table_essences("bdforet_v2"),
+  fortin = table_essences("fortin2019")
+)
 }
 \arguments{
-\item{essence}{Attribut \code{essence} de la BD Forêt (un par pixel).}
+\item{code_tfv}{Code \code{CODE_TFV} de la BD Forêt V2 (un par pixel).}
 
 \item{composition}{\code{"feuillu"}, \code{"conifere"}, \code{"mixte"} ou \code{NA}.}
 
 \item{conf}{Bloc \code{diametre_indicatif} de la configuration.}
+
+\item{bdforet}{Table de correspondance de la BD Forêt (\code{\link[=table_essences]{table_essences()}} \code{"bdforet_v2"}).}
+
+\item{fortin}{Table de correspondance des essences de la relation (\code{\link[=table_essences]{table_essences()}} \code{"fortin2019"}).}
 }
 \value{
-Vecteur de noms latins.
+Vecteur de noms latins de la relation (ceux de \code{\link[=coefficients_hd]{coefficients_hd()}}). Attributs
+\code{inconnus} (table des codes absents de la table de la BD Forêt) et \code{sans_essence_modele}
+(codes connus sans essence du modèle utilisable), avec leurs effectifs.
 }
 \description{
-Essence de la BD Forêt V2 (attribut \code{essence}) vers l'essence du modèle ; à défaut, l'essence
-par défaut de la composition ; \code{NA} sans composition.
+Passe par des \strong{codes}, jamais par un libellé (mission 021) : poste \code{CODE_TFV} de la BD Forêt V2
+→ \code{cd_ref} TAXREF v18 → essence de Fortin et al. (2019) de même \code{cd_ref}. Pour chaque pixel :
+\enumerate{
+\item le \code{cd_ref} de substitution du code s'il y en a un (\code{essences_substitution}, par code ;
+hypothèse, pas une mesure), sinon le \code{cd_ref} du code dans la table de la BD Forêt
+(\code{\link[=table_essences]{table_essences()}}) ;
+\item l'essence de la relation qui a ce \code{cd_ref}, si ses covariables sont dans la configuration
+(\code{covariables.par_essence}) ;
+\item à défaut, l'essence par défaut de la composition (\code{essence_par_composition}, un \code{cd_ref}).
+}
+}
+\details{
+Rien n'est remplacé en silence : un code absent de la table de la BD Forêt, ou un code connu
+sans essence du modèle utilisable, produit un avertissement qui le nomme avec ses effectifs. Un
+code vide (\code{NA}) prend l'essence par défaut de la composition, sans avertissement.
 }

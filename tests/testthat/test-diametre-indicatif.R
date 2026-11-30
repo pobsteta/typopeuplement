@@ -68,24 +68,42 @@ test_that("climat : le point le plus proche est lu dans le fichier, jamais suppo
   expect_erreur(climat_hd(-1.5, 43.3), "aucun point climatique")
 })
 
-test_that("essence de substitution : BD Foret, sinon essence par defaut de la composition", {
+test_that("essence de substitution : par code de la BD Foret et cd_ref, sinon essence par defaut de la composition", {
   di <- jsonlite::fromJSON(chemin_generique2(), simplifyVector = FALSE)$national$diametre_indicatif
-  expect_warning(e <- essence_hd(c("Hêtre", "Chênes décidus", "Pin laricio, pin noir", "NC", NA, "Feuillus"),
-                                 c("feuillu", "feuillu", "conifere", "feuillu", "conifere", NA), di), "NC \\(1\\)")
+  # Hetre et pin laricio/noir : cd_ref de la table ; chenes decidus et feuillus : substitution par code ;
+  # LA6 (formation herbacee) : code connu sans essence du modele, signale ; NA : defaut sans avertissement.
+  expect_warning(e <- essence_hd(c("FF1-09-09", "FF1G01-01", "FF2G53-53", "LA6", NA, "FF1-49-49"),
+                                 c("feuillu", "feuillu", "conifere", "feuillu", "conifere", NA), di), "LA6 \\(1\\)")
   expect_identical(as.vector(e), c("Fagus sylvatica", "Quercus petraea", "Pinus nigra", "Quercus petraea", "Pinus sylvestris", NA))
 })
 
-test_that("essence_hd : accents, casse et encodage ne changent pas la correspondance ; une essence inconnue est signalee", {
+test_that("essence_hd : un code inconnu est signale avec ses effectifs, jamais remplace en silence", {
   di <- jsonlite::fromJSON(chemin_generique2(), simplifyVector = FALSE)$national$diametre_indicatif
-  hetre <- c("H\u00eatre", "hetre", " HETRE ", "H\u00caTRE", iconv("H\u00eatre", "UTF-8", "latin1"))
-  e <- expect_no_warning(essence_hd(hetre, "feuillu", di))
-  expect_identical(as.vector(e), rep("Fagus sylvatica", 5))
-  # Une essence sans correspondance retombe sur l'essence par defaut, mais pas en silence.
-  expect_warning(e2 <- essence_hd(c("Peuplier", "Peuplier", "H\u00eatre"), "feuillu", di), "Peuplier \\(2\\)")
+  e <- expect_no_warning(essence_hd(c("FF1-09-09", "FF2-52-52", "FF31", "FO2", NA), c("feuillu", "conifere", "mixte", "conifere", "feuillu"), di))
+  expect_identical(as.vector(e), c("Fagus sylvatica", "Pinus sylvestris", "Quercus petraea", "Pinus sylvestris", "Quercus petraea"))
+  # Code absent de la table de la BD Foret : avertissement nomme, avec ses effectifs.
+  expect_warning(e2 <- essence_hd(c("ZZ9", "ZZ9", "FF1-09-09"), "feuillu", di), "absents de la table.*ZZ9 \\(2\\)")
   expect_identical(as.vector(e2), c("Quercus petraea", "Quercus petraea", "Fagus sylvatica"))
-  expect_equal(as.integer(attr(e2, "non_reconnues")[["Peuplier"]]), 2L)
-  # Les valeurs vides (NA) ne declenchent pas d'avertissement.
-  expect_no_warning(essence_hd(c(NA, "Feuillus"), "feuillu", di))
+  expect_equal(as.integer(attr(e2, "inconnus")[["ZZ9"]]), 2L)
+  # Code connu dont le taxon n'a pas d'essence utilisable (meleze : genre Larix ; douglas : pas de covariables).
+  expect_warning(e3 <- essence_hd(c("FF2-63-63", "FF2-64-64", "FF2-64-64"), "conifere", di), "FF2-63-63 \\(1\\), FF2-64-64 \\(2\\)")
+  expect_identical(as.vector(e3), rep("Pinus sylvestris", 3))
+  # Un libelle n'est pas un code : il est signale, pas reconnu.
+  # (Le message passe par la locale de la session : on lit l'attribut, en UTF-8 quelle que soit la locale.)
+  expect_warning(e4 <- essence_hd("H\u00eatre", "feuillu", di), "absents de la table")
+  expect_identical(names(attr(e4, "inconnus")), "H\u00eatre")
+})
+
+test_that("essence_hd : meme resultat sous une locale non UTF-8", {
+  di <- jsonlite::fromJSON(chemin_generique2(), simplifyVector = FALSE)$national$diametre_indicatif
+  codes <- c("FF1-09-09", "FF1G01-01", "FF2G53-53", "FF2-80-80", "FO3", "FF2-52-52")
+  compo <- c("feuillu", "feuillu", "conifere", "conifere", "mixte", "conifere")
+  ref <- essence_hd(codes, compo, di)
+  ancien <- Sys.getlocale("LC_CTYPE")
+  ok <- suppressWarnings(Sys.setlocale("LC_CTYPE", "C"))
+  skip_if_not(nzchar(ok), "locale C indisponible")
+  on.exit(Sys.setlocale("LC_CTYPE", ancien), add = TRUE)
+  expect_identical(essence_hd(codes, compo, di, table_essences("bdforet_v2"), table_essences("fortin2019")), ref)
 })
 
 test_that("diametre_hd : une courbe non croissante est refusee, pas inversee en silence", {
@@ -99,7 +117,7 @@ test_that("diametre_hd : une courbe non croissante est refusee, pas inversee en 
 test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif, rien n'est ecrit dans types.tif", {
   conf <- lire_configuration(chemin_generique2(), "C20")
   v <- data.frame(x = c(850000, 850030, 850060, 850090, 850120), y = 6686000, composition = c("feuillu", "feuillu", "conifere", "feuillu", "feuillu"),
-                  essence = c("Chênes décidus", "Chênes décidus", "Pin sylvestre", "Chênes décidus", "Chênes décidus"),
+                  code_tfv = c("FF1G01-01", "FF1G01-01", "FF2-52-52", "FF1G01-01", "FF1G01-01"),
                   h_dom = c(12, 20, 24, 30, 20), hors_foret = c(FALSE, FALSE, FALSE, FALSE, TRUE),
                   sans_lidar = FALSE, sans_structure = FALSE)
   cd <- classe_diametre_indicative(v, conf)

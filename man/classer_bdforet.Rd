@@ -12,7 +12,8 @@ classer_bdforet(x, y, bdforet)
 \item{bdforet}{\code{sf} de \code{\link[=lire_bdforet]{lire_bdforet()}}.}
 }
 \value{
-data.frame : \code{foret}, \code{composition}, \code{ouverte_bdforet}, \code{tfv_g11}.
+data.frame : \code{foret}, \code{composition}, \code{ouverte_bdforet}, \code{tfv_g11}, \code{essence} (libellé,
+affichage seulement), \code{code_tfv} (code du poste, \code{NA} si la couche n'a pas la colonne).
 }
 \description{
 Pour chaque point (centre de pixel), la formation végétale qui le contient :

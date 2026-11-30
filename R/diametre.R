@@ -175,47 +175,67 @@ climat_hd <- function(lon, lat, fichier = file.path(dossier_hd(), "climat_points
 
 #' Essence du modèle pour un pixel
 #'
-#' Essence de la BD Forêt V2 (attribut `essence`) vers l'essence du modèle ; à défaut, l'essence
-#' par défaut de la composition ; `NA` sans composition.
+#' Passe par des **codes**, jamais par un libellé (mission 021) : poste `CODE_TFV` de la BD Forêt V2
+#' → `cd_ref` TAXREF v18 → essence de Fortin et al. (2019) de même `cd_ref`. Pour chaque pixel :
+#' 1. le `cd_ref` de substitution du code s'il y en a un (`essences_substitution`, par code ;
+#'    hypothèse, pas une mesure), sinon le `cd_ref` du code dans la table de la BD Forêt
+#'    ([table_essences()]) ;
+#' 2. l'essence de la relation qui a ce `cd_ref`, si ses covariables sont dans la configuration
+#'    (`covariables.par_essence`) ;
+#' 3. à défaut, l'essence par défaut de la composition (`essence_par_composition`, un `cd_ref`).
 #'
-#' @param essence Attribut `essence` de la BD Forêt (un par pixel).
+#' Rien n'est remplacé en silence : un code absent de la table de la BD Forêt, ou un code connu
+#' sans essence du modèle utilisable, produit un avertissement qui le nomme avec ses effectifs. Un
+#' code vide (`NA`) prend l'essence par défaut de la composition, sans avertissement.
+#'
+#' @param code_tfv Code `CODE_TFV` de la BD Forêt V2 (un par pixel).
 #' @param composition `"feuillu"`, `"conifere"`, `"mixte"` ou `NA`.
 #' @param conf Bloc `diametre_indicatif` de la configuration.
-#' @return Vecteur de noms latins.
+#' @param bdforet Table de correspondance de la BD Forêt ([table_essences()] `"bdforet_v2"`).
+#' @param fortin Table de correspondance des essences de la relation ([table_essences()] `"fortin2019"`).
+#' @return Vecteur de noms latins de la relation (ceux de [coefficients_hd()]). Attributs
+#'   `inconnus` (table des codes absents de la table de la BD Forêt) et `sans_essence_modele`
+#'   (codes connus sans essence du modèle utilisable), avec leurs effectifs.
 #' @export
-essence_hd <- function(essence, composition, conf) {
+essence_hd <- function(code_tfv, composition, conf, bdforet = table_essences("bdforet_v2"),
+                       fortin = table_essences("fortin2019")) {
+  code <- as.character(code_tfv)
   sub <- conf$essences_substitution
-  sub <- sub[names(sub) != "note"]
-  cle_sub <- normaliser_essence(names(sub))
-  e <- unname(vapply(normaliser_essence(essence), function(x) {
-    k <- match(x, cle_sub)
-    if (is.na(x) || is.na(k)) NA_character_ else sub[[k]]
-  }, ""))
-  defaut <- vapply(as.character(composition), function(x) {
-    if (is.na(x) || is.null(conf$essence_par_composition[[x]])) NA_character_ else conf$essence_par_composition[[x]]
+  sub <- unlist(sub[names(sub) != "note"])
+  utilisables <- setdiff(names(conf$covariables$par_essence), "note")
+  # cd_ref -> essence de la relation, seulement si ses covariables sont connues.
+  vers_essence <- function(cd) {
+    e <- fortin$libelle_source[match(as.character(cd), fortin$cd_ref)]
+    e[!(e %in% utilisables)] <- NA_character_
+    e
+  }
+  connu <- !is.na(code) & code %in% bdforet$code_source
+  cd <- ifelse(!is.na(code) & code %in% names(sub), unname(sub[code]),
+               bdforet$cd_ref[match(code, bdforet$code_source)])
+  e <- vers_essence(cd)
+  def_cd <- vapply(as.character(composition), function(x) {
+    if (is.na(x) || is.null(conf$essence_par_composition[[x]])) NA_character_ else as.character(conf$essence_par_composition[[x]])
   }, "")
-  out <- ifelse(is.na(e), defaut, e)
+  defaut <- vers_essence(def_cd)
+  if (any(!is.na(def_cd) & is.na(defaut))) {
+    arreter("essence_par_composition : cd_ref sans essence de la relation ni covariables")
+  }
+  out <- unname(ifelse(is.na(e), defaut, e))
   out[is.na(composition)] <- NA_character_
-  # Une essence de la BD Forêt sans correspondance retombe sur l'essence par défaut : on le dit.
-  non <- !is.na(essence) & is.na(e) & !is.na(composition)
-  tab <- table(as.character(essence[non]))
-  out <- unname(out)
-  attr(out, "non_reconnues") <- tab
-  if (length(tab) > 0) {
-    warning(sprintf("essence_hd : essences de la BD For\u00eat sans correspondance, remplac\u00e9es par l'essence par d\u00e9faut de la composition : %s",
-                    paste(sprintf("%s (%d)", names(tab), as.integer(tab)), collapse = ", ")), call. = FALSE)
+  a_dire <- !is.na(composition)
+  inc <- effectifs_codes(code[a_dire & !is.na(code) & !connu])
+  sans <- effectifs_codes(code[a_dire & connu & is.na(e)])
+  attr(out, "inconnus") <- inc$table
+  attr(out, "sans_essence_modele") <- sans$table
+  if (length(inc$table) > 0) {
+    warning(sprintf("essence_hd : codes absents de la table de la BD For\u00eat V2, remplac\u00e9s par l'essence par d\u00e9faut de la composition : %s",
+                    inc$texte), call. = FALSE)
+  }
+  if (length(sans$table) > 0) {
+    warning(sprintf("essence_hd : codes de la BD For\u00eat sans essence du mod\u00e8le, remplac\u00e9s par l'essence par d\u00e9faut de la composition : %s",
+                    sans$texte), call. = FALSE)
   }
   out
-}
-
-# Sans accent, sans majuscule, sans espace de bord : « Hêtre », « hetre » et « HÊTRE » sont la même
-# clé, quelle que soit la locale (les accents sont écrits en \u pour ne pas dépendre de l'encodage).
-normaliser_essence <- function(x) {
-  x <- tolower(enc2utf8(as.character(x)))
-  x <- gsub("[\u00e0\u00e2\u00e4]", "a", x); x <- gsub("[\u00e9\u00e8\u00ea\u00eb]", "e", x)
-  x <- gsub("[\u00ee\u00ef]", "i", x); x <- gsub("[\u00f4\u00f6]", "o", x)
-  x <- gsub("[\u00f9\u00fb\u00fc]", "u", x); x <- gsub("\u00e7", "c", x)
-  trimws(x)
 }
 
 #' Classe de diamètre indicative de l'arbre dominant, par pixel
@@ -233,7 +253,7 @@ normaliser_essence <- function(x) {
 #' incertaine. Ne change pas le type de peuplement.
 #'
 #' @param v data.frame de [variables_structure_ifn()] (colonnes `x`, `y`, `h_dom`, `composition`,
-#'   `essence`, `hors_foret`, `sans_lidar`, `sans_structure`).
+#'   `code_tfv`, `hors_foret`, `sans_lidar`, `sans_structure`).
 #' @param conf Configuration effective ([lire_configuration()] de `generique-ifn.json`).
 #' @param climat Liste de [climat_hd()] ; `NULL` : lue au point le plus proche du centre de `v`.
 #' @param coef Coefficients ([coefficients_hd()]).
@@ -241,7 +261,7 @@ normaliser_essence <- function(x) {
 #'   `hors_domaine`. Attributs `climat` et `declarations` (les hypothèses, pour la fiche).
 #' @export
 classe_diametre_indicative <- function(v, conf, climat = NULL, coef = coefficients_hd()) {
-  verifier_colonnes(v, c("x", "y", "h_dom", "composition", "essence"), "les variables")
+  verifier_colonnes(v, c("x", "y", "h_dom", "composition", "code_tfv"), "les variables")
   di <- conf$diametre_indicatif
   if (is.null(di)) arreter("configuration sans bloc diametre_indicatif")
   if (is.null(climat)) {
@@ -252,7 +272,8 @@ classe_diametre_indicative <- function(v, conf, climat = NULL, coef = coefficien
   }
   eligible <- !is.na(v$h_dom) & !is.na(v$composition) & !(v$hors_foret %in% TRUE) &
     !(v$sans_lidar %in% TRUE) & !(v$sans_structure %in% TRUE)
-  esp <- essence_hd(v$essence, v$composition, di)
+  ver <- conf$essences$taxref_version %||% VERSION_TAXREF
+  esp <- essence_hd(v$code_tfv, v$composition, di, table_essences("bdforet_v2", ver), table_essences("fortin2019", ver))
   n <- nrow(v)
   out <- data.frame(essence_hd = ifelse(eligible, esp, NA_character_), d_est = NA_real_, classe = NA_integer_,
                     appartenance_classe = NA_real_, hors_domaine = NA_character_, stringsAsFactors = FALSE)

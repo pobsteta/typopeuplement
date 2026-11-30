@@ -42,4 +42,26 @@
 
 ## Rendu
 
-(à remplir)
+Par `dev`, le 2026-11-30, branche `travail-021`.
+
+**Référentiel.** TAXREF v18 figé dans `generique-ifn.json` (bloc `essences` : version, URL, MD5 `f3b4b9d7…`), la même archive que sylvostation (lue dans son cache, non copiée). L'extrait de sylvostation ne contient pas les essences : extrait propre `inst/extdata/essences/taxref_v18_essences.csv` (134 lignes : `CD_NOM`, `CD_REF`, `LB_NOM`, `RANG`, `ORDRE`). Licence : Licence Ouverte d'après data.gouv.fr (relevé de sylvostation), **non revérifiée** ici (data.gouv.fr injoignable) ; ni la page PatriNat ni `TAXREFv18.pdf` n'en citent ; référence conseillée Gargominy et al. 2025. Détail : `inst/extdata/essences/LISEZ-MOI.md`, `docs/referentiels/essences-taxref.md`.
+
+**Tables** (`inst/extdata/essences/*_taxref_v18.csv`, script `inst/scripts/essences-taxref.R`) :
+
+| Table | Lignes | Avec `cd_ref` | Provisoires |
+|---|---|---|---|
+| BD Forêt V2 (postes `CODE_TFV`, descriptif p. 9-12, 14-16) | 32 | 10 | 0 (vernaculaires contrôlés contre `NOM_VERN` de TAXREF) |
+| PSDRF (`SpeciesCode.csv` + `CORM`, `Het`) | 129 | 121 | 17 : 10 noms corrigés (cd_ref proposé), 7 codes sans `cd_ref` (`F.D`, `R.D`, `FRU`, `SAP`, `COR`, `CORM`, `Het`) ; `IND` sans groupe |
+| Fortin 2019 / lerfob | 44 | 44 | 0 |
+
+**Code.** `essence_hd()` prend le `code_tfv` du pixel (nouvelle colonne de `classer_bdforet()` et `variables_structure_ifn()`) : substitution par code (`essences_substitution`, en `cd_ref`), sinon `cd_ref` de la table, puis essence de Fortin de même `cd_ref` si ses covariables existent, sinon défaut de la composition (en `cd_ref`). Code inconnu ou sans essence du modèle : avertissement nommé avec effectifs. `lire_psdrf()` tire `cd_ref`, `nom_latin` et `groupe` de la table PSDRF par le code ; code inconnu : avertissement nommé. Lecture des CSV en octets (`lire_csv_octets()`). `normaliser_essence()` et `CODES_HORS_TABLE_PSDRF` sont retirés.
+
+**Non-régression.**
+- Couchey sous `C.UTF-8` : `carte_types.csv`, `surface_par_type.csv`, `surface_classe_diametre.csv`, `fiche_validation.md` identiques octet pour octet à `couchey-reel7` ; valeurs des six rasters identiques.
+- Sous `LC_ALL=C` : valeurs des rasters, `carte_types.csv`, pixels et hectares par type et par classe identiques. Mais le rendu Quarto du rapport échoue, des accents sortent en `<U+00E9>` dans les CSV de libellés et la fiche, et `surface_par_type.csv` est trié autrement. **Ce n'est pas dû à la mission** : `main` (1b27eda) sous `C` donne exactement les mêmes fichiers et la même erreur. Défaut préexistant, hors périmètre, à ouvrir en mission.
+- PSDRF complet (238 719 tiges) sous les deux locales : groupe de chaque tige et surface terrière par classe identiques à `main`.
+
+**Tests.** `.claude/test-command` : sous `C.UTF-8`, 249 tests R, 0 échec, 7 sautés, avec terra 1.7.65 et 1.9.60 ; pytest 17 réussis. Sous `LC_ALL=C` : les tests de la mission (tables, `essence_hd`, `lire_psdrf`, dont les tests de locale) passent ; 6 tests échouent, tous **préexistants** et échouant aussi sur `main` sous `C` (libellés accentués des déclarations et du rapport : `classe indicative…`, `parts de types…`, `rendu…`, `pipeline…`, `etiquette…`, `lancer_demo…`) ; sur `main`, l'ancien test `essence_hd : accents…` échouait aussi sous `C`, il est remplacé. `pkgdown::check_pkgdown()` : aucun problème.
+
+**Reste.** Vérification un à un des 17 rattachements PSDRF provisoires par le relecteur ; licence de TAXREF à confirmer ; défaut des sorties texte sous `LC_ALL=C` (préexistant).
+
