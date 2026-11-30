@@ -2,7 +2,11 @@
 
 Classement botanique par le genre (premier mot du nom latin) : conifères
 (gymnospermes) en `"resineux"`, le reste en `"feuillus"`. L'if (*Taxus*)
-et le genévrier (*Juniperus*) sont des conifères.
+et le genévrier (*Juniperus*) sont des conifères. Depuis la mission 021,
+[`lire_psdrf()`](https://pobsteta.github.io/typopeuplement/reference/lire_psdrf.md)
+ne s'en sert plus (le groupe vient de la table de correspondance TAXREF,
+[`table_essences()`](https://pobsteta.github.io/typopeuplement/reference/table_essences.md))
+: elle sert de contrôle à la construction de la table.
 
 ## Usage
 

@@ -105,8 +105,9 @@ data.frame comme
 [`variables_sans_onf()`](https://pobsteta.github.io/typopeuplement/reference/variables_sans_onf.md),
 plus `couvert_absolu`, `sous_etage_rel`, `composition`,
 `composition_code` (1 feuillu, 2 conifère, 3 mixte, 0 non classée),
-`tfv_g11`, `hors_foret`, `sans_lidar`, `sans_structure`,
-`pres_du_seuil`, `couverture_partielle`.
+`tfv_g11`, `essence` (libellé), `code_tfv` (code du poste de la BD Forêt
+V2), `hors_foret`, `sans_lidar`, `sans_structure`, `pres_du_seuil`,
+`couverture_partielle`.
 
 ## Details
 

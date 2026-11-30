@@ -29,7 +29,7 @@ classe_diametre_indicative(v, conf, climat = NULL, coef = coefficients_hd())
 
   data.frame de
   [`variables_structure_ifn()`](https://pobsteta.github.io/typopeuplement/reference/variables_structure_ifn.md)
-  (colonnes `x`, `y`, `h_dom`, `composition`, `essence`, `hors_foret`,
+  (colonnes `x`, `y`, `h_dom`, `composition`, `code_tfv`, `hors_foret`,
   `sans_lidar`, `sans_structure`).
 
 - conf:

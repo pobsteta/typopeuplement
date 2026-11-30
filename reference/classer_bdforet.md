@@ -33,4 +33,6 @@ classer_bdforet(x, y, bdforet)
 
 ## Value
 
-data.frame : `foret`, `composition`, `ouverte_bdforet`, `tfv_g11`.
+data.frame : `foret`, `composition`, `ouverte_bdforet`, `tfv_g11`,
+`essence` (libellé, affichage seulement), `code_tfv` (code du poste ; si
+la couche n'a pas la colonne : `NA` et un avertissement).

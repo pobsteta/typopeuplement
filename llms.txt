@@ -212,6 +212,10 @@ Cartes des types, couche de confiance, état de preuve, limites.
   : MNT du LiDAR HD d'une liste de dalles
 - [`essence_hd()`](https://pobsteta.github.io/typopeuplement/reference/essence_hd.md)
   : Essence du modèle pour un pixel
+- [`table_essences()`](https://pobsteta.github.io/typopeuplement/reference/table_essences.md)
+  : Table de correspondance des essences vers TAXREF
+- [`taxref_essences()`](https://pobsteta.github.io/typopeuplement/reference/taxref_essences.md)
+  : Extrait de TAXREF des essences
 - [`hauteur_hd()`](https://pobsteta.github.io/typopeuplement/reference/hauteur_hd.md)
   : Hauteur d'un arbre de diamètre D (relation de Fortin et al., 2019)
 - [`sigma_hauteur_hd()`](https://pobsteta.github.io/typopeuplement/reference/sigma_hauteur_hd.md)
