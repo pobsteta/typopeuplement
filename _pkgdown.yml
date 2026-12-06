@@ -30,6 +30,7 @@ reference:
     contents:
       - typopeuplement-package
       - typer_peuplements
+      - typer_srgs_gsm
       - lancer_demo
       - generer_jeu_synthetique
       - ecrire_livrables

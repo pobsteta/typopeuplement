@@ -425,3 +425,52 @@ lancer_demo <- function(sortie = file.path(tempdir(), "typopeuplement_demo"),
   informer(paste(c(resume_resultat(res), paste0("  livrables : ", sortie)), collapse = "\n"))
   invisible(res)
 }
+
+#' Carte des types SRGS et des types GSM d'une emprise
+#'
+#' Branche la clé SRGS Auvergne-Rhône-Alpes (mission 016) dans la chaîne en « variables
+#' fournies » et produit, sur une même emprise et avec les mêmes variables, les deux cartes
+#' de l'AOI pilote (mission 018) : les **8 types SRGS** en légende prioritaire (forêts
+#' privées, ADR 0008), puis les types de structure du GSM Alpes du Nord. Forêt publique et
+#' forêt privée sont traitées de la même façon (arbitrage C14).
+#'
+#' Livrables dans `sortie` : ceux de la clé GSM ([ecrire_livrables()] : `types.tif`,
+#' `variables.tif`, `confiance.tif`, fiche, tables) ; pour la clé SRGS, `types_srgs.tif`,
+#' `confiance_srgs.tif` et `correspondance_types_srgs.csv` (noms que lit
+#' [legendes_livrables()]). Un pixel que la clé SRGS ne décrit pas (types GSM R, L, C, CH,
+#' boisement de hauteur potentielle < 15 m) n'a pas de type SRGS : le drapeau `hors_cle`
+#' de `confiance_srgs.tif` le porte, sans repli sur un autre type.
+#'
+#' @inheritParams typer_peuplements
+#' @param configuration_srgs Chemin de la configuration de la clé SRGS ; par défaut
+#'   `srgs-aura.json` du package.
+#' @param configuration_gsm Chemin de la configuration de la clé GSM ; par défaut
+#'   `vercors-h10.json` du package.
+#' @return Liste `srgs` et `gsm` (objets `typo_resultat`), invisible si `sortie` est donné.
+#' @export
+typer_srgs_gsm <- function(variables, ser = "H10", milieu = NULL, strates = NULL,
+                           sortie = NULL, aoi = NULL, graine = 0,
+                           configuration_srgs = system.file("extdata", "config", "srgs-aura.json",
+                                                            package = "typopeuplement"),
+                           configuration_gsm = system.file("extdata", "config", "vercors-h10.json",
+                                                           package = "typopeuplement"),
+                           reference_strates = "hpot", modele_hp = NULL,
+                           methode_strates = "hybride") {
+  lancer <- function(configuration) {
+    typer_peuplements(aoi, ser = ser, configuration = configuration, graine = graine,
+                      variables = variables, milieu = milieu, strates = strates,
+                      reference_strates = reference_strates, modele_hp = modele_hp,
+                      methode_strates = methode_strates)
+  }
+  res <- list(srgs = lancer(configuration_srgs), gsm = lancer(configuration_gsm))
+  if (is.null(sortie)) return(res)
+  ecrire_livrables(res$gsm, sortie)
+  tmp <- tempfile("srgs_")
+  on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
+  ecrire_livrables(res$srgs, tmp)
+  file.copy(file.path(tmp, "types.tif"), file.path(sortie, "types_srgs.tif"), overwrite = TRUE)
+  file.copy(file.path(tmp, "confiance.tif"), file.path(sortie, "confiance_srgs.tif"), overwrite = TRUE)
+  file.copy(file.path(tmp, "correspondance_types.csv"),
+            file.path(sortie, "correspondance_types_srgs.csv"), overwrite = TRUE)
+  invisible(res)
+}
