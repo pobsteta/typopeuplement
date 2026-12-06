@@ -33,12 +33,15 @@ somme_fenetre <- function(grille, fenetre) {
 #' @param probas data.frame de probabilités, une colonne par type, une ligne par pixel.
 #' @param i,j Indices entiers de ligne et de colonne de chaque pixel dans la grille.
 #' @param fenetre Côté de la fenêtre, en pixels. **Provisoire** : 3, repris du prototype.
+#' @param figes Logique, un par pixel : un pixel figé échappe au lissage (il garde ses
+#'   probabilités) mais compte dans la moyenne de ses voisins ; `NULL` : aucun. Voir
+#'   [pixels_tnu()].
 #' @param poids Poids positifs ou nuls de chaque pixel ; `NULL` : 1 partout (lissage
 #'   d'avant).
 #'
 #' @return data.frame de mêmes colonnes et de mêmes lignes que `probas`.
 #' @export
-lisser_probabilites <- function(probas, i, j, fenetre = 3, poids = NULL) {
+lisser_probabilites <- function(probas, i, j, fenetre = 3, poids = NULL, figes = NULL) {
   if (fenetre <= 1) return(probas)
   i <- as.integer(i)
   j <- as.integer(j)
@@ -60,11 +63,36 @@ lisser_probabilites <- function(probas, i, j, fenetre = 3, poids = NULL) {
     grille[pos] <- as.numeric(probas[[k]]) * poids
     out[, k] <- somme_fenetre(grille, fenetre)[pos] / n
   }
-  # Poids nul : le pixel n'emprunte rien, il garde ses probabilités.
+  # Poids nul : le pixel n'emprunte rien, il garde ses probabilités. Pixel figé : idem,
+  # mais il compte dans la moyenne de ses voisins (ils sont lissés comme avant).
   nul <- poids <= 0
+  if (!is.null(figes)) nul <- nul | (figes %in% TRUE)
   if (any(nul)) out[nul, ] <- as.matrix(probas)[nul, , drop = FALSE]
   out <- out / rowSums(out)
   res <- as.data.frame(out)
   names(res) <- names(probas)
   res
+}
+
+#' Pixels que la clé dure range en TNU
+#'
+#' Règle de Pascal (2026-12-06, mission 018) : un pixel que la clé range en TNU
+#' (terrain nu, couvert < 0,1) échappe au lissage spatial et garde son type, quelle que
+#' soit la majorité de la fenêtre. Sa confiance est celle de la clé dure : ses
+#' probabilités ne sont pas modifiées, aucune probabilité n'est inventée. Les pixels hors
+#' clé ne sont pas concernés (ils restent sans type).
+#'
+#' @param probas data.frame de probabilités avant lissage, une colonne par type.
+#' @param hors_cle Logique, un par pixel, ou `NULL`.
+#' @param code Code du type de terrain nu dans la clé.
+#' @return Logique, un par ligne de `probas` ; tout `FALSE` si la clé n'a pas de type
+#'   `code`.
+#' @export
+pixels_tnu <- function(probas, hors_cle = NULL, code = "TNU") {
+  if (!code %in% names(probas)) return(rep(FALSE, nrow(probas)))
+  p <- as.matrix(probas)
+  haut <- p[, code]
+  maxi <- suppressWarnings(apply(p, 1, max, na.rm = TRUE))
+  tnu <- !is.na(haut) & haut > 0 & haut >= maxi
+  if (is.null(hors_cle)) tnu else tnu & !(hors_cle %in% TRUE)
 }

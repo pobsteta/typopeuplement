@@ -79,7 +79,8 @@ executer_chaine <- function(placettes, pixels, conf) {
   probas <- appartenances_types(cle, entree)
   hors_cle <- attr(probas, "hors_cle")
   attr(probas, "hors_cle") <- NULL
-  probas <- lisser_probabilites(probas, pixels$i, pixels$j, conf$lissage_fenetre %||% 3)
+  probas <- lisser_probabilites(probas, pixels$i, pixels$j, conf$lissage_fenetre %||% 3,
+                                figes = pixels_tnu(probas, hors_cle))
   carte <- decider_type(probas, as.numeric(cle$marge_entre_deux %||% 0.15))
   carte$hors_cle <- hors_cle
   p_cols <- probas
@@ -782,7 +783,7 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
   # de ses voisins, et il ne leur en emprunte pas (aller-retour 1/3 de la mission 012).
   probas <- chronometrer(chrono, "lissage", length(ok), {
     lisser_probabilites(probas, variables$i[ok], variables$j[ok], conf$lissage_fenetre %||% 3,
-                        poids = as.numeric(!hors_cle))
+                        poids = as.numeric(!hors_cle), figes = pixels_tnu(probas, hors_cle))
   })
 
   # 4. Décision et assemblage de la carte (une ligne par pixel, vide hors précomptable).

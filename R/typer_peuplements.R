@@ -463,13 +463,12 @@ typer_srgs_gsm <- function(variables, ser = "H10", milieu = NULL, strates = NULL
                       methode_strates = methode_strates)
   }
   res <- list(srgs = lancer(configuration_srgs), gsm = lancer(configuration_gsm))
-  # Limite connue du lissage 3 x 3 (relecture de la mission 018, question posée à Pascal) :
-  # il range en FRE presque tous les pixels que la clé classe TNU (couvert < 0,1). Il n'est
-  # pas changé ici ; la fiche SRGS le dit.
+  # Règle de Pascal du 2026-12-06 : la fiche SRGS le dit.
   res$srgs$fiche_validation$declarations <- c(res$srgs$fiche_validation$declarations, paste0(
-    "Limite du lissage : le lissage 3 × 3 range en FRE presque tous les pixels que la clé ",
-    "SRGS classe TNU (couvert < 0,1) ; le type TNU de la carte est donc sous-représenté. ",
-    "Lissage inchangé, question posée à Pascal."))
+    "Lissage et TNU (règle de Pascal, 2026-12-06) : les pixels que la clé range en TNU ",
+    "(couvert < 0,1) échappent au lissage spatial et gardent le type TNU, quelle que soit la ",
+    "majorité de la fenêtre 3 × 3 ; leur confiance est celle de la clé dure (aucune ",
+    "probabilité inventée). Les autres types restent lissés ; les pixels hors clé restent sans type."))
   if (is.null(sortie)) return(res)
   ecrire_livrables(res$gsm, sortie)
   tmp <- tempfile("srgs_")
