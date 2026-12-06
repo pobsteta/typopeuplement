@@ -8,7 +8,7 @@ moyenne ; les lignes sont ramenées à une somme de 1.
 ## Usage
 
 ``` r
-lisser_probabilites(probas, i, j, fenetre = 3, poids = NULL)
+lisser_probabilites(probas, i, j, fenetre = 3, poids = NULL, figes = NULL)
 ```
 
 ## Arguments
@@ -30,6 +30,13 @@ lisser_probabilites(probas, i, j, fenetre = 3, poids = NULL)
 
   Poids positifs ou nuls de chaque pixel ; `NULL` : 1 partout (lissage
   d'avant).
+
+- figes:
+
+  Logique, un par pixel : un pixel figé échappe au lissage (il garde ses
+  probabilités) mais compte dans la moyenne de ses voisins ; `NULL` :
+  aucun. Voir
+  [`pixels_tnu()`](https://pobsteta.github.io/typopeuplement/reference/pixels_tnu.md).
 
 ## Value
 

@@ -8,6 +8,8 @@
   hexagonale
 - [`typer_peuplements()`](https://pobsteta.github.io/typopeuplement/reference/typer_peuplements.md)
   : Typer les peuplements d'une emprise
+- [`typer_srgs_gsm()`](https://pobsteta.github.io/typopeuplement/reference/typer_srgs_gsm.md)
+  : Carte des types SRGS et des types GSM d'une emprise
 - [`lancer_demo()`](https://pobsteta.github.io/typopeuplement/reference/lancer_demo.md)
   : Lancer la démonstration
 - [`generer_jeu_synthetique()`](https://pobsteta.github.io/typopeuplement/reference/generer_jeu_synthetique.md)
@@ -239,6 +241,9 @@ Cartes des types, couche de confiance, état de preuve, limites.
 
 - [`lisser_probabilites()`](https://pobsteta.github.io/typopeuplement/reference/lisser_probabilites.md)
   : Lisser les probabilités à l'échelle de lecture
+
+- [`pixels_tnu()`](https://pobsteta.github.io/typopeuplement/reference/pixels_tnu.md)
+  : Pixels que la clé dure range en TNU
 
 - [`matrice_confusion()`](https://pobsteta.github.io/typopeuplement/reference/matrice_confusion.md)
   : Matrice de confusion

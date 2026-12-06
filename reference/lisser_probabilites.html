@@ -48,7 +48,7 @@ forêt) ne comptent pas dans la moyenne ; les lignes sont ramenées à une somme
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lisser_probabilites</span><span class="op">(</span><span class="va">probas</span>, <span class="va">i</span>, <span class="va">j</span>, fenetre <span class="op">=</span> <span class="fl">3</span>, poids <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lisser_probabilites</span><span class="op">(</span><span class="va">probas</span>, <span class="va">i</span>, <span class="va">j</span>, fenetre <span class="op">=</span> <span class="fl">3</span>, poids <span class="op">=</span> <span class="cn">NULL</span>, figes <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -70,6 +70,12 @@ forêt) ne comptent pas dans la moyenne ; les lignes sont ramenées à une somme
 <dt id="arg-poids">poids<a class="anchor" aria-label="anchor" href="#arg-poids"></a></dt>
 <dd><p>Poids positifs ou nuls de chaque pixel ; <code>NULL</code> : 1 partout (lissage
 d'avant).</p></dd>
+
+
+<dt id="arg-figes">figes<a class="anchor" aria-label="anchor" href="#arg-figes"></a></dt>
+<dd><p>Logique, un par pixel : un pixel figé échappe au lissage (il garde ses
+probabilités) mais compte dans la moyenne de ses voisins ; <code>NULL</code> : aucun. Voir
+<code><a href="pixels_tnu.html">pixels_tnu()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

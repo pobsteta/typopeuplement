@@ -28,7 +28,9 @@ fiche_validation(observe, probas, grappe, ser = "")
 
 - ser:
 
-  Nom de la SER.
+  Nom de la SER. Les placettes hors clé (type observé `NA`) sortent des
+  matrices de confusion ; leur nombre est rendu dans `n_hors_cle` et
+  déclaré dans la fiche en Markdown.
 
 ## Value
 
