@@ -4,7 +4,7 @@
 \alias{lisser_probabilites}
 \title{Lisser les probabilités à l'échelle de lecture}
 \usage{
-lisser_probabilites(probas, i, j, fenetre = 3, poids = NULL)
+lisser_probabilites(probas, i, j, fenetre = 3, poids = NULL, figes = NULL)
 }
 \arguments{
 \item{probas}{data.frame de probabilités, une colonne par type, une ligne par pixel.}
@@ -15,6 +15,10 @@ lisser_probabilites(probas, i, j, fenetre = 3, poids = NULL)
 
 \item{poids}{Poids positifs ou nuls de chaque pixel ; \code{NULL} : 1 partout (lissage
 d'avant).}
+
+\item{figes}{Logique, un par pixel : un pixel figé échappe au lissage (il garde ses
+probabilités) mais compte dans la moyenne de ses voisins ; \code{NULL} : aucun. Voir
+\code{\link[=pixels_tnu]{pixels_tnu()}}.}
 }
 \value{
 data.frame de mêmes colonnes et de mêmes lignes que \code{probas}.

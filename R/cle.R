@@ -245,14 +245,20 @@ classer_types <- function(cle, variables) {
 #'
 #' La référence de validation est la clé appliquée aux mesures, pas le type relevé à
 #' dire d'expert (Souchon, 2020). La souplesse de la clé est mise à zéro : on applique
-#' la clé dure.
+#' la clé dure. Une ligne que la clé ne décrit pas (drapeau `hors_cle`, par exemple un
+#' type GSM sans équivalent SRGS ou un boisement de hauteur potentielle trop basse) n'a
+#' pas de type : elle reçoit `NA`, jamais le premier type de la clé (mission 018).
 #'
 #' @inheritParams appartenances_types
 #' @param mesures data.frame des variables mesurées (une ligne par placette).
-#' @return Vecteur de codes de types, un par ligne de `mesures`.
+#' @return Vecteur de codes de types, un par ligne de `mesures` (`NA` hors clé).
 #' @export
 types_observes <- function(cle, mesures) {
   dure <- cle
   dure$souplesse <- list()
-  decider_type(appartenances_types(dure, mesures))$type
+  probas <- appartenances_types(dure, mesures)
+  hors_cle <- attr(probas, "hors_cle")
+  type <- decider_type(probas)$type
+  if (!is.null(hors_cle)) type[hors_cle %in% TRUE] <- NA_character_
+  type
 }
