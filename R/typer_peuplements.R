@@ -436,7 +436,7 @@ lancer_demo <- function(sortie = file.path(tempdir(), "typopeuplement_demo"),
 #'
 #' Livrables dans `sortie` : ceux de la clé GSM ([ecrire_livrables()] : `types.tif`,
 #' `variables.tif`, `confiance.tif`, fiche, tables) ; pour la clé SRGS, `types_srgs.tif`,
-#' `confiance_srgs.tif` et `correspondance_types_srgs.csv` (noms que lit
+#' `confiance_srgs.tif`, `fiche_validation_srgs.md` et `correspondance_types_srgs.csv` (noms que lit
 #' [legendes_livrables()]). Un pixel que la clé SRGS ne décrit pas (types GSM R, L, C, CH,
 #' boisement de hauteur potentielle < 15 m) n'a pas de type SRGS : le drapeau `hors_cle`
 #' de `confiance_srgs.tif` le porte, sans repli sur un autre type.
@@ -463,14 +463,25 @@ typer_srgs_gsm <- function(variables, ser = "H10", milieu = NULL, strates = NULL
                       methode_strates = methode_strates)
   }
   res <- list(srgs = lancer(configuration_srgs), gsm = lancer(configuration_gsm))
+  # Limite connue du lissage 3 x 3 (relecture de la mission 018, question posée à Pascal) :
+  # il range en FRE presque tous les pixels que la clé classe TNU (couvert < 0,1). Il n'est
+  # pas changé ici ; la fiche SRGS le dit.
+  res$srgs$fiche_validation$declarations <- c(res$srgs$fiche_validation$declarations, paste0(
+    "Limite du lissage : le lissage 3 × 3 range en FRE presque tous les pixels que la clé ",
+    "SRGS classe TNU (couvert < 0,1) ; le type TNU de la carte est donc sous-représenté. ",
+    "Lissage inchangé, question posée à Pascal."))
   if (is.null(sortie)) return(res)
   ecrire_livrables(res$gsm, sortie)
   tmp <- tempfile("srgs_")
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
   ecrire_livrables(res$srgs, tmp)
-  file.copy(file.path(tmp, "types.tif"), file.path(sortie, "types_srgs.tif"), overwrite = TRUE)
-  file.copy(file.path(tmp, "confiance.tif"), file.path(sortie, "confiance_srgs.tif"), overwrite = TRUE)
-  file.copy(file.path(tmp, "correspondance_types.csv"),
-            file.path(sortie, "correspondance_types_srgs.csv"), overwrite = TRUE)
+  copies <- c(types.tif = "types_srgs.tif", confiance.tif = "confiance_srgs.tif",
+              correspondance_types.csv = "correspondance_types_srgs.csv",
+              fiche_validation.md = "fiche_validation_srgs.md")
+  ok <- file.copy(file.path(tmp, names(copies)), file.path(sortie, copies), overwrite = TRUE)
+  if (!all(ok)) {
+    arreter(sprintf("copie des livrables SRGS impossible vers %s : %s", sortie,
+                    paste(copies[!ok], collapse = ", ")))
+  }
   invisible(res)
 }

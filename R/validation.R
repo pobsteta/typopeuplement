@@ -102,11 +102,22 @@ agreger_grappes <- function(observe, probas, grappe) {
 #' @param probas Probabilités prédites hors échantillon, une colonne par type.
 #' @param grappe Identifiant de grappe de chaque placette ([grappes_par_maille()]).
 #' @param ser Nom de la SER.
+#' Les placettes hors clé (type observé `NA`) sortent des matrices de confusion ; leur
+#' nombre est rendu dans `n_hors_cle` et déclaré dans la fiche en Markdown.
 #' @return Liste : `ser`, `placette` et `grappe` (chacune `matrice`, `n`,
 #'   `precision_globale`, `kappa`, `rappel_par_type`, `precision_par_type`).
 #' @export
 fiche_validation <- function(observe, probas, grappe, ser = "") {
   codes <- colnames(probas)
+  # Une placette hors clé n'a pas de type observé (NA, types_observes()) : elle sort des
+  # matrices de confusion, et la fiche en donne le nombre (mission 018).
+  hors <- is.na(observe)
+  n_hors <- sum(hors)
+  if (n_hors > 0) {
+    observe <- observe[!hors]
+    probas <- probas[!hors, , drop = FALSE]
+    grappe <- grappe[!hors]
+  }
   pred <- codes[indice_max_ligne(probas)]
   m_plac <- matrice_confusion(observe, pred, codes)
   g <- agreger_grappes(observe, probas, grappe)
@@ -114,7 +125,8 @@ fiche_validation <- function(observe, probas, grappe, ser = "") {
   list(
     ser = ser,
     placette = c(list(matrice = m_plac), indicateurs_confusion(m_plac)),
-    grappe = c(list(matrice = m_grap), indicateurs_confusion(m_grap))
+    grappe = c(list(matrice = m_grap), indicateurs_confusion(m_grap)),
+    n_hors_cle = n_hors
   )
 }
 
@@ -174,6 +186,12 @@ fiche_en_markdown <- function(fiche) {
                                  paste(as.integer(m[r, ]), collapse = " | "), " |"))
     }
     lignes <- c(lignes, "")
+  }
+  if (!is.null(fiche$n_hors_cle)) {
+    lignes <- c(lignes, paste0("Placettes hors clé : ", fiche$n_hors_cle,
+                               " (type observé absent : la clé ne les décrit pas) ; ",
+                               "elles sortent de la matrice de confusion, à la placette comme à la grappe."),
+                "")
   }
   if (length(fiche$declarations) > 0) {
     lignes <- c(lignes, "## D\u00e9clarations", "", paste0("- ", fiche$declarations), "")

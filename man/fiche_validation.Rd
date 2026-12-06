@@ -13,7 +13,9 @@ fiche_validation(observe, probas, grappe, ser = "")
 
 \item{grappe}{Identifiant de grappe de chaque placette (\code{\link[=grappes_par_maille]{grappes_par_maille()}}).}
 
-\item{ser}{Nom de la SER.}
+\item{ser}{Nom de la SER.
+Les placettes hors clé (type observé \code{NA}) sortent des matrices de confusion ; leur
+nombre est rendu dans \code{n_hors_cle} et déclaré dans la fiche en Markdown.}
 }
 \value{
 Liste : \code{ser}, \code{placette} et \code{grappe} (chacune \code{matrice}, \code{n},
