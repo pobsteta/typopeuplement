@@ -7,7 +7,8 @@
 structure_chm_grille(chm, grille, n_arbres = 10L, ratio = 2/3, bas_m = 2)
 }
 \arguments{
-\item{chm}{\code{SpatRaster} du MHC (m), aligne sur la grille.}
+\item{chm}{\code{SpatRaster} du MHC (m). S'il n'est pas aligne sur la grille, il est ramene a 1 m
+puis a la grille de 1 m par plus proche voisin (decalage de 0,5 m au plus) ; hors du MHC, \code{NA}.}
 
 \item{grille}{\code{SpatRaster} modele (voir \code{grille_hpot()}), pas multiple de 1 m.}
 

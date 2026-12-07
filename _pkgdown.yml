@@ -56,6 +56,7 @@ reference:
       - ecrire_classe_diametre
       - ecrire_hauteur_potentielle
       - ecrire_variables_hpot
+      - grille_depuis_emprise
       - hauteur_potentielle_aoi
       - structure_chm_grille
       - mnt_lidar_hd
