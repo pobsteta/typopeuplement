@@ -44,6 +44,7 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ecrire_classe_diametre.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ecrire_hauteur_potentielle.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ecrire_livrables.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/ecrire_variables_hpot.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/erreurs_continues.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/erreurs_dendro.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/essence_hd.html</loc></url>
@@ -57,8 +58,11 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/grappes_par_maille.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/greco_de_ser.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/grille_aoi.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/grille_depuis_emprise.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/grille_hpot.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/groupe_essence_psdrf.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/hauteur_hd.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/hauteur_potentielle_aoi.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/hauteurs_dalle.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/hauteurs_mnh.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/index.html</loc></url>
@@ -94,6 +98,7 @@
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/ser_de_aoi.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/sigma_hauteur_hd.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/sommets_houppiers.html</loc></url>
+<url><loc>https://pobsteta.github.io/typopeuplement/reference/structure_chm_grille.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/structure_ifn_pixels.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/surface_terriere_arbre.html</loc></url>
 <url><loc>https://pobsteta.github.io/typopeuplement/reference/surface_terriere_psdrf.html</loc></url>
