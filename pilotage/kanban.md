@@ -12,6 +12,7 @@
 - Mineurs de 012 : règle hors clé en mode « pixels préparés », raster factice de focalMat en Lambert-93, part « entre deux » et effectifs dans la fiche · depuis le cycle 2
 
 
+- h_pot sur toute l'AOI de Marsannay : carte de station à étendre hors du masque de forêt (mission 197, voir journal)
 - Brancher le calcul des métriques LiDAR HD (nuage de points → grille de 25 m) · depuis le cycle 0
 - Brancher les séries Sentinel-2 et la BD Forêt v3 · depuis le cycle 0
 - Modèle de part de petits bois et seuil de précomptage abaissé · depuis le cycle 0
