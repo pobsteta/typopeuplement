@@ -46,7 +46,7 @@ test_that("h_pot est predit sur toute l'emprise, et le milieu absent reste vide,
   expect_true(all(t$motif[absent] == "milieu absent de la carte de station"))
   expect_false(anyNA(t$h_pot[!absent]))
   # Le plafond retrouve la hauteur donnee par le milieu, a quelques metres pres.
-  expect_lt(sqrt(mean((t$h_pot - t$h_dom)[!absent])^2), 3)
+  expect_lt(sqrt(mean((t$h_pot - t$h_dom)[!absent]^2)), 3)
   expect_true(all(t$h_pot[!absent] >= 19))
 })
 
@@ -61,4 +61,31 @@ test_that("variables.tif porte la bande h_pot, et les cellules de foret sans pla
   expect_equal(sum(is.na(terra::values(v[["h_pot"]]))), sum(is.na(r$table$h_pot)))
   expect_equal(nrow(e$sans_plafond), sum(r$table$en_foret & is.na(r$table$h_pot)))
   expect_true(file.exists(file.path(d, "cellules_foret_sans_plafond.csv")))
+})
+
+test_that("la grille suit la regle de grid_template() : emprise arrondie vers l'exterieur au multiple de 25 m", {
+  # Emprise du masque de foret de Marsannay (sylvigenese) : coin nord-ouest attendu 845 975 / 6 690 925, 201 x 178.
+  g <- grille_depuis_emprise(c(845999.8, 6686492, 850999.8, 6690901), 25)
+  expect_equal(c(terra::xmin(g), terra::ymax(g)), c(845975, 6690925))
+  expect_equal(c(terra::ncol(g), terra::nrow(g)), c(201, 178))
+  # Marge contre l'arrondi : une emprise deja sur un multiple n'ouvre pas de maille.
+  g2 <- grille_depuis_emprise(c(700000.0000001, 6600000, 700100, 6600050.0000001), 25)
+  expect_equal(c(terra::xmin(g2), terra::xmax(g2), terra::ymax(g2)), c(700000, 700100, 6600050))
+})
+
+test_that("foret plus petite que l'aoi : apprentissage limite a la foret, prediction hors foret", {
+  z <- fabriquer_zone()
+  poly <- function(x0, x1, y0, y1) sf::st_sf(geometry = sf::st_sfc(sf::st_polygon(list(
+    cbind(c(x0, x1, x1, x0, x0), c(y0, y0, y1, y1, y0)))), crs = 2154))
+  petite <- poly(1000, 1150, 4750, 5000)  # moitie ouest
+  z$chm[terra::xFromCell(z$chm, seq_len(terra::ncell(z$chm))) > 1150] <- 1  # hors foret : jeunes (pas adultes)
+  r <- hauteur_potentielle_aoi(z$chm, z$grille, z$milieu, petite, z$aoi)
+  t <- r$table
+  expect_lt(sum(t$en_foret), sum(t$en_aoi))
+  # Seuls les adultes de la foret ont appris : moins que si toute l'aoi servait (la moitie est a 1 m).
+  expect_equal(r$n_adultes, sum(t$en_foret & t$h_dom >= 15 & t$couvert >= 0.7 & !is.na(t$trophic)))
+  # Hors foret, la ou le milieu existe, h_pot est predit.
+  hors <- !t$en_foret & !is.na(t$trophic)
+  expect_true(any(hors))
+  expect_false(anyNA(t$h_pot[hors]))
 })

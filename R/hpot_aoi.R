@@ -13,6 +13,26 @@ grille_hpot <- function(xmin, ymax, res = 25, ncol, nrow) {
               resolution = res, crs = "EPSG:2154")
 }
 
+#' Grille alignee sur la regle de sylvigenese (`grid_template()`)
+#'
+#' Emprise arrondie vers l'exterieur au multiple de `res` en x et en y (Lambert-93), avec la
+#' meme petite marge contre les erreurs d'arrondi que `grid_template()` de sylvigenese
+#' (`R/prepare_grid.R`). Calculee, jamais ecrite en dur.
+#'
+#' @param bbox `c(xmin, ymin, xmax, ymax)` (m), par exemple l'emprise du masque de foret.
+#' @param res Pas (m).
+#' @return `SpatRaster` vide, EPSG:2154.
+#' @export
+grille_depuis_emprise <- function(bbox, res = 25) {
+  bbox <- as.numeric(bbox)
+  eps <- 1e-6
+  xmin <- floor((bbox[1] + eps) / res) * res
+  ymin <- floor((bbox[2] + eps) / res) * res
+  xmax <- ceiling((bbox[3] - eps) / res) * res
+  ymax <- ceiling((bbox[4] - eps) / res) * res
+  terra::rast(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, resolution = res, crs = "EPSG:2154")
+}
+
 #' Structure d'un MHC sur une grille : hauteur de reference et couvert
 #'
 #' Meme regle que [structure_ifn_pixels()] : hauteur de reference = moyenne des `n_arbres`
@@ -21,7 +41,8 @@ grille_hpot <- function(xmin, ymax, res = 25, ncol, nrow) {
 #' maximum. Une cellule de la grille sans aucune valeur de MHC reste `NA` (jamais un couvert
 #' de 0 invente).
 #'
-#' @param chm `SpatRaster` du MHC (m), aligne sur la grille.
+#' @param chm `SpatRaster` du MHC (m). S'il n'est pas aligne sur la grille, il est ramene a 1 m
+#'   puis a la grille de 1 m par plus proche voisin (decalage de 0,5 m au plus) ; hors du MHC, `NA`.
 #' @param grille `SpatRaster` modele (voir `grille_hpot()`), pas multiple de 1 m.
 #' @param n_arbres,ratio,bas_m Regles de [structure_ifn_pixels()].
 #' @return data.frame, une ligne par cellule de la grille (ordre de `terra::values`) :
