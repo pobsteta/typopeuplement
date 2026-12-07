@@ -55,6 +55,9 @@ reference:
       - diametre_hd
       - ecrire_classe_diametre
       - ecrire_hauteur_potentielle
+      - ecrire_variables_hpot
+      - hauteur_potentielle_aoi
+      - structure_chm_grille
       - mnt_lidar_hd
       - essence_hd
       - table_essences
