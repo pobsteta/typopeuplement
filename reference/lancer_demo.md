@@ -51,6 +51,6 @@ lancer_demo(file.path(tempdir(), "demo"))
 #>   précision à la grappe   : 82,4 % (kappa 0,76)
 #>   pixels entre deux types : 15,1 %
 #>   hauteur potentielle incertaine : 0,0 %
-#>   livrables : /tmp/Rtmpn6IYE2/demo
+#>   livrables : /tmp/Rtmpsrrpj8/demo
 # }
 ```
