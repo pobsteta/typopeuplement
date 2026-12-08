@@ -294,7 +294,45 @@ variables_portees <- function(variables, hp, couverts = NULL) {
 # `retrait_s1` (hybride : TRUE si les retours des houppiers de la strate 1 sont retirés,
 # FALSE sinon, NA si on ne peut pas le savoir).
 preparer_strates <- function(strates, variables, hp, reference, plancher_m = 1,
-                             methode = "hybride", ncores = NULL) {
+                             methode = "hybride", ncores = NULL, nb_processus = 1L,
+                             cache = NULL) {
+  if (is.null(cache)) {
+    return(calculer_strates(strates, variables, hp, reference, plancher_m, methode, ncores,
+                            nb_processus, cache))
+  }
+  # Cache (mission 211) : typer_srgs_gsm() prépare les strates pour deux clés avec les mêmes
+  # entrées ; le couvert, qui ne dépend pas de la clé, n'est calculé qu'une fois. La clé du
+  # cache est l'ensemble des entrées dont dépend le couvert : une entrée différente
+  # (hauteur de référence, pixels, méthode, sources) recalcule, jamais de résultat périmé.
+  cle <- list(empreinte_sources(strates), reference, plancher_m, methode, variables$x,
+              variables$y, attr(variables, "gabarit"), hp$hpot, hp$h_pot,
+              if (identical(reference, "h0")) variables$h_dom)
+  for (e in cache$entrees) if (identical(e$cle, cle)) return(e$valeur)
+  valeur <- calculer_strates(strates, variables, hp, reference, plancher_m, methode, ncores,
+                             nb_processus, cache)
+  cache$entrees <- c(cache$entrees, list(list(cle = cle, valeur = valeur)))
+  valeur
+}
+
+# Empreinte des sources de strates pour la clé du cache : un chemin de fichier est accompagné
+# de sa taille et de sa date de modification (un fichier remplacé au même chemin change
+# l'empreinte) ; les listes (tranches / houppiers, segmentation) sont parcourues.
+empreinte_sources <- function(x) {
+  if (is.character(x)) {
+    info <- file.info(x)
+    return(list(x, info$size, info$mtime))
+  }
+  if (is.list(x) && !is.data.frame(x)) return(lapply(x, empreinte_sources))
+  x
+}
+
+calculer_strates <- function(strates, variables, hp, reference, plancher_m, methode, ncores,
+                             nb_processus, cache) {
+  nb_processus <- verifier_nb_processus(nb_processus)
+  # La segmentation des dalles garde le réglage de lasR (ou `ncores`) : `concurrent_files(n)`
+  # multiplie la mémoire par n (environ 7 Go par dalle), et deux processus ont dépassé la
+  # mémoire de la machine pendant le calcul de Léoncel (mesure de la mission 211). Seules
+  # les tranches, dalle par dalle, passent en parallèle.
   if (!is.character(reference) || length(reference) != 1 || !nzchar(reference)) {
     arreter("reference_strates doit \u00eatre un nom de r\u00e9f\u00e9rence (hpot, hpot_k, h0)")
   }
@@ -357,8 +395,7 @@ preparer_strates <- function(strates, variables, hp, reference, plancher_m = 1,
   if (methode != "tranches") {
     if (nature_strates(src_h) == "dalles") {
       if (is.null(gabarit)) arreter("houppiers : les variables doivent porter leur gabarit")
-      src_h <- segmenter_houppiers(src_h, file.path(tempdir(), paste0("houppiers_", Sys.getpid())),
-                                   ncores = ncores)
+      src_h <- segmenter_une_fois(src_h, ncores, cache)
     }
     if (segmentation_unique(src_h)) seg <- src_h
   }
@@ -369,7 +406,7 @@ preparer_strates <- function(strates, variables, hp, reference, plancher_m = 1,
     if (nature_strates(src_t) == "dalles") {
       masque <- if (methode == "hybride") seg else NULL
       cv <- couverts_depuis_dalles(src_t, gabarit, references(), plancher_m = plancher_m,
-                                   houppiers = masque)
+                                   houppiers = masque, nb_processus = nb_processus)
       retrait <- !is.null(masque)
       cv <- as.data.frame(cv)[, c("x", "y", cols, sous)]
     } else {
@@ -381,7 +418,8 @@ preparer_strates <- function(strates, variables, hp, reference, plancher_m = 1,
   cv_h <- NULL
   if (methode != "tranches") {
     refs <- if (nature_strates(src_h) == "segmentation") references() else NULL
-    cv_h <- couverts_houppiers_chaine(src_h, variables, refs, reference, gabarit, ncores = ncores)
+    cv_h <- couverts_houppiers_chaine(src_h, variables, refs, reference, gabarit, ncores = ncores,
+                                      cache = cache)
   }
   out <- switch(methode,
     tranches = cv_t,
@@ -576,7 +614,9 @@ declarations_strates <- function(couverts, variables, non_prec, reference) {
 #'   ses colonnes utilisées sont celles de son attribut `variables_milieu` (posé par
 #'   [milieu_pixels()]), sinon les `variables_milieu` de la configuration ; `NULL` :
 #'   hauteur potentielle vide.
-#' @param strates,reference_strates,modele_hp,methode_strates Voir [typer_peuplements()].
+#' @param strates,reference_strates,modele_hp,methode_strates,nb_processus Voir [typer_peuplements()].
+#' @param cache_strates Environnement où mémoriser le couvert des strates, pour le partager
+#'   entre deux appels aux mêmes entrées (voir [typer_srgs_gsm()]) ; `NULL` : pas de partage.
 #' @param plancher_m Bas de la strate 4, quand le couvert est calculé depuis des dalles
 #'   ([comptes_strates()]). **Provisoire** : 1 m.
 #' @return Objet `typo_resultat` : `carte`, `fiche_validation` (sans placette ni grappe,
@@ -586,7 +626,9 @@ declarations_strates <- function(couverts, variables, non_prec, reference) {
 #' @export
 executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NULL,
                                     reference_strates = "hpot", modele_hp = NULL,
-                                    plancher_m = 1, methode_strates = "hybride") {
+                                    plancher_m = 1, methode_strates = "hybride",
+                                    nb_processus = nb_processus_defaut(), cache_strates = NULL) {
+  nb_processus <- verifier_nb_processus(nb_processus)
   chrono <- new.env()
   chrono$temps <- data.frame(etage = character(0), secondes = numeric(0), pixels = integer(0),
                              stringsAsFactors = FALSE)
@@ -740,7 +782,8 @@ executer_chaine_fournie <- function(variables, conf, milieu = NULL, strates = NU
   if (!is.null(strates)) {
     couverts <- chronometrer(chrono, "strates", n, {
       preparer_strates(strates, variables, hp, reference_strates, plancher_m,
-                       methode = methode_strates)
+                       methode = methode_strates, nb_processus = nb_processus,
+                       cache = cache_strates)
     })
     declarations <- c(declarations, declarations_strates(couverts, variables, non_prec,
                                                          reference_strates))

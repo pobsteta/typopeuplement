@@ -162,3 +162,44 @@ marquer_utf8 <- function(x) {
   Encoding(x[ok]) <- "UTF-8"
   x
 }
+
+# Plafond du nombre de processus par défaut (mission 211). PROVISOIRE : il protège la
+# mémoire (un calcul de Léoncel seul monte à 14 Go ; chaque processus de plus en ajoute),
+# ce n'est pas un optimum mesuré. À relever ou à baisser selon la mémoire de la machine.
+PLAFOND_PROCESSUS_PROVISOIRE <- 4L
+
+# Nombre de processus par défaut : min(plafond provisoire, cœurs - 1), au moins 1.
+nb_processus_defaut <- function(coeurs = parallel::detectCores()) {
+  if (length(coeurs) != 1 || is.na(coeurs)) coeurs <- 2L
+  max(1L, min(PLAFOND_PROCESSUS_PROVISOIRE, as.integer(coeurs) - 1L))
+}
+
+# Vérifie un nombre de processus : entier >= 1.
+verifier_nb_processus <- function(nb) {
+  if (length(nb) != 1 || !is.numeric(nb) || is.na(nb) || nb < 1 || nb != round(nb)) {
+    arreter("nb_processus doit être un entier >= 1")
+  }
+  as.integer(nb)
+}
+
+# lapply en parallèle (fork, systèmes Unix), résultats dans l'ordre des éléments ; avec 1
+# processus, ou hors Unix, c'est lapply(). Une erreur d'un processus arrête tout.
+lapply_processus <- function(x, f, nb_processus = 1L) {
+  nb <- min(verifier_nb_processus(nb_processus), length(x))
+  if (nb <= 1L || .Platform$OS.type != "unix") return(lapply(x, f))
+  # Les avertissements de mclapply ne sont pas masqués. Un élément sans résultat arrête tout,
+  # en le nommant : erreur du processus (`try-error`), ou processus tué (mémoire, signal),
+  # pour lequel mclapply rend NULL.
+  res <- parallel::mclapply(x, f, mc.cores = nb, mc.preschedule = FALSE)
+  perdu <- vapply(res, function(r) is.null(r) || inherits(r, "try-error"), logical(1))
+  if (any(perdu)) {
+    k <- which(perdu)[1]
+    nom <- if (is.character(x)) x[k] else sprintf("élément %d", k)
+    cause <- if (inherits(res[[k]], "try-error")) {
+      trimws(as.character(res[[k]]))
+    } else "le processus n'a rien rendu (tué ? mémoire insuffisante)"
+    arreter(sprintf("calcul en parallèle : %s perdu (%d sur %d) : %s", nom, sum(perdu),
+                    length(x), cause))
+  }
+  res
+}

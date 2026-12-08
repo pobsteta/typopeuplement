@@ -16,7 +16,9 @@ typer_peuplements(
   strates = NULL,
   reference_strates = "hpot",
   modele_hp = NULL,
-  methode_strates = "hybride"
+  methode_strates = "hybride",
+  nb_processus = nb_processus_defaut(),
+  cache_strates = NULL
 )
 }
 \arguments{
@@ -92,6 +94,19 @@ comptes de \code{\link[=couvert_strates_dalle]{couvert_strates_dalle()}} avec \c
 \code{"tranches"} : les quatre par les tranches (mission 008). Les colonnes
 \verb{c1_<ref>} à \verb{c4_<ref>} gardent leurs noms. Une source manquante pour la méthode
 arrête la chaîne.}
+
+\item{nb_processus}{Nombre de processus pour calculer le couvert des strates depuis des
+dalles (mission 211) : une dalle par processus pour les tranches (chaque processus
+donne un seul fil à lasR). La segmentation des houppiers garde le réglage de lasR.
+Par défaut \code{min(4, cœurs - 1)} ; le \strong{plafond de 4 est une valeur provisoire} qui
+protège la mémoire (un calcul de Léoncel seul monte à 14 Go, et chaque processus de
+plus en ajoute). Avec \code{1}, le calcul est séquentiel. Les couverts sont les mêmes quel
+que soit ce nombre, à l'écart près de lasR, qui ne rend pas deux fois les mêmes comptes
+(environ 2e-4 en relatif, mesuré sur Léoncel, même sans parallélisme).}
+
+\item{cache_strates}{Environnement où mémoriser le couvert des strates et la segmentation,
+pour ne les calculer qu'une fois quand deux appels ont les mêmes entrées
+(\code{\link[=typer_srgs_gsm]{typer_srgs_gsm()}} le fait) ; \code{NULL} : pas de partage.}
 }
 \value{
 Objet \code{typo_resultat} (voir \code{\link[=executer_chaine]{executer_chaine()}}), invisible si \code{sortie} est donné.

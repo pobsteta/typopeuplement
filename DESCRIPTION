@@ -27,6 +27,7 @@ Imports:
     e1071,
     MASS,
     jsonlite,
+    parallel,
     stats,
     utils
 Suggests:

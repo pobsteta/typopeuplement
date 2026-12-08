@@ -510,11 +510,19 @@ hpot_sans_enveloppe <- function(h_pot, famille, facteur) {
 # Couverts des strates d'un nuage : une dalle à la fois, comptes additionnés. Avec une
 # segmentation, les retours des houppiers de la strate 1 sont retirés des strates 2 à 4.
 couverts_depuis_dalles <- function(dalles, gabarit, references, plancher_m = 1, ncores = NULL,
-                                   houppiers = NULL) {
+                                   houppiers = NULL, nb_processus = 1L) {
   if (is.null(gabarit)) arreter("strates depuis des dalles : les variables doivent porter leur gabarit")
   sommets <- if (is.null(houppiers)) NULL else sommets_houppiers(houppiers)
-  cpt <- lapply(dalles, function(f) couvert_strates_dalle(f, gabarit, references,
-                                                          plancher_m = plancher_m, ncores = ncores,
-                                                          houppiers = houppiers, sommets = sommets))
+  # Une dalle par processus ; les comptes reviennent dans l'ordre des dalles, donc sont
+  # additionnés dans le même ordre quel que soit `nb_processus` (résultat identique).
+  # Dans un processus fils, lasR n'ouvre qu'un fil : sinon n processus lanceraient n fois le
+  # nombre de fils par défaut de lasR (mémoire et cœurs dépassés).
+  if (is.null(ncores) && min(nb_processus, length(dalles)) > 1L &&
+      requireNamespace("lasR", quietly = TRUE)) {
+    ncores <- lasR::sequential()
+  }
+  cpt <- lapply_processus(dalles, function(f) couvert_strates_dalle(
+    f, gabarit, references, plancher_m = plancher_m, ncores = ncores,
+    houppiers = houppiers, sommets = sommets), nb_processus)
   couvert_depuis_comptes(do.call(rbind, cpt))
 }
