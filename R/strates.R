@@ -515,6 +515,12 @@ couverts_depuis_dalles <- function(dalles, gabarit, references, plancher_m = 1, 
   sommets <- if (is.null(houppiers)) NULL else sommets_houppiers(houppiers)
   # Une dalle par processus ; les comptes reviennent dans l'ordre des dalles, donc sont
   # additionnés dans le même ordre quel que soit `nb_processus` (résultat identique).
+  # Dans un processus fils, lasR n'ouvre qu'un fil : sinon n processus lanceraient n fois le
+  # nombre de fils par défaut de lasR (mémoire et cœurs dépassés).
+  if (is.null(ncores) && min(nb_processus, length(dalles)) > 1L &&
+      requireNamespace("lasR", quietly = TRUE)) {
+    ncores <- lasR::sequential()
+  }
   cpt <- lapply_processus(dalles, function(f) couvert_strates_dalle(
     f, gabarit, references, plancher_m = plancher_m, ncores = ncores,
     houppiers = houppiers, sommets = sommets), nb_processus)

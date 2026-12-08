@@ -304,8 +304,9 @@ preparer_strates <- function(strates, variables, hp, reference, plancher_m = 1,
   # entrées ; le couvert, qui ne dépend pas de la clé, n'est calculé qu'une fois. La clé du
   # cache est l'ensemble des entrées dont dépend le couvert : une entrée différente
   # (hauteur de référence, pixels, méthode, sources) recalcule, jamais de résultat périmé.
-  cle <- list(strates, reference, plancher_m, methode, variables$x, variables$y,
-              hp$hpot, hp$h_pot, if (identical(reference, "h0")) variables$h_dom)
+  cle <- list(empreinte_sources(strates), reference, plancher_m, methode, variables$x,
+              variables$y, attr(variables, "gabarit"), hp$hpot, hp$h_pot,
+              if (identical(reference, "h0")) variables$h_dom)
   for (e in cache$entrees) if (identical(e$cle, cle)) return(e$valeur)
   valeur <- calculer_strates(strates, variables, hp, reference, plancher_m, methode, ncores,
                              nb_processus, cache)
@@ -313,14 +314,25 @@ preparer_strates <- function(strates, variables, hp, reference, plancher_m = 1,
   valeur
 }
 
+# Empreinte des sources de strates pour la clé du cache : un chemin de fichier est accompagné
+# de sa taille et de sa date de modification (un fichier remplacé au même chemin change
+# l'empreinte) ; les listes (tranches / houppiers, segmentation) sont parcourues.
+empreinte_sources <- function(x) {
+  if (is.character(x)) {
+    info <- file.info(x)
+    return(list(x, info$size, info$mtime))
+  }
+  if (is.list(x) && !is.data.frame(x)) return(lapply(x, empreinte_sources))
+  x
+}
+
 calculer_strates <- function(strates, variables, hp, reference, plancher_m, methode, ncores,
                              nb_processus, cache) {
   nb_processus <- verifier_nb_processus(nb_processus)
-  # Segmentation des dalles : lasR traite plusieurs dalles à la fois (une seule segmentation,
-  # avec tampon) ; avec 1 processus, le réglage de lasR est inchangé.
-  if (is.null(ncores) && nb_processus > 1L && requireNamespace("lasR", quietly = TRUE)) {
-    ncores <- lasR::concurrent_files(nb_processus)
-  }
+  # La segmentation des dalles garde le réglage de lasR (ou `ncores`) : `concurrent_files(n)`
+  # multiplie la mémoire par n (environ 7 Go par dalle), et deux processus ont dépassé la
+  # mémoire de la machine pendant le calcul de Léoncel (mesure de la mission 211). Seules
+  # les tranches, dalle par dalle, passent en parallèle.
   if (!is.character(reference) || length(reference) != 1 || !nzchar(reference)) {
     arreter("reference_strates doit \u00eatre un nom de r\u00e9f\u00e9rence (hpot, hpot_k, h0)")
   }

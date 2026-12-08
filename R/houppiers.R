@@ -406,11 +406,12 @@ references_par_pixel <- function(references, noms, grille) {
 # Segmentation de dalles par segmenter_houppiers() (paramètres par défaut), une seule fois
 # par jeu de dalles quand un `cache` (environnement) est donné (mission 211).
 segmenter_une_fois <- function(dalles, ncores = NULL, cache = NULL) {
-  if (!is.null(cache) && identical(cache$dalles_segmentees, dalles)) return(cache$segmentation)
+  empreinte <- empreinte_sources(dalles)
+  if (!is.null(cache) && identical(cache$dalles_segmentees, empreinte)) return(cache$segmentation)
   seg <- segmenter_houppiers(dalles, file.path(tempdir(), paste0("houppiers_", Sys.getpid())),
                              ncores = ncores)
   if (!is.null(cache)) {
-    cache$dalles_segmentees <- dalles
+    cache$dalles_segmentees <- empreinte
     cache$segmentation <- seg
   }
   seg

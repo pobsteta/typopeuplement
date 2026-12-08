@@ -90,12 +90,13 @@
 #'   aux pixels de l'emprise ; `NULL` : appris sur les pixels de l'emprise. Demande
 #'   `milieu`.
 #' @param nb_processus Nombre de processus pour calculer le couvert des strates depuis des
-#'   dalles (mission 211) : une dalle par processus pour les tranches, et la segmentation
-#'   des houppiers par `lasR::concurrent_files()`. Par défaut `min(4, cœurs - 1)` ; le
-#'   **plafond de 4 est une valeur provisoire** qui protège la mémoire (un calcul de
-#'   Léoncel seul monte à 14 Go, et chaque processus de plus en ajoute). Avec `1`, le calcul
-#'   est séquentiel. Le résultat est identique quel que soit ce nombre (aucun hasard dans
-#'   ce calcul).
+#'   dalles (mission 211) : une dalle par processus pour les tranches (chaque processus
+#'   donne un seul fil à lasR). La segmentation des houppiers garde le réglage de lasR.
+#'   Par défaut `min(4, cœurs - 1)` ; le **plafond de 4 est une valeur provisoire** qui
+#'   protège la mémoire (un calcul de Léoncel seul monte à 14 Go, et chaque processus de
+#'   plus en ajoute). Avec `1`, le calcul est séquentiel. Les couverts sont les mêmes quel
+#'   que soit ce nombre, à l'écart près de lasR, qui ne rend pas deux fois les mêmes comptes
+#'   (environ 2e-4 en relatif, mesuré sur Léoncel, même sans parallélisme).
 #' @param cache_strates Environnement où mémoriser le couvert des strates et la segmentation,
 #'   pour ne les calculer qu'une fois quand deux appels ont les mêmes entrées
 #'   ([typer_srgs_gsm()] le fait) ; `NULL` : pas de partage.

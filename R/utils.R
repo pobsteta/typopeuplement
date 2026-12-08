@@ -187,9 +187,19 @@ verifier_nb_processus <- function(nb) {
 lapply_processus <- function(x, f, nb_processus = 1L) {
   nb <- min(verifier_nb_processus(nb_processus), length(x))
   if (nb <= 1L || .Platform$OS.type != "unix") return(lapply(x, f))
-  # L'avertissement de mclapply sur un processus en erreur est remplacé par l'arrêt ci-dessous.
-  res <- suppressWarnings(parallel::mclapply(x, f, mc.cores = nb, mc.preschedule = FALSE))
-  faux <- vapply(res, inherits, logical(1), what = "try-error")
-  if (any(faux)) arreter(sprintf("calcul en parallèle : %s", as.character(res[[which(faux)[1]]])))
+  # Les avertissements de mclapply ne sont pas masqués. Un élément sans résultat arrête tout,
+  # en le nommant : erreur du processus (`try-error`), ou processus tué (mémoire, signal),
+  # pour lequel mclapply rend NULL.
+  res <- parallel::mclapply(x, f, mc.cores = nb, mc.preschedule = FALSE)
+  perdu <- vapply(res, function(r) is.null(r) || inherits(r, "try-error"), logical(1))
+  if (any(perdu)) {
+    k <- which(perdu)[1]
+    nom <- if (is.character(x)) x[k] else sprintf("élément %d", k)
+    cause <- if (inherits(res[[k]], "try-error")) {
+      trimws(as.character(res[[k]]))
+    } else "le processus n'a rien rendu (tué ? mémoire insuffisante)"
+    arreter(sprintf("calcul en parallèle : %s perdu (%d sur %d) : %s", nom, sum(perdu),
+                    length(x), cause))
+  }
   res
 }

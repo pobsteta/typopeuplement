@@ -99,12 +99,13 @@ comptes de \code{\link[=couvert_strates_dalle]{couvert_strates_dalle()}} avec \c
 arrête la chaîne.}
 
 \item{nb_processus}{Nombre de processus pour calculer le couvert des strates depuis des
-dalles (mission 211) : une dalle par processus pour les tranches, et la segmentation
-des houppiers par \code{lasR::concurrent_files()}. Par défaut \code{min(4, cœurs - 1)} ; le
-\strong{plafond de 4 est une valeur provisoire} qui protège la mémoire (un calcul de
-Léoncel seul monte à 14 Go, et chaque processus de plus en ajoute). Avec \code{1}, le calcul
-est séquentiel. Le résultat est identique quel que soit ce nombre (aucun hasard dans
-ce calcul).}
+dalles (mission 211) : une dalle par processus pour les tranches (chaque processus
+donne un seul fil à lasR). La segmentation des houppiers garde le réglage de lasR.
+Par défaut \code{min(4, cœurs - 1)} ; le \strong{plafond de 4 est une valeur provisoire} qui
+protège la mémoire (un calcul de Léoncel seul monte à 14 Go, et chaque processus de
+plus en ajoute). Avec \code{1}, le calcul est séquentiel. Les couverts sont les mêmes quel
+que soit ce nombre, à l'écart près de lasR, qui ne rend pas deux fois les mêmes comptes
+(environ 2e-4 en relatif, mesuré sur Léoncel, même sans parallélisme).}
 }
 \value{
 Liste \code{srgs} et \code{gsm} (objets \code{typo_resultat}), invisible si \code{sortie} est donné.
