@@ -403,6 +403,19 @@ references_par_pixel <- function(references, noms, grille) {
   })
 }
 
+# Segmentation de dalles par segmenter_houppiers() (paramètres par défaut), une seule fois
+# par jeu de dalles quand un `cache` (environnement) est donné (mission 211).
+segmenter_une_fois <- function(dalles, ncores = NULL, cache = NULL) {
+  if (!is.null(cache) && identical(cache$dalles_segmentees, dalles)) return(cache$segmentation)
+  seg <- segmenter_houppiers(dalles, file.path(tempdir(), paste0("houppiers_", Sys.getpid())),
+                             ncores = ncores)
+  if (!is.null(cache)) {
+    cache$dalles_segmentees <- dalles
+    cache$segmentation <- seg
+  }
+  seg
+}
+
 # Une seule segmentation (objet typo_houppiers, ou liste houppiers / mnh) ?
 segmentation_unique <- function(x) {
   inherits(x, "typo_houppiers") ||
@@ -446,10 +459,11 @@ lire_rds_strates <- function(chemins) {
 
 # Couverts par houppiers, une ligne par ligne de `variables` : c1..c4_<ref>, n_houppiers,
 # densite_houppiers. `x` : table de couvert_houppiers() (ou .rds), segmentation, ou dalles.
-couverts_houppiers_chaine <- function(x, variables, refs, reference, gabarit, ncores = NULL) {
+couverts_houppiers_chaine <- function(x, variables, refs, reference, gabarit, ncores = NULL,
+                                      cache = NULL) {
   nat <- nature_strates(x)
   if (nat == "dalles") {
-    x <- segmenter_houppiers(x, file.path(tempdir(), paste0("houppiers_", Sys.getpid())), ncores = ncores)
+    x <- segmenter_une_fois(x, ncores, cache)
     nat <- "segmentation"
   }
   if (nat == "segmentation") {

@@ -89,6 +89,16 @@
 #'   appris ([apprendre_hauteur_potentielle()]), par exemple sur tout le massif, appliqué
 #'   aux pixels de l'emprise ; `NULL` : appris sur les pixels de l'emprise. Demande
 #'   `milieu`.
+#' @param nb_processus Nombre de processus pour calculer le couvert des strates depuis des
+#'   dalles (mission 211) : une dalle par processus pour les tranches, et la segmentation
+#'   des houppiers par `lasR::concurrent_files()`. Par défaut `min(4, cœurs - 1)` ; le
+#'   **plafond de 4 est une valeur provisoire** qui protège la mémoire (un calcul de
+#'   Léoncel seul monte à 14 Go, et chaque processus de plus en ajoute). Avec `1`, le calcul
+#'   est séquentiel. Le résultat est identique quel que soit ce nombre (aucun hasard dans
+#'   ce calcul).
+#' @param cache_strates Environnement où mémoriser le couvert des strates et la segmentation,
+#'   pour ne les calculer qu'une fois quand deux appels ont les mêmes entrées
+#'   ([typer_srgs_gsm()] le fait) ; `NULL` : pas de partage.
 #'
 #' @section Variables passées à la clé:
 #' Variables passées à la clé, en mode « variables fournies » : toute variable que la clé
@@ -109,7 +119,8 @@
 typer_peuplements <- function(aoi, placettes = NULL, ser = NULL, configuration, sortie = NULL,
                               graine = 0, variables = NULL, milieu = NULL, strates = NULL,
                               reference_strates = "hpot", modele_hp = NULL,
-                              methode_strates = "hybride") {
+                              methode_strates = "hybride", nb_processus = nb_processus_defaut(),
+                              cache_strates = NULL) {
   if (!is.null(variables)) {
     if (is.null(ser)) arreter("SER non donn\u00e9e : en mode \u00ab variables fournies \u00bb, donner `ser`")
     conf <- lire_configuration(configuration, ser)
@@ -125,7 +136,8 @@ typer_peuplements <- function(aoi, placettes = NULL, ser = NULL, configuration, 
     }
     res <- executer_chaine_fournie(variables, conf, milieu, strates = strates,
                                    reference_strates = reference_strates, modele_hp = modele_hp,
-                                   methode_strates = methode_strates)
+                                   methode_strates = methode_strates,
+                                   nb_processus = nb_processus, cache_strates = cache_strates)
     if (!is.null(sortie)) {
       ecrire_livrables(res, sortie)
       return(invisible(res))
@@ -447,6 +459,10 @@ lancer_demo <- function(sortie = file.path(tempdir(), "typopeuplement_demo"),
 #' @param configuration_gsm Chemin de la configuration de la clé GSM ; par défaut
 #'   `vercors-h10.json` du package.
 #' @return Liste `srgs` et `gsm` (objets `typo_resultat`), invisible si `sortie` est donné.
+#' @details Le couvert des strates est calculé **une seule fois** pour les deux cartes (mission
+#'   211) : il ne dépend pas de la clé, seulement des nuages et de la hauteur de référence,
+#'   la même pour les deux. Si les deux typages donnaient des hauteurs de référence
+#'   différentes, le couvert serait recalculé (jamais de résultat périmé).
 #' @export
 typer_srgs_gsm <- function(variables, ser = "H10", milieu = NULL, strates = NULL,
                            sortie = NULL, aoi = NULL, graine = 0,
@@ -455,12 +471,16 @@ typer_srgs_gsm <- function(variables, ser = "H10", milieu = NULL, strates = NULL
                            configuration_gsm = system.file("extdata", "config", "vercors-h10.json",
                                                            package = "typopeuplement"),
                            reference_strates = "hpot", modele_hp = NULL,
-                           methode_strates = "hybride") {
+                           methode_strates = "hybride", nb_processus = nb_processus_defaut()) {
+  # Le couvert des strates (tranches, houppiers, segmentation) ne dépend pas de la clé : un
+  # cache le partage entre les deux typages, il n'est calculé qu'une fois (mission 211).
+  cache_strates <- new.env(parent = emptyenv())
   lancer <- function(configuration) {
     typer_peuplements(aoi, ser = ser, configuration = configuration, graine = graine,
                       variables = variables, milieu = milieu, strates = strates,
                       reference_strates = reference_strates, modele_hp = modele_hp,
-                      methode_strates = methode_strates)
+                      methode_strates = methode_strates, nb_processus = nb_processus,
+                      cache_strates = cache_strates)
   }
   res <- list(srgs = lancer(configuration_srgs), gsm = lancer(configuration_gsm))
   # Règle de Pascal du 2026-12-06 : la fiche SRGS le dit.

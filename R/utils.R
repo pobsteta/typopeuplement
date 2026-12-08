@@ -162,3 +162,34 @@ marquer_utf8 <- function(x) {
   Encoding(x[ok]) <- "UTF-8"
   x
 }
+
+# Plafond du nombre de processus par défaut (mission 211). PROVISOIRE : il protège la
+# mémoire (un calcul de Léoncel seul monte à 14 Go ; chaque processus de plus en ajoute),
+# ce n'est pas un optimum mesuré. À relever ou à baisser selon la mémoire de la machine.
+PLAFOND_PROCESSUS_PROVISOIRE <- 4L
+
+# Nombre de processus par défaut : min(plafond provisoire, cœurs - 1), au moins 1.
+nb_processus_defaut <- function(coeurs = parallel::detectCores()) {
+  if (length(coeurs) != 1 || is.na(coeurs)) coeurs <- 2L
+  max(1L, min(PLAFOND_PROCESSUS_PROVISOIRE, as.integer(coeurs) - 1L))
+}
+
+# Vérifie un nombre de processus : entier >= 1.
+verifier_nb_processus <- function(nb) {
+  if (length(nb) != 1 || !is.numeric(nb) || is.na(nb) || nb < 1 || nb != round(nb)) {
+    arreter("nb_processus doit être un entier >= 1")
+  }
+  as.integer(nb)
+}
+
+# lapply en parallèle (fork, systèmes Unix), résultats dans l'ordre des éléments ; avec 1
+# processus, ou hors Unix, c'est lapply(). Une erreur d'un processus arrête tout.
+lapply_processus <- function(x, f, nb_processus = 1L) {
+  nb <- min(verifier_nb_processus(nb_processus), length(x))
+  if (nb <= 1L || .Platform$OS.type != "unix") return(lapply(x, f))
+  # L'avertissement de mclapply sur un processus en erreur est remplacé par l'arrêt ci-dessous.
+  res <- suppressWarnings(parallel::mclapply(x, f, mc.cores = nb, mc.preschedule = FALSE))
+  faux <- vapply(res, inherits, logical(1), what = "try-error")
+  if (any(faux)) arreter(sprintf("calcul en parallèle : %s", as.character(res[[which(faux)[1]]])))
+  res
+}

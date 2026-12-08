@@ -12,7 +12,9 @@ executer_chaine_fournie(
   reference_strates = "hpot",
   modele_hp = NULL,
   plancher_m = 1,
-  methode_strates = "hybride"
+  methode_strates = "hybride",
+  nb_processus = nb_processus_defaut(),
+  cache_strates = NULL
 )
 }
 \arguments{
@@ -28,10 +30,13 @@ ses colonnes utilisées sont celles de son attribut \code{variables_milieu} (pos
 \code{\link[=milieu_pixels]{milieu_pixels()}}), sinon les \code{variables_milieu} de la configuration ; \code{NULL} :
 hauteur potentielle vide.}
 
-\item{strates, reference_strates, modele_hp, methode_strates}{Voir \code{\link[=typer_peuplements]{typer_peuplements()}}.}
+\item{strates, reference_strates, modele_hp, methode_strates, nb_processus}{Voir \code{\link[=typer_peuplements]{typer_peuplements()}}.}
 
 \item{plancher_m}{Bas de la strate 4, quand le couvert est calculé depuis des dalles
 (\code{\link[=comptes_strates]{comptes_strates()}}). \strong{Provisoire} : 1 m.}
+
+\item{cache_strates}{Environnement où mémoriser le couvert des strates, pour le partager
+entre deux appels aux mêmes entrées (voir \code{\link[=typer_srgs_gsm]{typer_srgs_gsm()}}) ; \code{NULL} : pas de partage.}
 }
 \value{
 Objet \code{typo_resultat} : \code{carte}, \code{fiche_validation} (sans placette ni grappe,

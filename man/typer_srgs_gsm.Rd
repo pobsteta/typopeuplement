@@ -18,7 +18,8 @@ typer_srgs_gsm(
     "typopeuplement"),
   reference_strates = "hpot",
   modele_hp = NULL,
-  methode_strates = "hybride"
+  methode_strates = "hybride",
+  nb_processus = nb_processus_defaut()
 )
 }
 \arguments{
@@ -96,6 +97,14 @@ comptes de \code{\link[=couvert_strates_dalle]{couvert_strates_dalle()}} avec \c
 \code{"tranches"} : les quatre par les tranches (mission 008). Les colonnes
 \verb{c1_<ref>} à \verb{c4_<ref>} gardent leurs noms. Une source manquante pour la méthode
 arrête la chaîne.}
+
+\item{nb_processus}{Nombre de processus pour calculer le couvert des strates depuis des
+dalles (mission 211) : une dalle par processus pour les tranches, et la segmentation
+des houppiers par \code{lasR::concurrent_files()}. Par défaut \code{min(4, cœurs - 1)} ; le
+\strong{plafond de 4 est une valeur provisoire} qui protège la mémoire (un calcul de
+Léoncel seul monte à 14 Go, et chaque processus de plus en ajoute). Avec \code{1}, le calcul
+est séquentiel. Le résultat est identique quel que soit ce nombre (aucun hasard dans
+ce calcul).}
 }
 \value{
 Liste \code{srgs} et \code{gsm} (objets \code{typo_resultat}), invisible si \code{sortie} est donné.
@@ -114,4 +123,9 @@ Livrables dans \code{sortie} : ceux de la clé GSM (\code{\link[=ecrire_livrable
 \code{\link[=legendes_livrables]{legendes_livrables()}}). Un pixel que la clé SRGS ne décrit pas (types GSM R, L, C, CH,
 boisement de hauteur potentielle < 15 m) n'a pas de type SRGS : le drapeau \code{hors_cle}
 de \code{confiance_srgs.tif} le porte, sans repli sur un autre type.
+
+Le couvert des strates est calculé \strong{une seule fois} pour les deux cartes (mission
+211) : il ne dépend pas de la clé, seulement des nuages et de la hauteur de référence,
+la même pour les deux. Si les deux typages donnaient des hauteurs de référence
+différentes, le couvert serait recalculé (jamais de résultat périmé).
 }
