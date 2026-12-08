@@ -32,3 +32,47 @@ test_that("repartition_ha : hectares du pixel de 26,6 m, sans type compté à pa
   expect_equal(r$ha[r$type == "sans type"], round(26.6^2 / 1e4, 1))
   expect_equal(sum(r$pixels), 3L)
 })
+
+carte_simulee <- function() {
+  data.frame(x = c(0, 26.6, 53.2, 79.8, 500), y = 0,
+             type = c("FRE", "FRE", "FIR", "FRE", "FRE"),
+             type_second = c("FIR", "FIR", "FRE", "FIR", "FIR"),
+             proba_second = c(0.1, 0.4, 0.3, 0.4, 0.45),
+             entre_deux = c(FALSE, FALSE, FALSE, FALSE, TRUE),
+             hors_cle = NA)
+}
+
+test_that("choisir_pixel : le pixel provisoire du bon rôle est gardé, recalé", {
+  e <- charger_leoncel(); s <- carte_simulee()
+  ch <- e$choisir_pixel(s, "FRE franc", rep(TRUE, 5), c(3, 2), c(0, 0))
+  expect_true(ch$ok_ici); expect_false(ch$repli)
+  expect_equal(ch$choisi$x, 0)
+})
+
+test_that("choisir_pixel : mauvais rôle sur place, voisin le plus proche du bon rôle dans la zone", {
+  e <- charger_leoncel(); s <- carte_simulee()
+  dans <- c(FALSE, TRUE, TRUE, TRUE, FALSE)
+  ch <- e$choisir_pixel(s, "FRE franc", dans, c(50, 0), c(53.2, 0))  # le provisoire (53,2) est FIR
+  expect_false(ch$ok_ici)
+  expect_equal(ch$choisi$x, 26.6)   # FRE franc le plus proche de (50 ; 0) : 26,6 (23,4 m) avant 79,8 (29,8 m)
+  expect_false(ch$repli)
+})
+
+test_that("choisir_pixel : sans pixel entre_deux dans la zone, repli sur le second type le plus fort", {
+  e <- charger_leoncel(); s <- carte_simulee()
+  dans <- c(TRUE, TRUE, TRUE, TRUE, FALSE)  # le seul entre_deux (x = 500) est hors zone
+  ch <- e$choisir_pixel(s, "entre FRE et FIR", dans, c(0, 0), c(0, 0))
+  expect_true(ch$repli)
+  expect_equal(ch$choisi$proba_second, 0.4)
+  expect_equal(ch$choisi$x, 26.6)           # 0,4 à égalité (26,6 et 79,8) : le plus proche du provisoire
+  vide <- e$choisir_pixel(s, "entre FRE et FIR", rep(FALSE, 5), c(0, 0), c(1000, 1000))
+  expect_null(vide$choisi); expect_false(vide$repli)  # rien dans la zone : rien d'inventé
+})
+
+test_that("autre_candidat : le pixel entre_deux le plus proche, hors zone au besoin, et sa distance", {
+  e <- charger_leoncel(); s <- carte_simulee()
+  ac <- e$autre_candidat(s, c(0, 0))
+  expect_equal(ac$pixel$x, 500); expect_equal(ac$distance_m, 500)
+  s$entre_deux <- FALSE
+  expect_null(e$autre_candidat(s, c(0, 0)))
+})

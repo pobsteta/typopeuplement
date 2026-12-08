@@ -3,7 +3,6 @@
 # Usage : Rscript inst/scripts/leoncel_livrables.R [cache] [zip] [date AAAA-MM-JJ]
 # Lit <cache>/sortie, <cache>/cartes.rds, <cache>/onf.gpkg (forêts publiques) et
 # <cache>/bdf.gpkg (BD Forêt V2), les deux derniers lus en ligne par la mission 207.
-source_fonctions <- function() NULL
 args <- commandArgs(trailingOnly = TRUE)
 cache <- if (length(args) >= 1) args[1] else path.expand("~/.cache/R/typopeuplement/leoncel")
 date <- if (length(args) >= 3) args[3] else format(Sys.Date())
@@ -18,6 +17,38 @@ role_pixel <- function(srgs, role) {
       srgs$type_second %in% c("FRE", "FIR"),
     "hors cle" = srgs$hors_cle %in% TRUE & is.na(srgs$type),
     stop("role inconnu : ", role))
+}
+
+# Choix du pixel d'un rôle (mission 208). `srgs` : carte SRGS (x, y, type, type_second, proba_second,
+# entre_deux, hors_cle) ; `dans` : pixels dans la zone admise (polygone BD Forêt rétréci, loin du public) ;
+# `p0` : point provisoire ; `c0` : centre de son pixel sur la grille réelle.
+# Rend list(choisi, ici, repli, ok_ici) : `ici` = pixel provisoire recalé (0 ou 1 ligne) ; `repli` = TRUE
+# quand aucun pixel `entre_deux` n'existe dans la zone et qu'on prend celui dont l'appartenance au second
+# type est la plus forte (FRE/FIR), le plus proche du provisoire en cas d'égalité.
+choisir_pixel <- function(srgs, role, dans, p0, c0) {
+  cand <- srgs[dans & role_pixel(srgs, role), ]
+  ici <- srgs[abs(srgs$x - c0[1]) < 1e-6 & abs(srgs$y - c0[2]) < 1e-6, ]
+  ok_ici <- nrow(ici) == 1 && role_pixel(ici, role)
+  repli <- FALSE
+  if (nrow(cand) == 0 && role == "entre FRE et FIR") {
+    cand <- srgs[dans & srgs$type %in% c("FRE", "FIR") & srgs$type_second %in% c("FRE", "FIR"), ]
+    if (nrow(cand) > 0) cand <- cand[cand$proba_second >= max(cand$proba_second), ]
+    ok_ici <- FALSE
+    repli <- nrow(cand) > 0
+  }
+  d2 <- function(z) (z$x - p0[1])^2 + (z$y - p0[2])^2
+  choisi <- if (ok_ici) ici else if (nrow(cand) > 0) cand[which.min(d2(cand)), ] else NULL
+  list(choisi = choisi, ici = ici, repli = repli, ok_ici = ok_ici)
+}
+
+# Autre candidat du rôle « entre FRE et FIR » : pixel `entre_deux` FRE/FIR le plus proche du provisoire,
+# où qu'il soit dans la carte (hors du polygone au besoin). NULL s'il n'y en a aucun.
+autre_candidat <- function(srgs, p0) {
+  c1 <- srgs[role_pixel(srgs, "entre FRE et FIR"), ]
+  if (nrow(c1) == 0) return(NULL)
+  d <- sqrt((c1$x - p0[1])^2 + (c1$y - p0[2])^2)
+  k <- which.min(d)
+  list(pixel = c1[k, ], distance_m = d[k])
 }
 
 # Centre du pixel de la grille (origine xmin, ymax) qui contient le point.
@@ -46,13 +77,13 @@ if (sys.nframe() == 0) {
   srgs$public <- lengths(sf::st_intersects(pts, pub)) > 0
   gsm$public <- srgs$public[match(paste(gsm$i, gsm$j), paste(srgs$i, srgs$j))]
   # 1. contrôles
-  val <- terra::values(r)[, "type"]
+  n_lus <- nrow(lire_parametres_lidar(file.path(cache, "onf"), aoi = emprise))
   controle <- c(
     sprintf("Grille : %d colonnes × %d lignes de %.1f m, origine (%.1f ; %.1f), EPSG:2154 ; alignement sur l'ONF : %s.",
             terra::ncol(r), terra::nrow(r), terra::res(r)[1], xmin, ymax,
             if (abs(((xmin - 868421.6) / PAS) %% 1) < 1e-6) "oui (origine du jeu 868 421,6 m)" else "NON"),
-    sprintf("Pixels de l'emprise portant une ligne : %d (pixels ONF dans l'emprise : %d) ; pixels typés SRGS : %d (%.1f %%), GSM : %d (%.1f %%).",
-            nrow(srgs), nrow(srgs), sum(!is.na(srgs$type)), 100 * mean(!is.na(srgs$type)),
+    sprintf("Pixels ONF lus dans l'emprise (avant découpage) : %d ; pixels portant une ligne dans la carte : %d ; pixels typés SRGS : %d (%.1f %%), GSM : %d (%.1f %%).",
+            n_lus, nrow(srgs), sum(!is.na(srgs$type)), 100 * mean(!is.na(srgs$type)),
             sum(!is.na(gsm$type)), 100 * mean(!is.na(gsm$type))))
   # 2. sans donnée : causes (exclusives, dans l'ordre)
   cause <- function(d) ifelse(d$non_precomptable %in% TRUE, "non précomptable (ONF : famille 0 ou G nul, hors forêt)",
@@ -73,19 +104,9 @@ if (sys.nframe() == 0) {
     poly <- poly[sf::st_intersects(poly, sf::st_sfc(sf::st_point(p0), crs = 2154), sparse = FALSE)[, 1], ]
     zone <- sf::st_difference(sf::st_buffer(sf::st_geometry(poly), -2 * PAS), loin)
     dans <- sf::st_intersects(pts, zone, sparse = FALSE)[, 1]
-    cand <- srgs[dans & role_pixel(srgs, role), ]
-    ici <- srgs[abs(srgs$x - c0[1]) < 1e-6 & abs(srgs$y - c0[2]) < 1e-6, ]
-    ok_ici <- nrow(ici) == 1 && role_pixel(ici, role)
-    repli <- ""
-    if (nrow(cand) == 0 && role == "entre FRE et FIR") {
-      # Repli (le plus prudent) : aucun pixel n'est marqu\u00e9 entre_deux dans le polygone ; on prend
-      # le pixel FRE/FIR dont le second type est l'autre et dont l'appartenance au second est la plus forte.
-      cand <- srgs[dans & srgs$type %in% c("FRE", "FIR") & srgs$type_second %in% c("FRE", "FIR"), ]
-      cand <- cand[cand$proba_second >= max(cand$proba_second), ]
-      ok_ici <- FALSE
-      repli <- "aucun pixel entre_deux dans le polygone ; repli sur le pixel \u00e0 l'appartenance au second type la plus forte (m\u00eame polygone) ; "
-    }
-    choisi <- if (ok_ici) ici else if (nrow(cand) > 0) cand[which.min((cand$x - p0[1])^2 + (cand$y - p0[2])^2), ] else NULL
+    ch <- choisir_pixel(srgs, role, dans, p0, c0)
+    choisi <- ch$choisi; ici <- ch$ici; ok_ici <- ch$ok_ici
+    repli <- if (ch$repli) "aucun pixel entre_deux dans le polygone ; repli sur le pixel FRE/FIR \u00e0 l'appartenance au second type la plus forte (le plus proche du provisoire en cas d'\u00e9galit\u00e9) ; " else ""
     if (is.null(choisi)) return(data.frame(n = k, role = role, x2154 = NA, y2154 = NA, lon = NA, lat = NA,
       type_srgs = if (nrow(ici)) as.character(ici$type) else NA, type_second = NA, entre_deux = NA,
       raison = "aucun pixel du bon rôle dans le polygone"))
@@ -94,9 +115,31 @@ if (sys.nframe() == 0) {
                type_srgs = ifelse(is.na(choisi$type), "hors clé", as.character(choisi$type)),
                type_second = as.character(choisi$type_second), entre_deux = choisi$entre_deux %in% TRUE,
                raison = if (ok_ici) sprintf("pixel provisoire (%.1f ; %.1f) recalé sur la grille ONF, bon rôle", p0[1], p0[2])
-                        else sprintf(paste0(repli, "pixel provisoire (%.1f ; %.1f), type lu '%s', pas le bon rôle : voisin le plus proche du bon type dans le même polygone"),
+                        else sprintf(paste0(repli, "pixel provisoire (%.1f ; %.1f), type lu '%s', pas le bon rôle", if (ch$repli) "" else " : voisin le plus proche du bon rôle dans le même polygone"),
                                      p0[1], p0[2], ifelse(nrow(ici) && !is.na(ici$type), as.character(ici$type), "hors clé ou absent")))
   }))
+  trois$candidat <- "retenu"; trois$distance_au_provisoire_m <- NA_real_; trois$polygone_bdforet <- NA_character_
+  # Autre candidat du pixel 2 : pixel entre_deux le plus proche du provisoire, hors du polygone au besoin.
+  p2 <- sf::st_coordinates(prov[2, ])
+  ac <- autre_candidat(srgs, p2)
+  quel_polygone <- function(x, y) {
+    j <- sf::st_join(sf::st_sf(geometry = sf::st_sfc(sf::st_point(c(x, y)), crs = 2154)), bdf[, c("code_tfv", "tfv")])
+    if (is.na(j$code_tfv[1])) "hors BD Forêt" else paste0(j$code_tfv[1], " (", j$tfv[1], ")")
+  }
+  for (k in seq_len(nrow(trois))) trois$polygone_bdforet[k] <- quel_polygone(trois$x2154[k], trois$y2154[k])
+  trois$distance_au_provisoire_m <- round(sqrt((trois$x2154 - sf::st_coordinates(prov)[, 1])^2 +
+                                               (trois$y2154 - sf::st_coordinates(prov)[, 2])^2), 0)
+  autre <- NULL
+  if (!is.null(ac)) {
+    w <- sf::st_coordinates(sf::st_transform(sf::st_sfc(sf::st_point(c(ac$pixel$x, ac$pixel$y)), crs = 2154), 4326))
+    autre <- data.frame(n = 2L, role = "entre FRE et FIR", x2154 = ac$pixel$x, y2154 = ac$pixel$y,
+                        lon = round(w[1], 5), lat = round(w[2], 5), type_srgs = as.character(ac$pixel$type),
+                        type_second = as.character(ac$pixel$type_second), entre_deux = TRUE,
+                        raison = sprintf("autre candidat : pixel entre_deux FRE/FIR le plus proche du provisoire (%.0f m), polygone non imposé", ac$distance_m),
+                        candidat = "autre", distance_au_provisoire_m = round(ac$distance_m, 0),
+                        polygone_bdforet = quel_polygone(ac$pixel$x, ac$pixel$y))
+    trois <- rbind(trois, autre)
+  }
   # fiche
   tab <- function(d) paste(c("| Type | Pixels | ha |", "|---|---|---|", sprintf("| %s | %d | %s |", d$type, d$pixels, format(d$ha, decimal.mark = ","))), collapse = "\n")
   rep_publique <- function(d, nom) {
@@ -120,10 +163,13 @@ if (sys.nframe() == 0) {
     paste0("- ", sd_srgs$Var1, " : ", sd_srgs$Freq, " pixels (", round(100 * sd_srgs$Freq / nrow(srgs), 1), " %)"),
     sprintf("GSM : %.1f %% des pixels sans type.", 100 * mean(is.na(gsm$type))),
     paste0("- ", sd_gsm$Var1, " : ", sd_gsm$Freq, " pixels (", round(100 * sd_gsm$Freq / nrow(gsm), 1), " %)"), "",
+    sprintf(paste0("## Écart de %d pixels entre lecture et carte\n\nLa lecture des rasters ONF (`lire_parametres_lidar()`, `crop(snap = \"out\", mask = TRUE)`) garde toutes les cellules qui touchent le bord de l'emprise (%d) ; la chaîne (`pixels_dans_aoi()`) ne garde que celles dont le centre est dans l'emprise (%d). Les %d pixels d'écart sont les cellules du bord, pas un défaut."),
+            n_lus - nrow(srgs), n_lus, nrow(srgs), n_lus - nrow(srgs)), "",
     sprintf("## Les trois pixels de terrain (relus le %s)", date),
-    "| N° | Rôle | X L93 | Y L93 | Lon | Lat | Type SRGS | Raison |", "|---|---|---|---|---|---|---|---|",
-    sprintf("| %d | %s | %s | %s | %s | %s | %s | %s |", trois$n, trois$role, trois$x2154, trois$y2154, trois$lon, trois$lat,
-            trois$type_srgs, trois$raison), "",
+    "| N° | Rôle | Candidat | X L93 | Y L93 | Lon | Lat | Distance au provisoire (m) | Polygone BD Forêt | Type SRGS | Raison |", "|---|---|---|---|---|---|---|---|---|---|---|",
+    sprintf("| %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |", trois$n, trois$role, trois$candidat, trois$x2154, trois$y2154,
+            trois$lon, trois$lat, trois$distance_au_provisoire_m, trois$polygone_bdforet, trois$type_srgs, trois$raison), "",
+    "Pixel 2 : le candidat retenu par défaut est celui de la ligne « retenu » ; l'« autre » candidat est le pixel `entre_deux` FRE/FIR le plus proche du provisoire. Pascal choisit.", "",
     "Les fiches `fiche_validation.md` (GSM) et `fiche_validation_srgs.md` (SRGS) du calcul sont dans l'archive.")
   writeLines(fiche, file.path(sortie, "fiche_leoncel.md"), useBytes = TRUE)
   utils::write.csv(trois, file.path(sortie, "pixels_terrain.csv"), row.names = FALSE)
