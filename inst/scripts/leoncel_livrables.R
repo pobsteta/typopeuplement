@@ -25,30 +25,37 @@ role_pixel <- function(srgs, role) {
 # Rend list(choisi, ici, repli, ok_ici) : `ici` = pixel provisoire recalé (0 ou 1 ligne) ; `repli` = TRUE
 # quand aucun pixel `entre_deux` n'existe dans la zone et qu'on prend celui dont l'appartenance au second
 # type est la plus forte (FRE/FIR), le plus proche du provisoire en cas d'égalité.
-choisir_pixel <- function(srgs, role, dans, p0, c0) {
-  cand <- srgs[dans & role_pixel(srgs, role), ]
+#
+# Règle (mission 208, corrigée le 2026-12-08) : « dans le même polygone, le pixel voisin qui a le bon rôle ».
+# Étages : (1) le pixel provisoire recalé, s'il a le bon rôle ; (2) le pixel du bon rôle le plus proche dans
+# la zone stricte `dans` (polygone rétréci de 2 pixels, loin du public) ; (3) à défaut, le pixel du bon rôle
+# le plus proche dans tout le polygone `dans_poly` (hors bande du public), même près de son bord ; (4) pour
+# le rôle « entre FRE et FIR » seulement, à défaut encore, le repli ([pixel_repli()]). La première version
+# s'arrêtait à l'étage 2 : la zone stricte écartait un pixel `entre_deux` du même polygone, à 17,6 m de son
+# bord (ce n'était pas un rayon trop court : c'était la marge de 2 pixels).
+# `etage` : "ici", "zone", "polygone", "repli" ou NA.
+choisir_pixel <- function(srgs, role, dans, p0, c0, dans_poly = dans) {
   ici <- srgs[abs(srgs$x - c0[1]) < 1e-6 & abs(srgs$y - c0[2]) < 1e-6, ]
   ok_ici <- nrow(ici) == 1 && role_pixel(ici, role)
-  repli <- FALSE
-  if (nrow(cand) == 0 && role == "entre FRE et FIR") {
-    cand <- srgs[dans & srgs$type %in% c("FRE", "FIR") & srgs$type_second %in% c("FRE", "FIR"), ]
-    if (nrow(cand) > 0) cand <- cand[cand$proba_second >= max(cand$proba_second), ]
-    ok_ici <- FALSE
-    repli <- nrow(cand) > 0
-  }
   d2 <- function(z) (z$x - p0[1])^2 + (z$y - p0[2])^2
-  choisi <- if (ok_ici) ici else if (nrow(cand) > 0) cand[which.min(d2(cand)), ] else NULL
-  list(choisi = choisi, ici = ici, repli = repli, ok_ici = ok_ici)
+  plus_proche <- function(z) if (nrow(z) > 0) z[which.min(d2(z)), ] else NULL
+  choisi <- NULL; etage <- NA_character_
+  if (ok_ici) { choisi <- ici; etage <- "ici" }
+  if (is.null(choisi)) { choisi <- plus_proche(srgs[dans & role_pixel(srgs, role), ]); if (!is.null(choisi)) etage <- "zone" }
+  if (is.null(choisi)) { choisi <- plus_proche(srgs[dans_poly & role_pixel(srgs, role), ]); if (!is.null(choisi)) etage <- "polygone" }
+  if (is.null(choisi) && role == "entre FRE et FIR") {
+    choisi <- pixel_repli(srgs, dans, p0); if (!is.null(choisi)) etage <- "repli"
+  }
+  list(choisi = choisi, ici = ici, repli = identical(etage, "repli"), ok_ici = ok_ici, etage = etage)
 }
 
-# Autre candidat du rôle « entre FRE et FIR » : pixel `entre_deux` FRE/FIR le plus proche du provisoire,
-# où qu'il soit dans la carte (hors du polygone au besoin). NULL s'il n'y en a aucun.
-autre_candidat <- function(srgs, p0) {
-  c1 <- srgs[role_pixel(srgs, "entre FRE et FIR"), ]
-  if (nrow(c1) == 0) return(NULL)
-  d <- sqrt((c1$x - p0[1])^2 + (c1$y - p0[2])^2)
-  k <- which.min(d)
-  list(pixel = c1[k, ], distance_m = d[k])
+# Repli du rôle « entre FRE et FIR » : pixel FRE/FIR de la zone dont le second type est l'autre et dont
+# l'appartenance au second est la plus forte (le plus proche du provisoire en cas d'égalité). NULL si aucun.
+pixel_repli <- function(srgs, dans, p0) {
+  cand <- srgs[dans & srgs$type %in% c("FRE", "FIR") & srgs$type_second %in% c("FRE", "FIR"), ]
+  if (nrow(cand) == 0) return(NULL)
+  cand <- cand[cand$proba_second >= max(cand$proba_second), ]
+  cand[which.min((cand$x - p0[1])^2 + (cand$y - p0[2])^2), ]
 }
 
 # Centre du pixel de la grille (origine xmin, ymax) qui contient le point.
@@ -104,9 +111,13 @@ if (sys.nframe() == 0) {
     poly <- poly[sf::st_intersects(poly, sf::st_sfc(sf::st_point(p0), crs = 2154), sparse = FALSE)[, 1], ]
     zone <- sf::st_difference(sf::st_buffer(sf::st_geometry(poly), -2 * PAS), loin)
     dans <- sf::st_intersects(pts, zone, sparse = FALSE)[, 1]
-    ch <- choisir_pixel(srgs, role, dans, p0, c0)
+    zone_poly <- sf::st_difference(sf::st_geometry(poly), loin)   # tout le polygone, hors bande du public
+    dans_poly <- sf::st_intersects(pts, zone_poly, sparse = FALSE)[, 1]
+    ch <- choisir_pixel(srgs, role, dans, p0, c0, dans_poly)
     choisi <- ch$choisi; ici <- ch$ici; ok_ici <- ch$ok_ici
-    repli <- if (ch$repli) "aucun pixel entre_deux dans le polygone ; repli sur le pixel FRE/FIR \u00e0 l'appartenance au second type la plus forte (le plus proche du provisoire en cas d'\u00e9galit\u00e9) ; " else ""
+    repli <- switch(if (is.na(ch$etage)) "" else ch$etage,
+      polygone = "aucun pixel du bon r\u00f4le dans la zone stricte (polygone r\u00e9tr\u00e9ci de 2 pixels) ; pixel du bon r\u00f4le le plus proche dans tout le polygone, pr\u00e8s de son bord ; ",
+      repli = "aucun pixel entre_deux dans le polygone ; repli sur le pixel FRE/FIR \u00e0 l'appartenance au second type la plus forte ; ", "")
     if (is.null(choisi)) return(data.frame(n = k, role = role, x2154 = NA, y2154 = NA, lon = NA, lat = NA,
       type_srgs = if (nrow(ici)) as.character(ici$type) else NA, type_second = NA, entre_deux = NA,
       raison = "aucun pixel du bon rôle dans le polygone"))
@@ -119,9 +130,12 @@ if (sys.nframe() == 0) {
                                      p0[1], p0[2], ifelse(nrow(ici) && !is.na(ici$type), as.character(ici$type), "hors clé ou absent")))
   }))
   trois$candidat <- "retenu"; trois$distance_au_provisoire_m <- NA_real_; trois$polygone_bdforet <- NA_character_
-  # Autre candidat du pixel 2 : pixel entre_deux le plus proche du provisoire, hors du polygone au besoin.
+  # Candidat de repli du pixel 2 : pixel FRE/FIR à l'appartenance au second type la plus forte de la zone stricte.
   p2 <- sf::st_coordinates(prov[2, ])
-  ac <- autre_candidat(srgs, p2)
+  poly2 <- bdf[bdf$code_tfv %in% codes[["entre FRE et FIR"]], ]
+  poly2 <- poly2[sf::st_intersects(poly2, sf::st_sfc(sf::st_point(p2), crs = 2154), sparse = FALSE)[, 1], ]
+  dans2 <- sf::st_intersects(pts, sf::st_difference(sf::st_buffer(sf::st_geometry(poly2), -2 * PAS), loin), sparse = FALSE)[, 1]
+  rp <- pixel_repli(srgs, dans2, p2)
   quel_polygone <- function(x, y) {
     j <- sf::st_join(sf::st_sf(geometry = sf::st_sfc(sf::st_point(c(x, y)), crs = 2154)), bdf[, c("code_tfv", "tfv")])
     if (is.na(j$code_tfv[1])) "hors BD Forêt" else paste0(j$code_tfv[1], " (", j$tfv[1], ")")
@@ -129,16 +143,16 @@ if (sys.nframe() == 0) {
   for (k in seq_len(nrow(trois))) trois$polygone_bdforet[k] <- quel_polygone(trois$x2154[k], trois$y2154[k])
   trois$distance_au_provisoire_m <- round(sqrt((trois$x2154 - sf::st_coordinates(prov)[, 1])^2 +
                                                (trois$y2154 - sf::st_coordinates(prov)[, 2])^2), 0)
-  autre <- NULL
-  if (!is.null(ac)) {
-    w <- sf::st_coordinates(sf::st_transform(sf::st_sfc(sf::st_point(c(ac$pixel$x, ac$pixel$y)), crs = 2154), 4326))
-    autre <- data.frame(n = 2L, role = "entre FRE et FIR", x2154 = ac$pixel$x, y2154 = ac$pixel$y,
-                        lon = round(w[1], 5), lat = round(w[2], 5), type_srgs = as.character(ac$pixel$type),
-                        type_second = as.character(ac$pixel$type_second), entre_deux = TRUE,
-                        raison = sprintf("autre candidat : pixel entre_deux FRE/FIR le plus proche du provisoire (%.0f m), polygone non imposé", ac$distance_m),
-                        candidat = "autre", distance_au_provisoire_m = round(ac$distance_m, 0),
-                        polygone_bdforet = quel_polygone(ac$pixel$x, ac$pixel$y))
-    trois <- rbind(trois, autre)
+  if (!is.null(rp) && !(trois$x2154[2] %in% rp$x && trois$y2154[2] %in% rp$y)) {
+    w <- sf::st_coordinates(sf::st_transform(sf::st_sfc(sf::st_point(c(rp$x, rp$y)), crs = 2154), 4326))
+    d_rp <- sqrt((rp$x - p2[1])^2 + (rp$y - p2[2])^2)
+    repli_ligne <- data.frame(n = 2L, role = "entre FRE et FIR", x2154 = rp$x, y2154 = rp$y,
+                        lon = round(w[1], 5), lat = round(w[2], 5), type_srgs = as.character(rp$type),
+                        type_second = as.character(rp$type_second), entre_deux = rp$entre_deux %in% TRUE,
+                        raison = sprintf("candidat de repli : pixel FRE/FIR à l'appartenance au second type la plus forte (%.2f), non marqué entre_deux", rp$proba_second),
+                        candidat = "repli", distance_au_provisoire_m = round(d_rp, 0),
+                        polygone_bdforet = quel_polygone(rp$x, rp$y))
+    trois <- rbind(trois, repli_ligne)
   }
   # fiche
   tab <- function(d) paste(c("| Type | Pixels | ha |", "|---|---|---|", sprintf("| %s | %d | %s |", d$type, d$pixels, format(d$ha, decimal.mark = ","))), collapse = "\n")
@@ -169,7 +183,7 @@ if (sys.nframe() == 0) {
     "| N° | Rôle | Candidat | X L93 | Y L93 | Lon | Lat | Distance au provisoire (m) | Polygone BD Forêt | Type SRGS | Raison |", "|---|---|---|---|---|---|---|---|---|---|---|",
     sprintf("| %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |", trois$n, trois$role, trois$candidat, trois$x2154, trois$y2154,
             trois$lon, trois$lat, trois$distance_au_provisoire_m, trois$polygone_bdforet, trois$type_srgs, trois$raison), "",
-    "Pixel 2 : le candidat retenu par défaut est celui de la ligne « retenu » ; l'« autre » candidat est le pixel `entre_deux` FRE/FIR le plus proche du provisoire. Pascal choisit.", "",
+    "Pixel 2 (corrigé le 2026-12-08) : le pixel retenu est un vrai pixel `entre_deux` FRE/FIR du polygone FF31, le plus proche du provisoire ; il est à moins de 2 pixels du bord du polygone (la première recherche, restreinte au polygone rétréci de 2 pixels, l'avait écarté : ce n'était pas un rayon trop court). Le pixel à l'appartenance au second type la plus forte de la zone stricte reste le candidat de repli. Pascal choisit.", "",
     "Les fiches `fiche_validation.md` (GSM) et `fiche_validation_srgs.md` (SRGS) du calcul sont dans l'archive.")
   writeLines(fiche, file.path(sortie, "fiche_leoncel.md"), useBytes = TRUE)
   utils::write.csv(trois, file.path(sortie, "pixels_terrain.csv"), row.names = FALSE)

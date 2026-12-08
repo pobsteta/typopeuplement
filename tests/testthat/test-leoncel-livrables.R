@@ -58,21 +58,31 @@ test_that("choisir_pixel : mauvais rôle sur place, voisin le plus proche du bon
   expect_false(ch$repli)
 })
 
-test_that("choisir_pixel : sans pixel entre_deux dans la zone, repli sur le second type le plus fort", {
+test_that("choisir_pixel : un pixel du bon rôle près du bord du polygone passe avant le repli (2026-12-08)", {
   e <- charger_leoncel(); s <- carte_simulee()
-  dans <- c(TRUE, TRUE, TRUE, TRUE, FALSE)  # le seul entre_deux (x = 500) est hors zone
-  ch <- e$choisir_pixel(s, "entre FRE et FIR", dans, c(0, 0), c(0, 0))
-  expect_true(ch$repli)
+  dans <- c(TRUE, TRUE, TRUE, TRUE, FALSE)       # zone stricte : l'entre_deux (x = 500) est hors zone...
+  dans_poly <- rep(TRUE, 5)                       # ...mais dans le polygone, près de son bord
+  ch <- e$choisir_pixel(s, "entre FRE et FIR", dans, c(0, 0), c(0, 0), dans_poly)
+  expect_equal(ch$etage, "polygone"); expect_false(ch$repli)
+  expect_equal(ch$choisi$x, 500)
+  # Sans le polygone entier (comportement d'avant la correction) : repli.
+  av <- e$choisir_pixel(s, "entre FRE et FIR", dans, c(0, 0), c(0, 0))
+  expect_equal(av$etage, "repli"); expect_true(av$repli)
+})
+
+test_that("choisir_pixel : aucun entre_deux dans le polygone, repli sur le second type le plus fort", {
+  e <- charger_leoncel(); s <- carte_simulee(); s$entre_deux[5] <- FALSE
+  dans <- c(TRUE, TRUE, TRUE, TRUE, FALSE)
+  ch <- e$choisir_pixel(s, "entre FRE et FIR", dans, c(0, 0), c(0, 0), rep(TRUE, 5))
+  expect_equal(ch$etage, "repli")
   expect_equal(ch$choisi$proba_second, 0.4)
   expect_equal(ch$choisi$x, 26.6)           # 0,4 à égalité (26,6 et 79,8) : le plus proche du provisoire
   vide <- e$choisir_pixel(s, "entre FRE et FIR", rep(FALSE, 5), c(0, 0), c(1000, 1000))
   expect_null(vide$choisi); expect_false(vide$repli)  # rien dans la zone : rien d'inventé
 })
 
-test_that("autre_candidat : le pixel entre_deux le plus proche, hors zone au besoin, et sa distance", {
+test_that("pixel_repli : le second type le plus fort de la zone, NULL si aucun pixel FRE/FIR", {
   e <- charger_leoncel(); s <- carte_simulee()
-  ac <- e$autre_candidat(s, c(0, 0))
-  expect_equal(ac$pixel$x, 500); expect_equal(ac$distance_m, 500)
-  s$entre_deux <- FALSE
-  expect_null(e$autre_candidat(s, c(0, 0)))
+  expect_equal(e$pixel_repli(s, rep(TRUE, 5), c(0, 0))$x, 500)   # 0,45 est le plus fort
+  expect_null(e$pixel_repli(s, rep(FALSE, 5), c(0, 0)))
 })
