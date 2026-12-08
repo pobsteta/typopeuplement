@@ -89,3 +89,35 @@ test_that("foret plus petite que l'aoi : apprentissage limite a la foret, predic
   expect_true(any(hors))
   expect_false(anyNA(t$h_pot[hors]))
 })
+
+test_that("grille_depuis_station reprend la geometrie de la station et refuse une origine non alignee (mission 209)", {
+  m <- terra::rast(xmin = 845980, xmax = 846100, ymin = 6686000, ymax = 6686100, resolution = 20, crs = "EPSG:2154", nlyrs = 3)
+  g <- grille_depuis_station(m)
+  expect_equal(as.vector(terra::ext(g)), as.vector(terra::ext(m)))
+  expect_equal(terra::res(g), c(20, 20))
+  expect_equal(terra::nlyr(g), 1)
+  expect_equal(terra::xyFromCell(g, 1:terra::ncell(g)), terra::xyFromCell(m, 1:terra::ncell(m)))
+  decale <- terra::rast(xmin = 845985, xmax = 846105, ymin = 6686000, ymax = 6686100, resolution = 20, crs = "EPSG:2154")
+  expect_error(grille_depuis_station(decale), "multiple du pas")
+  autre <- terra::rast(xmin = 0, xmax = 100, ymin = 0, ymax = 100, resolution = 20, crs = "EPSG:4326")
+  expect_error(grille_depuis_station(autre), "2154")
+})
+
+test_that("la chaine h_pot tourne sur la grille de 20 m de la station, la grille de 25 m reste possible (mission 209)", {
+  z <- fabriquer_zone()
+  # Station alignee sur des multiples de 20 m (la fixture de base ne l'est pas : 4 750 n'en est pas un).
+  mil <- terra::rast(xmin = 1000, xmax = 1300, ymin = 4760, ymax = 5000, resolution = 20, crs = "EPSG:2154")
+  xy <- terra::xyFromCell(mil, seq_len(terra::ncell(mil)))
+  terra::values(mil) <- (xy[, 1] - 1000) / 300
+  names(mil) <- "trophic"
+  mil[xy[, 1] > 1260 & xy[, 2] > 4950] <- NA
+  g <- grille_depuis_station(mil)
+  r <- hauteur_potentielle_aoi(z$chm, g, mil, z$foret, z$aoi)
+  expect_equal(nrow(r$table), terra::ncell(mil))
+  # Cellules alignees : le milieu manque exactement la ou la station manque, rien n'est invente.
+  expect_equal(is.na(r$table$trophic), is.na(terra::values(mil[["trophic"]], mat = FALSE)))
+  expect_equal(is.na(r$table$h_pot), is.na(r$table$trophic))
+  # La voie de la mission 197 (25 m) n'est pas cassee.
+  r25 <- hauteur_potentielle_aoi(z$chm, z$grille, z$milieu, z$foret, z$aoi)
+  expect_equal(nrow(r25$table), 120)
+})
