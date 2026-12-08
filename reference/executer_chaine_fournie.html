@@ -62,7 +62,9 @@ du producteur (<code>typo_etage</code>), qui n'est pas une validation.</p>
 <span>  reference_strates <span class="op">=</span> <span class="st">"hpot"</span>,</span>
 <span>  modele_hp <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plancher_m <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  methode_strates <span class="op">=</span> <span class="st">"hybride"</span></span>
+<span>  methode_strates <span class="op">=</span> <span class="st">"hybride"</span>,</span>
+<span>  nb_processus <span class="op">=</span> <span class="fu">nb_processus_defaut</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  cache_strates <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -88,13 +90,18 @@ ses colonnes utilisées sont celles de son attribut <code>variables_milieu</code
 hauteur potentielle vide.</p></dd>
 
 
-<dt id="arg-strates-reference-strates-modele-hp-methode-strates">strates, reference_strates, modele_hp, methode_strates<a class="anchor" aria-label="anchor" href="#arg-strates-reference-strates-modele-hp-methode-strates"></a></dt>
+<dt id="arg-strates-reference-strates-modele-hp-methode-strates-nb-processus">strates, reference_strates, modele_hp, methode_strates, nb_processus<a class="anchor" aria-label="anchor" href="#arg-strates-reference-strates-modele-hp-methode-strates-nb-processus"></a></dt>
 <dd><p>Voir <code><a href="typer_peuplements.html">typer_peuplements()</a></code>.</p></dd>
 
 
 <dt id="arg-plancher-m">plancher_m<a class="anchor" aria-label="anchor" href="#arg-plancher-m"></a></dt>
 <dd><p>Bas de la strate 4, quand le couvert est calculé depuis des dalles
 (<code><a href="comptes_strates.html">comptes_strates()</a></code>). <strong>Provisoire</strong> : 1 m.</p></dd>
+
+
+<dt id="arg-cache-strates">cache_strates<a class="anchor" aria-label="anchor" href="#arg-cache-strates"></a></dt>
+<dd><p>Environnement où mémoriser le couvert des strates, pour le partager
+entre deux appels aux mêmes entrées (voir <code><a href="typer_srgs_gsm.html">typer_srgs_gsm()</a></code>) ; <code>NULL</code> : pas de partage.</p></dd>
 
 </dl></div>
     <div class="section level2">

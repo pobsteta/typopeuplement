@@ -24,7 +24,8 @@ typer_srgs_gsm(
     "typopeuplement"),
   reference_strates = "hpot",
   modele_hp = NULL,
-  methode_strates = "hybride"
+  methode_strates = "hybride",
+  nb_processus = nb_processus_defaut()
 )
 ```
 
@@ -155,6 +156,19 @@ typer_srgs_gsm(
   `c1_<ref>` à `c4_<ref>` gardent leurs noms. Une source manquante pour
   la méthode arrête la chaîne.
 
+- nb_processus:
+
+  Nombre de processus pour calculer le couvert des strates depuis des
+  dalles (mission 211) : une dalle par processus pour les tranches
+  (chaque processus donne un seul fil à lasR). La segmentation des
+  houppiers garde le réglage de lasR. Par défaut `min(4, cœurs - 1)` ;
+  le **plafond de 4 est une valeur provisoire** qui protège la mémoire
+  (un calcul de Léoncel seul monte à 14 Go, et chaque processus de plus
+  en ajoute). Avec `1`, le calcul est séquentiel. Les couverts sont les
+  mêmes quel que soit ce nombre, à l'écart près de lasR, qui ne rend pas
+  deux fois les mêmes comptes (environ 2e-4 en relatif, mesuré sur
+  Léoncel, même sans parallélisme).
+
 ## Value
 
 Liste `srgs` et `gsm` (objets `typo_resultat`), invisible si `sortie`
@@ -171,3 +185,9 @@ lit `legendes_livrables()`). Un pixel que la clé SRGS ne décrit pas
 (types GSM R, L, C, CH, boisement de hauteur potentielle \< 15 m) n'a
 pas de type SRGS : le drapeau `hors_cle` de `confiance_srgs.tif` le
 porte, sans repli sur un autre type.
+
+Le couvert des strates est calculé **une seule fois** pour les deux
+cartes (mission 211) : il ne dépend pas de la clé, seulement des nuages
+et de la hauteur de référence, la même pour les deux. Si les deux
+typages donnaient des hauteurs de référence différentes, le couvert
+serait recalculé (jamais de résultat périmé).

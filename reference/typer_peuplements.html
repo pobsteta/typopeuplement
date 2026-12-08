@@ -57,7 +57,9 @@
 <span>  strates <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  reference_strates <span class="op">=</span> <span class="st">"hpot"</span>,</span>
 <span>  modele_hp <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  methode_strates <span class="op">=</span> <span class="st">"hybride"</span></span>
+<span>  methode_strates <span class="op">=</span> <span class="st">"hybride"</span>,</span>
+<span>  nb_processus <span class="op">=</span> <span class="fu">nb_processus_defaut</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  cache_strates <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -158,6 +160,23 @@ comptes de <code><a href="couvert_strates_dalle.html">couvert_strates_dalle()</a
 <code>"tranches"</code> : les quatre par les tranches (mission 008). Les colonnes
 <code>c1_&lt;ref&gt;</code> à <code>c4_&lt;ref&gt;</code> gardent leurs noms. Une source manquante pour la méthode
 arrête la chaîne.</p></dd>
+
+
+<dt id="arg-nb-processus">nb_processus<a class="anchor" aria-label="anchor" href="#arg-nb-processus"></a></dt>
+<dd><p>Nombre de processus pour calculer le couvert des strates depuis des
+dalles (mission 211) : une dalle par processus pour les tranches (chaque processus
+donne un seul fil à lasR). La segmentation des houppiers garde le réglage de lasR.
+Par défaut <code>min(4, cœurs - 1)</code> ; le <strong>plafond de 4 est une valeur provisoire</strong> qui
+protège la mémoire (un calcul de Léoncel seul monte à 14 Go, et chaque processus de
+plus en ajoute). Avec <code>1</code>, le calcul est séquentiel. Les couverts sont les mêmes quel
+que soit ce nombre, à l'écart près de lasR, qui ne rend pas deux fois les mêmes comptes
+(environ 2e-4 en relatif, mesuré sur Léoncel, même sans parallélisme).</p></dd>
+
+
+<dt id="arg-cache-strates">cache_strates<a class="anchor" aria-label="anchor" href="#arg-cache-strates"></a></dt>
+<dd><p>Environnement où mémoriser le couvert des strates et la segmentation,
+pour ne les calculer qu'une fois quand deux appels ont les mêmes entrées
+(<code><a href="typer_srgs_gsm.html">typer_srgs_gsm()</a></code> le fait) ; <code>NULL</code> : pas de partage.</p></dd>
 
 </dl></div>
     <div class="section level2">

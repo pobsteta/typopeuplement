@@ -19,7 +19,9 @@ executer_chaine_fournie(
   reference_strates = "hpot",
   modele_hp = NULL,
   plancher_m = 1,
-  methode_strates = "hybride"
+  methode_strates = "hybride",
+  nb_processus = nb_processus_defaut(),
+  cache_strates = NULL
 )
 ```
 
@@ -46,7 +48,7 @@ executer_chaine_fournie(
   sinon les `variables_milieu` de la configuration ; `NULL` : hauteur
   potentielle vide.
 
-- strates, reference_strates, modele_hp, methode_strates:
+- strates, reference_strates, modele_hp, methode_strates, nb_processus:
 
   Voir
   [`typer_peuplements()`](https://pobsteta.github.io/typopeuplement/reference/typer_peuplements.md).
@@ -56,6 +58,13 @@ executer_chaine_fournie(
   Bas de la strate 4, quand le couvert est calculé depuis des dalles
   ([`comptes_strates()`](https://pobsteta.github.io/typopeuplement/reference/comptes_strates.md)).
   **Provisoire** : 1 m.
+
+- cache_strates:
+
+  Environnement où mémoriser le couvert des strates, pour le partager
+  entre deux appels aux mêmes entrées (voir
+  [`typer_srgs_gsm()`](https://pobsteta.github.io/typopeuplement/reference/typer_srgs_gsm.md))
+  ; `NULL` : pas de partage.
 
 ## Value
 

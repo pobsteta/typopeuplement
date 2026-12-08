@@ -19,7 +19,9 @@ typer_peuplements(
   strates = NULL,
   reference_strates = "hpot",
   modele_hp = NULL,
-  methode_strates = "hybride"
+  methode_strates = "hybride",
+  nb_processus = nb_processus_defaut(),
+  cache_strates = NULL
 )
 ```
 
@@ -149,6 +151,27 @@ typer_peuplements(
   `"tranches"` : les quatre par les tranches (mission 008). Les colonnes
   `c1_<ref>` à `c4_<ref>` gardent leurs noms. Une source manquante pour
   la méthode arrête la chaîne.
+
+- nb_processus:
+
+  Nombre de processus pour calculer le couvert des strates depuis des
+  dalles (mission 211) : une dalle par processus pour les tranches
+  (chaque processus donne un seul fil à lasR). La segmentation des
+  houppiers garde le réglage de lasR. Par défaut `min(4, cœurs - 1)` ;
+  le **plafond de 4 est une valeur provisoire** qui protège la mémoire
+  (un calcul de Léoncel seul monte à 14 Go, et chaque processus de plus
+  en ajoute). Avec `1`, le calcul est séquentiel. Les couverts sont les
+  mêmes quel que soit ce nombre, à l'écart près de lasR, qui ne rend pas
+  deux fois les mêmes comptes (environ 2e-4 en relatif, mesuré sur
+  Léoncel, même sans parallélisme).
+
+- cache_strates:
+
+  Environnement où mémoriser le couvert des strates et la segmentation,
+  pour ne les calculer qu'une fois quand deux appels ont les mêmes
+  entrées
+  ([`typer_srgs_gsm()`](https://pobsteta.github.io/typopeuplement/reference/typer_srgs_gsm.md)
+  le fait) ; `NULL` : pas de partage.
 
 ## Value
 

@@ -68,7 +68,8 @@ forêt privée sont traitées de la même façon (arbitrage C14).</p>
 <span>    <span class="st">"typopeuplement"</span><span class="op">)</span>,</span>
 <span>  reference_strates <span class="op">=</span> <span class="st">"hpot"</span>,</span>
 <span>  modele_hp <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  methode_strates <span class="op">=</span> <span class="st">"hybride"</span></span>
+<span>  methode_strates <span class="op">=</span> <span class="st">"hybride"</span>,</span>
+<span>  nb_processus <span class="op">=</span> <span class="fu">nb_processus_defaut</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -172,6 +173,17 @@ comptes de <code><a href="couvert_strates_dalle.html">couvert_strates_dalle()</a
 <code>c1_&lt;ref&gt;</code> à <code>c4_&lt;ref&gt;</code> gardent leurs noms. Une source manquante pour la méthode
 arrête la chaîne.</p></dd>
 
+
+<dt id="arg-nb-processus">nb_processus<a class="anchor" aria-label="anchor" href="#arg-nb-processus"></a></dt>
+<dd><p>Nombre de processus pour calculer le couvert des strates depuis des
+dalles (mission 211) : une dalle par processus pour les tranches (chaque processus
+donne un seul fil à lasR). La segmentation des houppiers garde le réglage de lasR.
+Par défaut <code>min(4, cœurs - 1)</code> ; le <strong>plafond de 4 est une valeur provisoire</strong> qui
+protège la mémoire (un calcul de Léoncel seul monte à 14 Go, et chaque processus de
+plus en ajoute). Avec <code>1</code>, le calcul est séquentiel. Les couverts sont les mêmes quel
+que soit ce nombre, à l'écart près de lasR, qui ne rend pas deux fois les mêmes comptes
+(environ 2e-4 en relatif, mesuré sur Léoncel, même sans parallélisme).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -185,6 +197,10 @@ arrête la chaîne.</p></dd>
 <code>legendes_livrables()</code>). Un pixel que la clé SRGS ne décrit pas (types GSM R, L, C, CH,
 boisement de hauteur potentielle &lt; 15 m) n'a pas de type SRGS : le drapeau <code>hors_cle</code>
 de <code>confiance_srgs.tif</code> le porte, sans repli sur un autre type.</p>
+<p>Le couvert des strates est calculé <strong>une seule fois</strong> pour les deux cartes (mission
+211) : il ne dépend pas de la clé, seulement des nuages et de la hauteur de référence,
+la même pour les deux. Si les deux typages donnaient des hauteurs de référence
+différentes, le couvert serait recalculé (jamais de résultat périmé).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
