@@ -33,6 +33,25 @@ grille_depuis_emprise <- function(bbox, res = 25) {
   terra::rast(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, resolution = res, crs = "EPSG:2154")
 }
 
+#' Grille lue sur la carte de station (mission 209)
+#'
+#' Reprend a l'identique l'origine, le pas et l'emprise d'un raster de la station (par exemple
+#' `gradients.tif`, 20 m, aligne sur Sentinel-2, ADR 0007 de sylvostation). Rien n'est ecrit en dur.
+#' Arret net si le CRS n'est pas EPSG:2154 ou si l'origine n'est pas un multiple du pas.
+#'
+#' @param milieu `SpatRaster` de la station.
+#' @return `SpatRaster` vide, meme geometrie que `milieu`, une couche.
+#' @export
+grille_depuis_station <- function(milieu) {
+  if (terra::crs(milieu, describe = TRUE)$code != "2154") stop("la carte de station doit etre en EPSG:2154")
+  res <- terra::res(milieu)
+  if (abs(res[1] - res[2]) > 1e-9) stop("pas de station non carre")
+  e <- terra::ext(milieu)
+  if (abs(e$xmin / res[1] - round(e$xmin / res[1])) > 1e-6 || abs(e$ymax / res[1] - round(e$ymax / res[1])) > 1e-6)
+    stop("l'origine de la station n'est pas un multiple du pas (regle de l'ADR 0007 de sylvostation)")
+  terra::rast(terra::rast(milieu, nlyrs = 1), vals = NA)
+}
+
 #' Structure d'un MHC sur une grille : hauteur de reference et couvert
 #'
 #' Meme regle que [structure_ifn_pixels()] : hauteur de reference = moyenne des `n_arbres`
