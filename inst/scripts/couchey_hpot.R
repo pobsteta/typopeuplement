@@ -4,10 +4,13 @@
 args <- commandArgs(trailingOnly = TRUE)
 pkgload::load_all(".", quiet = TRUE)
 provenance <- paste(
-  "archive `couchey-sylvostation-C20-2026-11-30.zip` (sylvostation : `gradients.tif`, `types.tif`), déposée par Pascal le 2026-11-30,",
-  "posée dans `inputs/` de sylvigenese par la mission 103 de sylvigenese sous les noms `station_gradients.tif` et `station_type.tif` (journal de sylvigenese).",
-  "Carte marquée « non validé » (accord de la clé 0,37, d'après ce journal). Ce n'est pas la station de Marsannay (missions 195 et 201).",
-  "La mission 043 de sylvostation, citée par la relecture, n'a pas été retrouvée dans le journal de sylvostation (elle y traite de TAR_ASK) : non confirmée.")
+  "sylvostation v2 de Couchey (commune + tampon de 1 km, 22 types), archive `couchey-sylvostation-v2-1-cartes.zip`, dossier `C20/` ;",
+  "`gradients.tif` et `types.tif` sont posés dans `inputs/` de sylvigenese sous les noms `station_gradients.tif` et `station_type.tif`.",
+  "sha256 de `station_gradients.tif` : 05c72649d240adac867e91bc642856ec98a142fe1caa0d66377a24bfa5263641 (identique à `C20/gradients.tif` de l'archive) ;",
+  "sha256 de `station_type.tif` : 1bf3326ee1f7b3ed2c0177bce0e346c2905c1a9979b72a1debf7ec07e0807a2f (identique à `C20/types.tif`).",
+  "Accord de la clé : 0,360 (ajusté) et 0,360 (validation croisée) contre un seuil de 0,7, non atteint (`C20/cle_resume.csv`, archive `couchey-sylvostation-v2-2-rapport-tables.zip`) : carte non validée.",
+  "Journal de sylvigenese, 2026-11-30 : « sylvostation v2 déposé (commune + tampon de 1 km, 22 types, accord de la clé 0,36, non validé) », posé par l'assembleur (mission 103).",
+  "Ce n'est pas la station de Marsannay (missions 195 et 201), ni la v1 `couchey-sylvostation-C20-2026-11-30.zip` (accord 0,37), remplacée par la v2.")
 t0 <- proc.time()[["elapsed"]]
 res <- livrer_hpot_station(args[1], args[2], zone = "Couchey", provenance = provenance)
 cat("duree (s) :", round(proc.time()[["elapsed"]] - t0), "\n")

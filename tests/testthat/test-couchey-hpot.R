@@ -4,14 +4,15 @@ fabriquer_entrees <- function(racine) {
   entrees <- file.path(racine, "inputs"); dir.create(entrees)
   poly <- function(x0, x1, y0, y1) sf::st_sf(id = 1, geometry = sf::st_sfc(sf::st_polygon(list(
     cbind(c(x0, x1, x1, x0, x0), c(y0, y0, y1, y1, y0)))), crs = 2154))
-  # Station a 20 m ; le coin nord-est n'a pas de milieu (donc pas de plafond) mais est dans le masque.
-  g <- terra::rast(xmin = 1000, xmax = 1300, ymin = 4760, ymax = 5000, resolution = 20, crs = "EPSG:2154")
+  # Station a 20 m, un peu plus large que le masque (x <= 1300). Cellules sans milieu : un coin dans le masque, un coin hors du masque.
+  g <- terra::rast(xmin = 1000, xmax = 1340, ymin = 4760, ymax = 5000, resolution = 20, crs = "EPSG:2154")
   xy <- terra::xyFromCell(g, seq_len(terra::ncell(g)))
   terra::values(g) <- (xy[, 1] - 1000) / 300
   names(g) <- "trophic"
-  g[xy[, 1] > 1260 & xy[, 2] > 4940] <- NA
+  g[xy[, 1] > 1260 & xy[, 1] < 1300 & xy[, 2] > 4940] <- NA  # dans le masque
+  g[xy[, 1] > 1320 & xy[, 2] > 4940] <- NA  # hors du masque (x > 1300) : ne doit pas etre listee
   terra::writeRaster(g, file.path(entrees, "station_gradients.tif"))
-  chm <- terra::rast(xmin = 1000, xmax = 1300, ymin = 4760, ymax = 5000, resolution = 0.5, crs = "EPSG:2154")
+  chm <- terra::rast(xmin = 1000, xmax = 1340, ymin = 4760, ymax = 5000, resolution = 0.5, crs = "EPSG:2154")
   cxy <- terra::xyFromCell(chm, seq_len(terra::ncell(chm)))
   terra::values(chm) <- 20 + 10 * (cxy[, 1] - 1000) / 300
   terra::writeRaster(chm, file.path(entrees, "chm.tif"))
@@ -45,7 +46,10 @@ test_that("la livraison suit la grille de la station, liste les cellules du masq
 
   # Le CSV liste exactement les cellules du masque sans h_pot : le coin sans milieu.
   csv <- utils::read.csv(file.path(sortie, "cellules_foret_sans_plafond.csv"))
-  attendu <- which(is.na(terra::values(st)[, 1]))
+  sans_milieu <- is.na(terra::values(st)[, 1])
+  xs <- terra::xyFromCell(st, seq_len(terra::ncell(st)))[, 1]
+  expect_gt(sum(sans_milieu & xs > 1300), 0)  # il existe des cellules sans milieu hors du masque
+  attendu <- which(sans_milieu & xs < 1300)
   expect_gt(length(attendu), 0)
   expect_equal(nrow(csv), length(attendu))
   expect_named(csv, c("x", "y", "ligne", "colonne", "motif"))
