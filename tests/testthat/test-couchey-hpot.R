@@ -1,24 +1,59 @@
-# Mission 212 : script du plafond h_pot de Couchey sur la grille de 20 m de la station.
+# Mission 212 : plafond h_pot livre sur la grille de la carte de station (zone synthetique).
 
-script <- function() {
-  f <- system.file("scripts", "couchey_hpot.R", package = "typopeuplement")
-  if (!nzchar(f)) f <- testthat::test_path("..", "..", "inst", "scripts", "couchey_hpot.R")
-  f
+fabriquer_entrees <- function(racine) {
+  entrees <- file.path(racine, "inputs"); dir.create(entrees)
+  poly <- function(x0, x1, y0, y1) sf::st_sf(id = 1, geometry = sf::st_sfc(sf::st_polygon(list(
+    cbind(c(x0, x1, x1, x0, x0), c(y0, y0, y1, y1, y0)))), crs = 2154))
+  # Station a 20 m ; le coin nord-est n'a pas de milieu (donc pas de plafond) mais est dans le masque.
+  g <- terra::rast(xmin = 1000, xmax = 1300, ymin = 4760, ymax = 5000, resolution = 20, crs = "EPSG:2154")
+  xy <- terra::xyFromCell(g, seq_len(terra::ncell(g)))
+  terra::values(g) <- (xy[, 1] - 1000) / 300
+  names(g) <- "trophic"
+  g[xy[, 1] > 1260 & xy[, 2] > 4940] <- NA
+  terra::writeRaster(g, file.path(entrees, "station_gradients.tif"))
+  chm <- terra::rast(xmin = 1000, xmax = 1300, ymin = 4760, ymax = 5000, resolution = 0.5, crs = "EPSG:2154")
+  cxy <- terra::xyFromCell(chm, seq_len(terra::ncell(chm)))
+  terra::values(chm) <- 20 + 10 * (cxy[, 1] - 1000) / 300
+  terra::writeRaster(chm, file.path(entrees, "chm.tif"))
+  sf::st_write(poly(1000, 1300, 4760, 5000), file.path(entrees, "forest_mask.gpkg"), quiet = TRUE)
+  sf::st_write(poly(1000, 1300, 4760, 5000), file.path(entrees, "aoi.gpkg"), layer = "aoi", quiet = TRUE)
+  entrees
 }
 
-test_that("le script de Couchey est de l'R valide et n'ecrit que dans le dossier de sortie", {
-  f <- script()
-  skip_if_not(file.exists(f))
-  expect_silent(parse(f))
-  src <- readLines(f, warn = FALSE)
-  expect_false(any(grepl("sylvigenese", src[grepl("writeRaster|writeLines|write\\.csv|saveRDS", src)])))
-  expect_true(any(grepl("grille_depuis_station", src)))
-})
+test_that("la livraison suit la grille de la station, liste les cellules du masque sans plafond et n'ecrit que dans la sortie", {
+  racine <- withr::local_tempdir()
+  entrees <- fabriquer_entrees(racine)
+  avant <- list.files(racine, recursive = TRUE)
+  avant_info <- file.info(file.path(racine, avant))$mtime
+  sortie <- file.path(racine, "sortie")
+  res <- suppressMessages(suppressWarnings(livrer_hpot_station(entrees, sortie, zone = "Zoneessai", provenance = "essai")))
 
-test_that("la carte de station de Couchey est sur une grille de 20 m, origine multiple de 20 m", {
-  f <- path.expand("~/dev/sylvigenese/data/couchey/inputs/station_gradients.tif")
-  skip_if_not(file.exists(f))
-  g <- grille_depuis_station(terra::rast(f))
-  expect_equal(terra::res(g), c(20, 20))
-  expect_equal(terra::xmin(g) %% 20, 0)
+  # Rien hors de la sortie : les entrees sont intactes, tout le nouveau est sous sortie/.
+  apres <- list.files(racine, recursive = TRUE)
+  expect_equal(avant, apres[!startsWith(apres, "sortie/")])
+  expect_equal(file.info(file.path(racine, avant))$mtime, avant_info)
+  expect_setequal(list.files(sortie), c("variables.tif", "fiche_validation.md", "cellules_foret_sans_plafond.csv", "bilan.rds"))
+
+  # Grille de sortie = grille de la station (20 m, meme emprise), pas 25 m.
+  st <- terra::rast(file.path(entrees, "station_gradients.tif"))
+  v <- terra::rast(file.path(sortie, "variables.tif"))
+  expect_equal(terra::res(v), c(20, 20))
+  expect_equal(as.vector(terra::ext(v)), as.vector(terra::ext(st)))
+  expect_equal(dim(v)[1:2], dim(st)[1:2])
+  expect_equal(names(v), c("h_pot", "h_pot_sd", "hp_incertaine"))
+  expect_true(any(grepl("grille de 20 m", res$fiche)))
+
+  # Le CSV liste exactement les cellules du masque sans h_pot : le coin sans milieu.
+  csv <- utils::read.csv(file.path(sortie, "cellules_foret_sans_plafond.csv"))
+  attendu <- which(is.na(terra::values(st)[, 1]))
+  expect_gt(length(attendu), 0)
+  expect_equal(nrow(csv), length(attendu))
+  expect_named(csv, c("x", "y", "ligne", "colonne", "motif"))
+  expect_true(all(csv$motif == "hors carte de station"))
+  expect_equal(terra::cellFromRowCol(st, csv$ligne, csv$colonne), attendu)
+  expect_equal(unname(terra::xyFromCell(st, attendu)[, 1]), csv$x)
+  expect_true(all(is.na(terra::extract(v[[1]], cbind(csv$x, csv$y))[[1]])))
+  # Les chiffres de la fiche sont ceux du masque, pas un « 0 ».
+  expect_equal(res$chiffres$foret_sans_plafond, length(attendu))
+  expect_true(any(grepl(sprintf("%d n'ont pas de `h_pot`", length(attendu)), res$fiche, fixed = TRUE)))
 })
