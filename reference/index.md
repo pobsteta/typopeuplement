@@ -82,6 +82,10 @@ Cartes des types, couche de confiance, état de preuve, limites.
   Ecrire `variables.tif` (bande `h_pot`) et la liste des cellules de
   foret sans plafond
 
+- [`livrer_hpot_station()`](https://pobsteta.github.io/typopeuplement/reference/livrer_hpot_station.md)
+  : Livrer le plafond h_pot d'une zone sur la grille de sa carte de
+  station
+
 - [`grille_depuis_emprise()`](https://pobsteta.github.io/typopeuplement/reference/grille_depuis_emprise.md)
   :
 
