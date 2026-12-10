@@ -56,6 +56,7 @@ reference:
       - ecrire_classe_diametre
       - ecrire_hauteur_potentielle
       - ecrire_variables_hpot
+      - livrer_hpot_station
       - grille_depuis_emprise
       - grille_depuis_station
       - hauteur_potentielle_aoi
