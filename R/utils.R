@@ -182,6 +182,25 @@ verifier_nb_processus <- function(nb) {
   as.integer(nb)
 }
 
+# Exécute `expr` dans un processus fils avec un tempdir() à lui (mission 216). Les fils forkés
+# partagent le tempdir() du parent ; or lasR écrit son pipeline dans `<tempdir()>/pipeline.json`
+# (nom fixe ; tempdir() est cherché par lasR dans l'environnement global) : deux fils qui
+# lancent lasR::exec() en même temps se réécrivent, d'où un JSON vide ou, pire, la dalle de
+# l'autre. Le `tempdir` posé dans l'environnement global ne vit que dans le fils.
+avec_tempdir_prive <- function(expr) {
+  prive <- file.path(tempdir(), paste0("fils_", Sys.getpid()))
+  dir.create(prive, showWarnings = FALSE, recursive = TRUE)
+  genv <- globalenv()
+  avait <- exists("tempdir", envir = genv, inherits = FALSE)
+  ancien <- if (avait) get("tempdir", envir = genv, inherits = FALSE)
+  assign("tempdir", function(check = FALSE) prive, envir = genv)
+  on.exit({
+    if (avait) assign("tempdir", ancien, envir = genv) else rm("tempdir", envir = genv)
+    unlink(prive, recursive = TRUE)
+  })
+  expr
+}
+
 # lapply en parallèle (fork, systèmes Unix), résultats dans l'ordre des éléments ; avec 1
 # processus, ou hors Unix, c'est lapply(). Une erreur d'un processus arrête tout.
 lapply_processus <- function(x, f, nb_processus = 1L) {
@@ -190,7 +209,8 @@ lapply_processus <- function(x, f, nb_processus = 1L) {
   # Les avertissements de mclapply ne sont pas masqués. Un élément sans résultat arrête tout,
   # en le nommant : erreur du processus (`try-error`), ou processus tué (mémoire, signal),
   # pour lequel mclapply rend NULL.
-  res <- parallel::mclapply(x, f, mc.cores = nb, mc.preschedule = FALSE)
+  res <- parallel::mclapply(x, function(el) avec_tempdir_prive(f(el)), mc.cores = nb,
+                            mc.preschedule = FALSE)
   perdu <- vapply(res, function(r) is.null(r) || inherits(r, "try-error"), logical(1))
   if (any(perdu)) {
     k <- which(perdu)[1]

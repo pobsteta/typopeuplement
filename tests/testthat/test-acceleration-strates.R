@@ -218,3 +218,51 @@ test_that("lapply_processus : un processus tué (NULL) arrête le calcul en nomm
   # L'avertissement de mclapply n'est pas masqué.
   expect_warning(try(lapply_processus(c("a.laz", "b.laz"), tue, 2), silent = TRUE))
 })
+
+# Mission 216 : lasR écrit son pipeline dans `<tempdir()>/pipeline.json` (nom fixe). Des fils
+# forkés qui partageaient le tempdir() du parent se réécrivaient : JSON vide, ou dalle de
+# l'autre. Chaque fils a désormais son tempdir.
+exec_exemple <- function() {
+  f <- file.path(system.file("extdata", package = "lasR"), "Example.las")
+  p <- lasR::callback(function(d) data.frame(n = nrow(d)), expose = "xyz")
+  lasR::exec(p, on = f, progress = FALSE, ncores = lasR::sequential())
+}
+
+test_that("lasR en parallèle : le pipeline d'un fils n'est jamais écrit dans le tempdir partagé", {
+  skip_if_not_installed("lasR")
+  skip_on_os("windows")
+  exec_exemple()  # amorce lasR dans le parent, comme la chaîne
+  partage <- tempdir()
+  avant <- list.files(partage, pattern = "^fils_")
+  unlink(file.path(partage, "pipeline.json"))
+  res <- lapply_processus(1:2, function(i) {
+    exec_exemple()
+    file.exists(file.path(partage, "pipeline.json"))
+  }, 2)
+  expect_false(any(unlist(res)))
+  expect_false(file.exists(file.path(partage, "pipeline.json")))
+  # Les tempdir privés sont retirés, et rien ne reste dans l'environnement global du parent.
+  expect_identical(list.files(partage, pattern = "^fils_"), avant)
+  expect_false(exists("tempdir", envir = globalenv(), inherits = FALSE))
+})
+
+test_that("lasR en parallèle : cent tours à 2 processus sans dalle perdue (course sur pipeline.json)", {
+  skip_if_not_installed("lasR")
+  skip_on_os("windows")
+  n <- exec_exemple()$n
+  for (k in 1:100) {
+    res <- lapply_processus(1:2, function(i) exec_exemple()$n, 2)
+    expect_identical(unlist(res), c(n, n))
+  }
+})
+
+test_that("avec_tempdir_prive : restitue l'environnement global tel qu'il était", {
+  expect_false(exists("tempdir", envir = globalenv(), inherits = FALSE))
+  v <- avec_tempdir_prive(basename(get("tempdir", envir = globalenv())()))
+  expect_match(v, "^fils_[0-9]+$")
+  expect_false(exists("tempdir", envir = globalenv(), inherits = FALSE))
+  assign("tempdir", function(check = FALSE) "ancien", envir = globalenv())
+  on.exit(rm("tempdir", envir = globalenv()))
+  avec_tempdir_prive(NULL)
+  expect_identical(get("tempdir", envir = globalenv())(), "ancien")
+})
