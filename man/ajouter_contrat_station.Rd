@@ -43,4 +43,6 @@ n'est écrit.
 \details{
 Aucune clé de types n'est validée : \code{accord_cle} vaut \code{null}, avec sa raison, et le
 statut est \code{non_valide}. Toutes les bandes portent \code{avant_traitement: "non"}.
+
+L'empreinte du masque demande R 4.5.0 ou plus récent (\code{tools::sha256sum()}).
 }
