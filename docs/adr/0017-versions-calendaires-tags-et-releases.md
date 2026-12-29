@@ -67,3 +67,16 @@ Dans A : pas de `.github/`, pas de CI ; `DESCRIPTION` à `Version: 0.1.0` ; badg
 ## Question de contrôle
 
 Cette décision tient-elle nos six valeurs, et que sommes-nous prêts à payer pour cela ?
+
+## Note du 2026-12-29 (décision de Pascal, mission 381)
+
+« Oui, passe-les aux mêmes règles que nemeton. » La décision ci-dessus reste écrite telle
+qu'elle a été prise ; ce qui suit la modifie à partir de cette date :
+
+- la release ne part que d'une version stable `AAAA.MM.N` portée par `DESCRIPTION`, égale à
+  la tête de `NEWS.md` ; entre deux versions, `AAAA.MM.N.9000` ne publie rien ;
+- `release-necessaire.sh`, `version-calendaire.sh` et leurs tests sont retirés, remplacés
+  par `version-stable.sh` et `test-version-stable.sh` ;
+- le champ `Version` n'est plus réécrit à la construction.
+
+Restent : le format calendaire, le tag annoté après des tests verts, le badge de couverture.

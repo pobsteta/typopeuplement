@@ -29,11 +29,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Tester la décision de release
-        run: .github/scripts/test-release-necessaire.sh
-
-      - name: Tester le calcul de version calendaire
-        run: .github/scripts/test-version-calendaire.sh
+      - name: Tester la règle de publication et la cohérence des versions
+        run: .github/scripts/test-version-stable.sh
 
       - name: Tester le badge de couverture
         run: .github/scripts/test-badge-couverture.sh
@@ -69,7 +66,7 @@ jobs:
       # Sorties indépendantes de la locale (mission 023) : les tests qui écrivent ou lisent du
       # texte (CSV, fiche, rapport, étiquettes des TIF, messages) repassent sous LC_ALL=C.
       - name: Tests de texte sous LC_ALL=C
-        run: LC_ALL=C Rscript -e 'testthat::test_local(filter = "^(locale|rapport|commune-sans-onf|typer-peuplements|diametre-indicatif|dev-houppiers|dev-strates-chaine|dev-livrables|dev-vercors|dev-cle-ou|essences-taxref|placettes-psdrf|hauteur-potentielle)$")'
+        run: LC_ALL=C Rscript -e 'testthat::test_local(filter = "^(locale|rapport|commune-sans-onf|typer-peuplements|diametre-indicatif|dev-houppiers|dev-strates-chaine|dev-livrables|dev-vercors|dev-cle-ou|contrat-station|essences-taxref|placettes-psdrf|hauteur-potentielle)$")'
 
       # Le paquet doit se construire ; la version n'est qu'un essai, la vraie est posée par release.yml.
       - name: Construire le paquet (essai)

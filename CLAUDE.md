@@ -98,7 +98,9 @@ l'effort.**
 - **Nuage de points** : lasR isolé derrière une interface interne, PDAL en repli ; renv,
   conteneur et `targets` pour la reproductibilité
   ([ADR 0016](docs/adr/0016-nuage-de-points-lasr-isole-pdal-et-reproductibilite.md)).
-- **Versions** : calendaires `vAAAA.MM.N`, tags et releases par la CI, comme Marculus
-  ([ADR 0017](docs/adr/0017-versions-calendaires-tags-et-releases.md)). Licence du code :
+- **Versions** : calendaires `vAAAA.MM.N`, mêmes règles que nemeton : entre deux versions,
+  `DESCRIPTION` porte `AAAA.MM.N.9000` (jamais `.9001`) et rien n'est publié ; la release
+  part d'une version stable, égale à la tête de `NEWS.md`
+  ([ADR 0017](docs/adr/0017-versions-calendaires-tags-et-releases.md), note du 2026-12-29). Licence du code :
   GPL-3 (`LICENSE`).
 - **Jamais de push direct sur `main`.** Tout passe par une PR.

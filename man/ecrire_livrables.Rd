@@ -21,7 +21,7 @@ Le chemin du dossier, invisible.
 \description{
 Écrit dans \code{dossier} :
 \itemize{
-\item \code{types.tif} : \code{type} (valeur entière, voir la table de correspondance : un groupe de
+\item \code{type_peuplement.tif} : \code{type} (valeur entière, voir la table de correspondance : un groupe de
 types, quand une variable manque, a sa propre valeur), \code{proba}, \code{type_second},
 \code{entre_deux} (0 ou 1) ;
 \item \code{composition.tif} (si la carte porte \code{composition}) : 1 feuillu, 2 conifère, 3 mixte, avec

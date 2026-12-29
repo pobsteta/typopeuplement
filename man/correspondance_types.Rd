@@ -15,7 +15,7 @@ correspondance_types(cle, types = NULL)
 data.frame : \code{valeur}, \code{code}, \code{libelle}.
 }
 \description{
-Valeur entière de chaque type dans \code{types.tif}, son code et son libellé dans la clé de
+Valeur entière de chaque type dans \code{type_peuplement.tif}, son code et son libellé dans la clé de
 la SER. Avec \code{types} (la colonne \code{type} d'une carte), les \strong{groupes de types} qu'elle
 contient (codes réunis par \code{" | "}, voir \code{\link[=decider_type]{decider_type()}}) sont ajoutés après les types
 de la clé, avec une valeur propre, le libellé étant la réunion des libellés.

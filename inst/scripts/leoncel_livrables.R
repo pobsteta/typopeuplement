@@ -75,7 +75,7 @@ if (sys.nframe() == 0) {
   sortie <- file.path(cache, "sortie")
   cartes <- readRDS(file.path(cache, "cartes.rds"))
   srgs <- cartes$srgs; gsm <- cartes$gsm
-  r <- terra::rast(file.path(sortie, "types_srgs.tif"))
+  r <- terra::rast(file.path(sortie, "type_peuplement_srgs.tif"))
   xmin <- terra::xmin(r); ymax <- terra::ymax(r)
   emprise <- sf::st_read("inst/extdata/config/leoncel-aoi-plan.gpkg", "emprise", quiet = TRUE)
   onf <- sf::st_make_valid(sf::st_read(file.path(cache, "onf.gpkg"), quiet = TRUE))
@@ -189,7 +189,7 @@ if (sys.nframe() == 0) {
   utils::write.csv(trois, file.path(sortie, "pixels_terrain.csv"), row.names = FALSE)
   nom <- sprintf("leoncel-typopeuplement-%s", date)
   tmp <- file.path(tempdir(), nom); unlink(tmp, recursive = TRUE); dir.create(tmp)
-  fichiers <- c("types_srgs.tif", "types.tif", "confiance_srgs.tif", "confiance.tif", "variables.tif",
+  fichiers <- c("type_peuplement_srgs.tif", "type_peuplement.tif", "confiance_srgs.tif", "confiance.tif", "variables.tif",
                 "fiche_leoncel.md", "fiche_validation.md", "fiche_validation_srgs.md", "pixels_terrain.csv",
                 "correspondance_types.csv", "correspondance_types_srgs.csv", "correspondance_niveau_modele.csv")
   file.copy(file.path(sortie, fichiers), tmp)

@@ -333,10 +333,10 @@ test_that("hors cle : pas de type, drapeau garde, poids nul au lissage (aller-re
   expect_true(any(grepl(sprintf("(1 sur %d)", n_ok), dec, fixed = TRUE)))
   expect_true(any(grepl(sprintf("R\u00e9partition des types (pixels typ\u00e9s, n = %d) : A 100,0 %%",
                                 n_ok - 1), dec, fixed = TRUE)))
-  # Livrables : type vide dans types.tif, drapeau dans confiance.tif.
+  # Livrables : type vide dans type_peuplement.tif, drapeau dans confiance.tif.
   d <- file.path(tempdir(), "dev_hors_cle")
   ecrire_livrables(res, d)
-  ty <- terra::rast(file.path(d, "types.tif"))
+  ty <- terra::rast(file.path(d, "type_peuplement.tif"))
   co <- terra::rast(file.path(d, "confiance.tif"))
   xy <- cbind(c$x[k], c$y[k])
   expect_true(is.na(terra::extract(ty[["type"]], xy)[[1]]))

@@ -26,7 +26,7 @@ données réelles.}
 
 \item{titre_aoi}{Nom de l'AOI affiché en titre.}
 
-\item{etiquette_types}{Titre de la légende de \code{types.tif} ; \code{NULL} : « Type GSM (H10) » en
+\item{etiquette_types}{Titre de la légende de \code{type_peuplement.tif} ; \code{NULL} : « Type GSM (H10) » en
 mode réel, « clé d'exemple » en démonstration.}
 
 \item{configuration}{Chemin du JSON de configuration (optionnel) : sert à lister les

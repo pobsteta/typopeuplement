@@ -373,7 +373,7 @@ declarations_diametre <- function(cd, di, climat) {
 #' Écrit dans `dossier` : `classe_diametre.tif` (couches `classe`, 0 non classé, 1 PB, 2 BM, 3 GB,
 #' et `appartenance_classe`, l'incertitude, non calibrée), `correspondance_classe_diametre.csv`,
 #' `surface_classe_diametre.csv` (pixels et hectares par classe). Le titre « indicatif, non validé »
-#' est dans les métadonnées. Ne touche ni `types.tif` ni `confiance.tif`.
+#' est dans les métadonnées. Ne touche ni `type_peuplement.tif` ni `confiance.tif`.
 #'
 #' @param cd data.frame de [classe_diametre_indicative()] (une ligne par ligne de `carte`).
 #' @param resultat `typo_resultat` ([executer_chaine_fournie()]).

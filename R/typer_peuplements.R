@@ -236,7 +236,7 @@ raster_couches <- function(xy, valeurs, taille_pixel, crs, gabarit = NULL) {
 
 #' Table de correspondance des types
 #'
-#' Valeur entière de chaque type dans `types.tif`, son code et son libellé dans la clé de
+#' Valeur entière de chaque type dans `type_peuplement.tif`, son code et son libellé dans la clé de
 #' la SER. Avec `types` (la colonne `type` d'une carte), les **groupes de types** qu'elle
 #' contient (codes réunis par `" | "`, voir [decider_type()]) sont ajoutés après les types
 #' de la clé, avec une valeur propre, le libellé étant la réunion des libellés.
@@ -268,7 +268,7 @@ correspondance_types <- function(cle, types = NULL) {
 #' Écrire les livrables d'une emprise
 #'
 #' Écrit dans `dossier` :
-#' - `types.tif` : `type` (valeur entière, voir la table de correspondance : un groupe de
+#' - `type_peuplement.tif` : `type` (valeur entière, voir la table de correspondance : un groupe de
 #'   types, quand une variable manque, a sa propre valeur), `proba`, `type_second`,
 #'   `entre_deux` (0 ou 1) ;
 #' - `composition.tif` (si la carte porte `composition`) : 1 feuillu, 2 conifère, 3 mixte, avec
@@ -346,8 +346,8 @@ ecrire_livrables <- function(resultat, dossier, taille_pixel = 25, crs = "EPSG:2
   if (ifn) names(types)[names(types) == "proba"] <- "appartenance"
   # Chaîne IFN : les drapeaux propres au gabarit H10 n'ont pas d'objet dans confiance.tif.
   if (ifn) confiance <- confiance[, setdiff(names(confiance), c("non_precomptable", "part_pb_absente", "gb_interim")), drop = FALSE]
-  couches <- list(types.tif = types, variables.tif = variables, confiance.tif = confiance)
-  titres <- c(types.tif = "Type g\u00e9n\u00e9rique national (structure IFN)",
+  couches <- list(type_peuplement.tif = types, variables.tif = variables, confiance.tif = confiance)
+  titres <- c(type_peuplement.tif = "Type g\u00e9n\u00e9rique national (structure IFN)",
               variables.tif = "Variables de la cl\u00e9 g\u00e9n\u00e9rique (couvert absolu, sous-\u00e9tage relatif) et hauteur potentielle (prototype)",
               confiance.tif = "Couche de confiance : drapeaux (hors for\u00eat, sans LiDAR, sans structure, pr\u00e8s d'un seuil, peupleraie, hauteur potentielle incertaine)")
   for (f in names(couches)) {
@@ -447,8 +447,8 @@ lancer_demo <- function(sortie = file.path(tempdir(), "typopeuplement_demo"),
 #' privées, ADR 0008), puis les types de structure du GSM Alpes du Nord. Forêt publique et
 #' forêt privée sont traitées de la même façon (arbitrage C14).
 #'
-#' Livrables dans `sortie` : ceux de la clé GSM ([ecrire_livrables()] : `types.tif`,
-#' `variables.tif`, `confiance.tif`, fiche, tables) ; pour la clé SRGS, `types_srgs.tif`,
+#' Livrables dans `sortie` : ceux de la clé GSM ([ecrire_livrables()] : `type_peuplement.tif`,
+#' `variables.tif`, `confiance.tif`, fiche, tables) ; pour la clé SRGS, `type_peuplement_srgs.tif`,
 #' `confiance_srgs.tif`, `fiche_validation_srgs.md` et `correspondance_types_srgs.csv` (noms que lit
 #' [legendes_livrables()]). Un pixel que la clé SRGS ne décrit pas (types GSM R, L, C, CH,
 #' boisement de hauteur potentielle < 15 m) n'a pas de type SRGS : le drapeau `hors_cle`
@@ -495,7 +495,7 @@ typer_srgs_gsm <- function(variables, ser = "H10", milieu = NULL, strates = NULL
   tmp <- tempfile("srgs_")
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
   ecrire_livrables(res$srgs, tmp)
-  copies <- c(types.tif = "types_srgs.tif", confiance.tif = "confiance_srgs.tif",
+  copies <- c(type_peuplement.tif = "type_peuplement_srgs.tif", confiance.tif = "confiance_srgs.tif",
               correspondance_types.csv = "correspondance_types_srgs.csv",
               fiche_validation.md = "fiche_validation_srgs.md")
   ok <- file.copy(file.path(tmp, names(copies)), file.path(sortie, copies), overwrite = TRUE)

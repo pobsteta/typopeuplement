@@ -27,7 +27,7 @@ test_that("livrables : un pixel du terrain tombe dans la bonne cellule du raster
   dossier <- file.path(tempdir(), "dev_livrables")
   ecrire_livrables(res, dossier)
   k <- which(res$carte$i == 3 & res$carte$j == 7)
-  types <- terra::rast(file.path(dossier, "types.tif"))
+  types <- terra::rast(file.path(dossier, "type_peuplement.tif"))
   v <- terra::extract(types, cbind(75, 175))
   corr <- correspondance_types(res$cle)
   expect_equal(corr$code[v$type], res$carte$type[k])

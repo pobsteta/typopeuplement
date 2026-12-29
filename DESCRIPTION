@@ -1,7 +1,7 @@
 Package: typopeuplement
 Type: Package
 Title: Carte du Type de Peuplement des Forets de France Hexagonale
-Version: 0.1.0
+Version: 2026.12.8.9000
 Authors@R: c(
     person("Pascal", "Obstétar", email = "pascal.obstetar@gmail.com", role = c("aut", "cre"))
   )

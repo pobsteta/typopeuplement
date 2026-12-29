@@ -125,7 +125,7 @@ test_that("decider_type : NA traites comme la plus faible probabilite, egalites 
   expect_identical(d$entre_deux, c(FALSE, TRUE, TRUE))
 })
 
-test_that("livrables : un groupe de types a sa valeur dans types.tif et dans correspondance_types.csv", {
+test_that("livrables : un groupe de types a sa valeur dans type_peuplement.tif et dans correspondance_types.csv", {
   px <- pixels_fixture()
   conf <- lire_configuration(chemin_config_exemple(), SER_EXEMPLE)
   vars <- data.frame(i = px$i, j = px$j, h_dom = px$h_dom, couvert = px$couvert,
@@ -138,7 +138,7 @@ test_that("livrables : un groupe de types a sa valeur dans types.tif et dans cor
   ecrire_livrables(res, dossier)
   corr <- utils::read.csv(file.path(dossier, "correspondance_types.csv"))
   expect_true("R-PB-J | R-PB-C" %in% corr$code)
-  r <- terra::rast(file.path(dossier, "types.tif"))
+  r <- terra::rast(file.path(dossier, "type_peuplement.tif"))
   v <- unique(stats::na.omit(terra::values(r[["type"]])))
   expect_identical(corr$code[match(v, corr$valeur)], "R-PB-J | R-PB-C")
   niv <- utils::read.csv(file.path(dossier, "correspondance_niveau_modele.csv"))

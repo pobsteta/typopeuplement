@@ -11,7 +11,7 @@
 #   <dossier_psdrf>     fichiers extraits de PSDRF_C1_2023 (Zenodo doi:10.5281/zenodo.11064978, CC BY 4.0)
 #   <dossier_travail>   contient psdrf_C.csv (placettes de la GRECO C et leur SER, jointure GeoData INRAE),
 #                       psdrf_C_dates.csv (dates de vol de la dalle LiDAR HD), et reçoit les MNH (sous-dossier mnh/)
-#   <dossier_carte_019> livrables de la carte de Couchey de la mission 019 (types.tif, classe_diametre.tif)
+#   <dossier_carte_019> livrables de la carte de Couchey de la mission 019 (type_peuplement.tif, classe_diametre.tif)
 #   <sortie>            dossier de la carte provisoire
 # Il faut le réseau (data.geopf.fr, service WMS-Raster du MNH LiDAR HD).
 args <- commandArgs(trailingOnly = TRUE)
@@ -241,7 +241,7 @@ finals <- lapply(cibles, function(c) {
                  num.threads = 1, keep.inbag = (c == "g_total"))
 })
 names(finals) <- cibles
-types <- terra::rast(file.path(carte019, "types.tif"))[["type"]]
+types <- terra::rast(file.path(carte019, "type_peuplement.tif"))[["type"]]
 foret <- which(!is.na(terra::values(types, mat = FALSE)))
 xy <- terra::xyFromCell(types, foret)
 dire("Couchey : %d pixels typés (forêt) sur la grille de la mission 019", length(foret))

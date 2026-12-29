@@ -88,11 +88,11 @@ test_that("ecrire_livrables : les six fichiers de la spec, lisibles par terra et
   res <- resultat_chaine()
   dossier <- file.path(tempdir(), "livrables")
   ecrire_livrables(res, dossier, taille_pixel = 25, crs = "EPSG:2154")
-  for (f in c("types.tif", "variables.tif", "confiance.tif", "fiche_validation.md",
+  for (f in c("type_peuplement.tif", "variables.tif", "confiance.tif", "fiche_validation.md",
               "carte_types.csv", "correspondance_types.csv")) {
     expect_true(file.exists(file.path(dossier, f)), info = f)
   }
-  for (f in c("types.tif", "variables.tif", "confiance.tif")) {
+  for (f in c("type_peuplement.tif", "variables.tif", "confiance.tif")) {
     r <- terra::rast(file.path(dossier, f))
     expect_equal(c(terra::nrow(r), terra::ncol(r)), c(30L, 30L), info = f)
     expect_equal(terra::res(r), c(25, 25), info = f)
@@ -100,14 +100,14 @@ test_that("ecrire_livrables : les six fichiers de la spec, lisibles par terra et
   }
 })
 
-test_that("ecrire_livrables : couches de types.tif, variables.tif et confiance.tif (spec, section Livrables)", {
+test_that("ecrire_livrables : couches de type_peuplement.tif, variables.tif et confiance.tif (spec, section Livrables)", {
   res <- resultat_chaine()
   dossier <- file.path(tempdir(), "livrables2")
   ecrire_livrables(res, dossier)
-  n_types <- names(terra::rast(file.path(dossier, "types.tif")))
+  n_types <- names(terra::rast(file.path(dossier, "type_peuplement.tif")))
   n_var <- names(terra::rast(file.path(dossier, "variables.tif")))
   n_conf <- names(terra::rast(file.path(dossier, "confiance.tif")))
-  # types.tif : code du type, probabilite, second type, drapeau « entre deux types ».
+  # type_peuplement.tif : code du type, probabilite, second type, drapeau « entre deux types ».
   expect_true(all(c("type", "proba", "type_second", "entre_deux") %in% n_types))
   # variables.tif : G, parts, hauteur dominante, hauteur potentielle et son incertitude, rapport.
   expect_true(all(c("G", "part_resineux", "part_pb", "part_bm", "part_gb", "h_dom", "h_pot", "h_pot_sd",
@@ -137,7 +137,7 @@ test_that("ecrire_livrables : carte_types.csv et table de correspondance, codes 
 test_that("typer_peuplements avec `sortie` ecrit les livrables dans ce dossier", {
   dossier <- file.path(tempdir(), "via_typer")
   resultat_typer(sortie = dossier)
-  expect_true(all(file.exists(file.path(dossier, c("types.tif", "fiche_validation.md")))))
+  expect_true(all(file.exists(file.path(dossier, c("type_peuplement.tif", "fiche_validation.md")))))
 })
 
 test_that("lancer_demo : chaine sur donnees synthetiques, livrables et resume a la console", {

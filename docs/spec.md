@@ -44,7 +44,7 @@ il trouvera et où, avec la confiance qu'il peut accorder à la carte.
 
 ## Livrables, par AOI
 
-- `types.tif` : code du type, probabilité, second type, drapeau « entre deux types ». *(réconciliation, Pascal, 2026-11-23 : l'« appartenance », « probabilité » seulement après calibration, ADR 0006.)*
+- `type_peuplement.tif` : code du type, probabilité, second type, drapeau « entre deux types ». *(réconciliation, Pascal, 2026-11-23 : l'« appartenance », « probabilité » seulement après calibration, ADR 0006.)*
 - `variables.tif` : G, parts de résineux, PB, BM, GB, hauteur dominante, hauteur
   potentielle et son incertitude, rapport des deux hauteurs. *(réconciliation, Pascal, 2026-11-23 : G par classe de 5 cm et par groupe d'essences, part de taillis, seuils appliqués en aval selon le référentiel, ADR 0007.)*
 - `confiance.tif` : hauteur potentielle incertaine, zones sans donnée (ZICAD, hors

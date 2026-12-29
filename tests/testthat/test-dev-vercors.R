@@ -97,10 +97,10 @@ test_that("variables fournies : les livrables se superposent a la grille du jeu"
   dossier <- file.path(tempdir(), "dev_vercors")
   res <- typer_extrait(sortie = dossier)
   r_in <- terra::rast(file.path(dossier_vercors(), "G.tif"))
-  types <- terra::rast(file.path(dossier, "types.tif"))
+  types <- terra::rast(file.path(dossier, "type_peuplement.tif"))
   expect_true(terra::compareGeom(r_in, types, stopOnError = FALSE))
   expect_equal(terra::crs(types, describe = TRUE)$code, "2154")
-  # Un pixel du terrain : le type lu dans types.tif a ses coordonnees est celui de la carte.
+  # Un pixel du terrain : le type lu dans type_peuplement.tif a ses coordonnees est celui de la carte.
   carte <- res$carte
   k <- which(!is.na(carte$type))[10]
   v <- terra::extract(types, cbind(carte$x[k], carte$y[k]))

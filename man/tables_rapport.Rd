@@ -26,7 +26,7 @@ types de la légende que la chaîne ne sait pas exprimer.}
 
 \item{ser}{Nom de la SER dans la configuration.}
 
-\item{etiquette_types}{Titre de la légende de \code{types.tif}.}
+\item{etiquette_types}{Titre de la légende de \code{type_peuplement.tif}.}
 }
 \value{
 La liste des chemins écrits, invisible.
