@@ -3,7 +3,7 @@
 # Mode demonstration (defaut) : jeu synthetique de la chaine, SANS RESEAU ; le rapport dit
 # que rien n'y vaut sur donnees reelles.
 #   Rscript -e 'targets::tar_make(callr_function = NULL)'
-# Mode reel : chemin des livrables d'une AOI DEJA CALCULEE (types.tif, confiance.tif, ...) ;
+# Mode reel : chemin des livrables d'une AOI DEJA CALCULEE (type_peuplement.tif, confiance.tif, ...) ;
 # aucun calcul LiDAR n'est lance ici.
 #   TYPO_AOI=/chemin/livrables TYPO_TITRE="Leoncel" Rscript -e 'targets::tar_make(callr_function = NULL)'
 # Variables : TYPO_AOI, TYPO_TITRE, TYPO_SORTIE (defaut sorties/rapport), TYPO_CONFIG (JSON),

@@ -39,11 +39,11 @@ lire <- function(nom) {
 tab <- function(x, ...) if (is.null(x) || nrow(x) == 0) cat("(table vide)\n") else
   knitr::kable(x, row.names = FALSE, digits = 3, ...)
 legendes <- sub("^parts_(.*)\\.csv$", "\\1", sort(list.files(tables, pattern = "^parts_.*\\.csv$"), method = "radix"))
-# SRGS d'abord (legende prioritaire, ADR 0008), puis GSM (types.tif), puis le reste.
+# SRGS d'abord (legende prioritaire, ADR 0008), puis GSM (type_peuplement.tif), puis le reste.
 legendes <- legendes[order(legendes != "srgs", legendes != "types")]
 titre_legende <- function(id) switch(id, types = params$etiquette_types, srgs = "Type SRGS (8 types)",
                                      paste("Type", toupper(id)))
-raster_legende <- function(id) terra::rast(file.path(dossier, if (id == "types") "types.tif" else paste0("types_", id, ".tif")))
+raster_legende <- function(id) terra::rast(file.path(dossier, if (id == "types") "type_peuplement.tif" else paste0("type_peuplement_", id, ".tif")))
 carte <- function(r, titre, ...) {
   terra::plot(r, main = titre, mar = c(3.5, 5, 3.5, 7), xlab = "x, Lambert-93 (m)",
               ylab = "y, Lambert-93 (m)", cex.main = 1, ...)
@@ -186,7 +186,7 @@ d'appartenance du pixel au type retenu ; elle n'est pas calibrée.
 #| label: cartes-confiance
 #| fig-height: 5.5
 #| fig-width: 8
-t1 <- terra::rast(file.path(dossier, "types.tif"))
+t1 <- terra::rast(file.path(dossier, "type_peuplement.tif"))
 nm_app <- intersect(c("appartenance", "proba"), names(t1))[1]
 if (!is.na(nm_app)) carte(t1[[nm_app]], "Appartenance au type retenu (non calibrée)", range = c(0, 1))
 dr <- lire("drapeaux.csv")

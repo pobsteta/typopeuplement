@@ -21,7 +21,7 @@ test_that("typer_srgs_gsm : les deux cartes et la confiance couvrent l'extrait",
   dossier <- file.path(tempdir(), "carte_srgs_gsm")
   unlink(dossier, recursive = TRUE)
   res <- typer_srgs_gsm(x$v, "H10", milieu = x$milieu, strates = s, sortie = dossier)
-  for (f in c("types.tif", "types_srgs.tif", "confiance.tif", "confiance_srgs.tif",
+  for (f in c("type_peuplement.tif", "type_peuplement_srgs.tif", "confiance.tif", "confiance_srgs.tif",
               "correspondance_types_srgs.csv"))
     expect_true(file.exists(file.path(dossier, f)), info = f)
   expect_equal(nrow(res$srgs$carte), nrow(res$gsm$carte))
@@ -30,8 +30,8 @@ test_that("typer_srgs_gsm : les deux cartes et la confiance couvrent l'extrait",
   expect_true(all(is.na(c$type[c$hors_cle %in% TRUE])))
   expect_true(all(c$type[!is.na(c$type)] %in% c("FRE", "FIR", "TNU", "MFT", "TAS", "PEU", "ACC", "LAN")))
   # Memes pixels, meme grille pour les deux cartes.
-  a <- terra::rast(file.path(dossier, "types.tif"))
-  b <- terra::rast(file.path(dossier, "types_srgs.tif"))
+  a <- terra::rast(file.path(dossier, "type_peuplement.tif"))
+  b <- terra::rast(file.path(dossier, "type_peuplement_srgs.tif"))
   expect_true(terra::compareGeom(a, b, stopOnError = FALSE))
   expect_true("hors_cle" %in% names(terra::rast(file.path(dossier, "confiance_srgs.tif"))))
   # Le rapport lit la legende SRGS en premier.
@@ -52,7 +52,7 @@ test_that("typer_srgs_gsm : des pixels hors cle SRGS (type GSM C) n'ont pas de t
   expect_true(all(is.na(c$type[hc])))         # jamais de repli sur FRE
   expect_true(all(res$gsm$carte$type[hc] %in% c("C", "R", "L", "CH")))
   # Le raster porte le meme trou, et la confiance le drapeau.
-  b <- terra::values(terra::rast(file.path(dossier, "types_srgs.tif"))[["type"]])
+  b <- terra::values(terra::rast(file.path(dossier, "type_peuplement_srgs.tif"))[["type"]])
   expect_gte(sum(is.na(b)), sum(hc))
   conf <- terra::values(terra::rast(file.path(dossier, "confiance_srgs.tif"))[["hors_cle"]])
   expect_equal(sum(conf == 1, na.rm = TRUE), sum(hc))

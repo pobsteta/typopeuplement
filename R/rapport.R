@@ -1,7 +1,7 @@
 # Rapport Quarto de l'AOI (mission 015) : cartes des types, couche de confiance, etat de
 # preuve, limites. Le rapport ne calcule rien de nouveau : il lit les livrables ecrits par
-# ecrire_livrables() (types.tif, confiance.tif, variables.tif, fiche_validation.md,
-# correspondance_types.csv) et, s'ils existent, ceux d'une autre legende (types_srgs.tif et
+# ecrire_livrables() (type_peuplement.tif, confiance.tif, variables.tif, fiche_validation.md,
+# correspondance_types.csv) et, s'ils existent, ceux d'une autre legende (type_peuplement_srgs.tif et
 # correspondance_types_srgs.csv, mission 018 : convention supposee, a confirmer par 018).
 # Les tables sont calculees ici (testables) puis ecrites en CSV ; le modele .qmd les lit.
 
@@ -11,7 +11,7 @@ phrase_sans_placette <- function(ser) {
          " ; les placettes IFN, publi\u00e9es au kilom\u00e8tre, ne valident que des agr\u00e9gats (ADR 0010).")
 }
 
-# Etiquettes lisibles des couches de drapeaux (confiance.tif, types.tif).
+# Etiquettes lisibles des couches de drapeaux (confiance.tif, type_peuplement.tif).
 etiquettes_drapeaux <- function() {
   data.frame(
     couche = c("entre_deux", "hp_incertaine", "hors_cle", "non_precomptable",
@@ -46,14 +46,14 @@ modele_rapport <- function() {
   system.file("rapport", "rapport.qmd", package = "typopeuplement")
 }
 
-# Legendes disponibles dans un dossier de livrables : types.tif (cle de la configuration,
-# GSM pour H10) et types_<legende>.tif (SRGS : types_srgs.tif, mission 018).
+# Legendes disponibles dans un dossier de livrables : type_peuplement.tif (cle de la configuration,
+# GSM pour H10) et type_peuplement_<legende>.tif (SRGS : type_peuplement_srgs.tif, mission 018).
 legendes_livrables <- function(dossier, etiquette_types = "Type GSM (H10)") {
-  fichiers <- trier(list.files(dossier, pattern = "^types(_[A-Za-z0-9]+)?\\.tif$"))
+  fichiers <- trier(list.files(dossier, pattern = "^type_peuplement(_[A-Za-z0-9]+)?\\.tif$"))
   if (length(fichiers) == 0) return(data.frame(id = character(), raster = character(),
                                                table = character(), titre = character(),
                                                stringsAsFactors = FALSE))
-  id <- ifelse(fichiers == "types.tif", "types", sub("^types_(.*)\\.tif$", "\\1", fichiers))
+  id <- ifelse(fichiers == "type_peuplement.tif", "types", sub("^type_peuplement_(.*)\\.tif$", "\\1", fichiers))
   suff <- ifelse(id == "types", "", paste0("_", id))
   titre <- ifelse(id == "types", etiquette_types,
                   ifelse(id == "srgs", "Type SRGS (8 types)", paste("Type", toupper(id))))
@@ -77,11 +77,11 @@ parts_types <- function(raster, table) {
              part = if (length(v)) n / length(v) else NA_real_, stringsAsFactors = FALSE)
 }
 
-# Part des pixels portant chaque drapeau (couches 0/1 de confiance.tif et types.tif).
+# Part des pixels portant chaque drapeau (couches 0/1 de confiance.tif et type_peuplement.tif).
 resume_drapeaux <- function(dossier) {
   et <- etiquettes_drapeaux()
   sortie <- list()
-  for (f in c("types.tif", "confiance.tif")) {
+  for (f in c("type_peuplement.tif", "confiance.tif")) {
     chemin <- file.path(dossier, f)
     if (!file.exists(chemin)) next
     r <- terra::rast(chemin)
@@ -210,7 +210,7 @@ etat_de_preuve <- function(dossier, demo = FALSE, ser = "H10") {
 #' @param configuration Chemin du JSON de configuration (optionnel) : sert à lister les
 #'   types de la légende que la chaîne ne sait pas exprimer.
 #' @param ser Nom de la SER dans la configuration.
-#' @param etiquette_types Titre de la légende de `types.tif`.
+#' @param etiquette_types Titre de la légende de `type_peuplement.tif`.
 #' @return Vecteur de phrases.
 #' @export
 limites_rapport <- function(dossier, demo = FALSE, configuration = NULL, ser = "H10",
@@ -307,7 +307,7 @@ tables_rapport <- function(dossier, sortie, demo = FALSE, configuration = NULL, 
 #' @inheritParams tables_rapport
 #' @param sortie Dossier du rapport (par défaut `dossier`).
 #' @param titre_aoi Nom de l'AOI affiché en titre.
-#' @param etiquette_types Titre de la légende de `types.tif` ; `NULL` : « Type GSM (H10) » en
+#' @param etiquette_types Titre de la légende de `type_peuplement.tif` ; `NULL` : « Type GSM (H10) » en
 #'   mode réel, « clé d'exemple » en démonstration.
 #' @param modele Modèle `.qmd` (par défaut [modele_rapport()]).
 #' @param calibre `TRUE` (défaut) : la clé est celle de la SER. `FALSE` : le titre porte
@@ -326,8 +326,8 @@ rendre_rapport <- function(dossier, sortie = dossier, demo = FALSE,
   if (!requireNamespace("quarto", quietly = TRUE) || is.null(quarto::quarto_path()))
     stop("Quarto est requis pour rendre le rapport (paquet quarto et CLI quarto).", call. = FALSE)
   if (!nzchar(modele) || !file.exists(modele)) stop("Mod\u00e8le de rapport introuvable.", call. = FALSE)
-  if (!file.exists(file.path(dossier, "types.tif")))
-    stop("Livrables absents : pas de types.tif dans ", dossier, ".", call. = FALSE)
+  if (!file.exists(file.path(dossier, "type_peuplement.tif")))
+    stop("Livrables absents : pas de type_peuplement.tif dans ", dossier, ".", call. = FALSE)
   dir.create(sortie, recursive = TRUE, showWarnings = FALSE)
   dossier <- normalizePath(dossier); sortie <- normalizePath(sortie)
   if (is.null(etiquette_types))

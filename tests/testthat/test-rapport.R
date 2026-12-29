@@ -66,7 +66,7 @@ test_that("parts de types : comptage fidele a la carte, position du pixel compri
   expect_equal(p$pixels, as.numeric(attendu), ignore_attr = TRUE)
   expect_equal(sum(p$part), 1, tolerance = 1e-12)
   # Pixel (i = 3, j = 7) : centre x = 75 m, y = 175 m (Lambert-93, x est, y nord).
-  types <- terra::rast(file.path(livrables_rapport(), "types.tif"))
+  types <- terra::rast(file.path(livrables_rapport(), "type_peuplement.tif"))
   k <- which(res$carte$i == 3 & res$carte$j == 7)
   corr <- correspondance_types(res$cle, c(res$carte$type, res$carte$type_second))
   expect_equal(corr$code[terra::extract(types, cbind(75, 175))$type], res$carte$type[k])
@@ -79,10 +79,10 @@ test_that("drapeaux : la part d'entre-deux du rapport est celle de la carte", {
   expect_true(all(c("hp_incertaine", "hors_cle") %in% dr$couche))
 })
 
-test_that("legendes : types_srgs.tif, s'il est present, passe en premier (SRGS, puis GSM)", {
+test_that("legendes : type_peuplement_srgs.tif, s'il est present, passe en premier (SRGS, puis GSM)", {
   d <- copie_livrables()
   expect_equal(typopeuplement:::legendes_livrables(d)$id, "types")
-  file.copy(file.path(d, "types.tif"), file.path(d, "types_srgs.tif"))
+  file.copy(file.path(d, "type_peuplement.tif"), file.path(d, "type_peuplement_srgs.tif"))
   file.copy(file.path(d, "correspondance_types.csv"), file.path(d, "correspondance_types_srgs.csv"))
   leg <- typopeuplement:::legendes_livrables(d)
   expect_equal(leg$id, c("srgs", "types"))

@@ -118,8 +118,8 @@ privées, ADR 0008), puis les types de structure du GSM Alpes du Nord. Forêt pu
 forêt privée sont traitées de la même façon (arbitrage C14).
 }
 \details{
-Livrables dans \code{sortie} : ceux de la clé GSM (\code{\link[=ecrire_livrables]{ecrire_livrables()}} : \code{types.tif},
-\code{variables.tif}, \code{confiance.tif}, fiche, tables) ; pour la clé SRGS, \code{types_srgs.tif},
+Livrables dans \code{sortie} : ceux de la clé GSM (\code{\link[=ecrire_livrables]{ecrire_livrables()}} : \code{type_peuplement.tif},
+\code{variables.tif}, \code{confiance.tif}, fiche, tables) ; pour la clé SRGS, \code{type_peuplement_srgs.tif},
 \code{confiance_srgs.tif}, \code{fiche_validation_srgs.md} et \code{correspondance_types_srgs.csv} (noms que lit
 \code{\link[=legendes_livrables]{legendes_livrables()}}). Un pixel que la clé SRGS ne décrit pas (types GSM R, L, C, CH,
 boisement de hauteur potentielle < 15 m) n'a pas de type SRGS : le drapeau \code{hors_cle}

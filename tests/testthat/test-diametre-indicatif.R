@@ -114,7 +114,7 @@ test_that("diametre_hd : une courbe non croissante est refusee, pas inversee en 
   expect_false(is.na(diametre_hd(10, "truc", cov_rapport, co)$d))
 })
 
-test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif, rien n'est ecrit dans types.tif", {
+test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif, rien n'est ecrit dans type_peuplement.tif", {
   conf <- lire_configuration(chemin_generique2(), "C20")
   v <- data.frame(x = c(850000, 850030, 850060, 850090, 850120), y = 6686000, composition = c("feuillu", "feuillu", "conifere", "feuillu", "feuillu"),
                   code_tfv = c("FF1G01-01", "FF1G01-01", "FF2-52-52", "FF1G01-01", "FF1G01-01"),
@@ -147,7 +147,7 @@ test_that("classe indicative : probabilite, hors foret exclu, libelle indicatif,
   expect_match(lire_metag(r, "TITRE"), "indicative, non valid\u00e9e")
   expect_equal(sum(surf$pixels), 4)
   expect_equal(surf$ha, surf$pixels * 26.6^2 / 1e4)
-  expect_false(file.exists(file.path(d, "types.tif")))
+  expect_false(file.exists(file.path(d, "type_peuplement.tif")))
 })
 
 test_that("classe indicative : les peupleraies (FP) sont exclues et comptees dans la fiche, codes signales (mission 022)", {

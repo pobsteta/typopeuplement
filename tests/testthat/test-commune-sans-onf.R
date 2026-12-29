@@ -420,7 +420,7 @@ test_that("carte generique : composition et drapeaux dans les livrables, fiche j
   expect_false("non_precomptable" %in% names(conf_tif) && max(terra::values(conf_tif[["non_precomptable"]]), na.rm = TRUE) > 0)
   expect_match(readLines(file.path(dossier, "carte_types.csv"), n = 1), "composition_code")
   # Appartenance (C12) et metadonnees : la couche porte son vrai nom, le TIF dit « non calibre ».
-  tif <- terra::rast(file.path(dossier, "types.tif"))
+  tif <- terra::rast(file.path(dossier, "type_peuplement.tif"))
   expect_true("appartenance" %in% names(tif)); expect_false("proba" %in% names(tif))
   expect_match(lire_metag(tif, "CALIBRATION"), "non calibr\u00e9 pour la SER C20")
   expect_true("proba" %in% names(utils::read.csv(file.path(dossier, "carte_types.csv"), nrows = 1)))
@@ -586,7 +586,7 @@ test_that("carte_commune() de bout en bout avec des lecteurs injectes, cache ind
   tel <- tel_dem
   r <- carte_commune("21200", sortie, rapport = FALSE, lire = lecteur_complet, telecharger = tel, lire_cellules = cellules)
   expect_equal(appels, 1L)
-  expect_true(all(file.exists(file.path(r$livrables, c("types.tif", "confiance.tif", "variables.tif", "composition.tif", "fiche_validation.md")))))
+  expect_true(all(file.exists(file.path(r$livrables, c("type_peuplement.tif", "confiance.tif", "variables.tif", "composition.tif", "fiche_validation.md")))))
   expect_equal(sum(r$surfaces$ha), sum(r$surfaces$pixels) * 26.6^2 / 1e4)
   expect_true(any(grepl("^FEU-", r$surfaces$categorie)))
   expect_true(file.exists(file.path(r$livrables, "classe_diametre.tif")))

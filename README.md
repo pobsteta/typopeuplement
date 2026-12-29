@@ -41,7 +41,7 @@ et [`docs/spec.md`](https://github.com/pobsteta/typopeuplement/tree/main/docs/sp
 | Couvert des strates | `couvert_strates_dalle()`, `couvert_strates()` | Couvert des quatre strates du GSM à partir du nuage LiDAR HD (lasR) |
 | Clé floue | `lire_configuration()`, `classer_types()`, `decider_type()` | Seuils en sigmoïdes, « ou » entre jeux de conditions, groupe de types quand une variable manque, drapeau « entre deux types » |
 | Déclinaison par SER | `greco_de_ser()`, `niveau_modele()`, `poids_transition()` | National → grande région → SER, bande de transition sans rupture |
-| Lissage, livrables | `lisser_probabilites()`, `ecrire_livrables()` | `types.tif`, `variables.tif`, `confiance.tif`, fiche de validation |
+| Lissage, livrables | `lisser_probabilites()`, `ecrire_livrables()` | `type_peuplement.tif`, `variables.tif`, `confiance.tif`, fiche de validation |
 | Validation | `fiche_validation()`, `controle_coherence()` | Matrices de confusion à la placette et à la grappe ; contrôle de cohérence quand il n'y a pas de placettes |
 
 ## Essayer
@@ -91,20 +91,16 @@ Chaque fusion dans `main` est testée par la CI (`.github/workflows/ci.yml`) : t
 scripts de release, puis `bash .claude/test-command` (R testthat puis pytest), puis
 construction du paquet. lasR et nemeton sont installés en CI : les tests du terrain y tournent.
 
-**Règle de release.** Si la CI d'un push sur `main` est verte et que le paquet a changé,
-`release.yml` publie une release automatiquement, sans geste manuel :
+**Règle de release** (les mêmes que nemeton). Une release part seulement quand `DESCRIPTION`
+porte une **version stable** `AAAA.MM.N`, après une CI verte d'un push sur `main` :
 
-- **version calendaire** `vAAAA.MM.N` : `AAAA.MM` = année et mois (UTC), `N` = compteur du
-  mois (repart à 1 chaque mois, `.9` puis `.10`) ; le type de commit ne change pas la version ;
-- **tag annoté** posé sur le commit testé, archive `typopeuplement_AAAA.MM.N.tar.gz`
-  (`R CMD build`) attachée, notes générées depuis les commits depuis le tag précédent ;
-- le champ `Version` de `DESCRIPTION` est réécrit **à la construction**, jamais commité :
-  la valeur du dépôt (`0.1.0`) n'est pas une version publiée ;
-- **pas de release** si seuls `pilotage/`, `docs/`, les `*.md`, `.github/badges/`, `tests/` ou
-  `.github/scripts/test-*.sh` ont changé depuis le dernier tag, ni si `main` a déjà avancé
-  au-delà du commit testé (dans le doute, on publie) ;
-- **ne pas relancer** la CI d'un commit de `main` déjà vert, ni celle d'un ancien commit :
-  pour republier, ouvrir une PR.
+- **entre deux versions**, `DESCRIPTION` et la tête de `NEWS.md` portent `AAAA.MM.N.9000`
+  (jamais `.9001`) : rien n'est publié ;
+- **pour publier**, poser la version stable dans `DESCRIPTION` et en tête de `NEWS.md` (la CI
+  vérifie qu'elles concordent), puis fusionner ;
+- `release.yml` pose le **tag annoté** `vAAAA.MM.N` sur le commit testé, s'il n'existe pas
+  déjà, et publie l'archive `typopeuplement_AAAA.MM.N.tar.gz` avec ses notes ;
+- **ne pas relancer** la CI d'un commit de `main` déjà vert, ni celle d'un ancien commit.
 
 Les titres de PR suivent les commits conventionnels (`feat:`, `fix:`, `docs:`, ...). Le badge
 de couverture est un SVG local écrit par la CI dans `.github/badges/`. Installer une version :
