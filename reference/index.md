@@ -86,6 +86,11 @@ Cartes des types, couche de confiance, état de preuve, limites.
   : Livrer le plafond h_pot d'une zone sur la grille de sa carte de
   station
 
+- [`ajouter_contrat_station()`](https://pobsteta.github.io/typopeuplement/reference/ajouter_contrat_station.md)
+  :
+
+  Ajouter le contrat `station-gradients-v1` à un livrable
+
 - [`grille_depuis_emprise()`](https://pobsteta.github.io/typopeuplement/reference/grille_depuis_emprise.md)
   :
 

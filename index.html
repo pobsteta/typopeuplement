@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">typopeuplement</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.8.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,7 +138,7 @@
 <code><a href="reference/lisser_probabilites.html">lisser_probabilites()</a></code>, <code><a href="reference/ecrire_livrables.html">ecrire_livrables()</a></code>
 </td>
 <td>
-<code>types.tif</code>, <code>variables.tif</code>, <code>confiance.tif</code>, fiche de validation</td>
+<code>type_peuplement.tif</code>, <code>variables.tif</code>, <code>confiance.tif</code>, fiche de validation</td>
 </tr>
 <tr>
 <td>Validation</td>
@@ -182,17 +182,16 @@
 <h2 id="déployer-et-publier">Déployer et publier<a class="anchor" aria-label="anchor" href="#d%C3%A9ployer-et-publier"></a>
 </h2>
 <p>Chaque fusion dans <code>main</code> est testée par la CI (<code>.github/workflows/ci.yml</code>) : tests des scripts de release, puis <code>bash .claude/test-command</code> (R testthat puis pytest), puis construction du paquet. lasR et nemeton sont installés en CI : les tests du terrain y tournent.</p>
-<p><strong>Règle de release.</strong> Si la CI d’un push sur <code>main</code> est verte et que le paquet a changé, <code>release.yml</code> publie une release automatiquement, sans geste manuel :</p>
+<p><strong>Règle de release</strong> (les mêmes que nemeton). Une release part seulement quand <code>DESCRIPTION</code> porte une <strong>version stable</strong> <code>AAAA.MM.N</code>, après une CI verte d’un push sur <code>main</code> :</p>
 <ul>
 <li>
-<strong>version calendaire</strong> <code>vAAAA.MM.N</code> : <code>AAAA.MM</code> = année et mois (UTC), <code>N</code> = compteur du mois (repart à 1 chaque mois, <code>.9</code> puis <code>.10</code>) ; le type de commit ne change pas la version ;</li>
+<strong>entre deux versions</strong>, <code>DESCRIPTION</code> et la tête de <code>NEWS.md</code> portent <code>AAAA.MM.N.9000</code> (jamais <code>.9001</code>) : rien n’est publié ;</li>
 <li>
-<strong>tag annoté</strong> posé sur le commit testé, archive <code>typopeuplement_AAAA.MM.N.tar.gz</code> (<code>R CMD build</code>) attachée, notes générées depuis les commits depuis le tag précédent ;</li>
-<li>le champ <code>Version</code> de <code>DESCRIPTION</code> est réécrit <strong>à la construction</strong>, jamais commité : la valeur du dépôt (<code>0.1.0</code>) n’est pas une version publiée ;</li>
+<strong>pour publier</strong>, poser la version stable dans <code>DESCRIPTION</code> et en tête de <code>NEWS.md</code> (la CI vérifie qu’elles concordent), puis fusionner ;</li>
 <li>
-<strong>pas de release</strong> si seuls <code>pilotage/</code>, <code>docs/</code>, les <code>*.md</code>, <code>.github/badges/</code>, <code>tests/</code> ou <code>.github/scripts/test-*.sh</code> ont changé depuis le dernier tag, ni si <code>main</code> a déjà avancé au-delà du commit testé (dans le doute, on publie) ;</li>
+<code>release.yml</code> pose le <strong>tag annoté</strong> <code>vAAAA.MM.N</code> sur le commit testé, s’il n’existe pas déjà, et publie l’archive <code>typopeuplement_AAAA.MM.N.tar.gz</code> avec ses notes ;</li>
 <li>
-<strong>ne pas relancer</strong> la CI d’un commit de <code>main</code> déjà vert, ni celle d’un ancien commit : pour republier, ouvrir une PR.</li>
+<strong>ne pas relancer</strong> la CI d’un commit de <code>main</code> déjà vert, ni celle d’un ancien commit.</li>
 </ul>
 <p>Les titres de PR suivent les commits conventionnels (<code>feat:</code>, <code>fix:</code>, <code>docs:</code>, …). Le badge de couverture est un SVG local écrit par la CI dans <code>.github/badges/</code>. Installer une version :</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">

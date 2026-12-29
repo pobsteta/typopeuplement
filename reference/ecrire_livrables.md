@@ -2,9 +2,9 @@
 
 Écrit dans `dossier` :
 
-- `types.tif` : `type` (valeur entière, voir la table de correspondance
-  : un groupe de types, quand une variable manque, a sa propre valeur),
-  `proba`, `type_second`, `entre_deux` (0 ou 1) ;
+- `type_peuplement.tif` : `type` (valeur entière, voir la table de
+  correspondance : un groupe de types, quand une variable manque, a sa
+  propre valeur), `proba`, `type_second`, `entre_deux` (0 ou 1) ;
 
 - `composition.tif` (si la carte porte `composition`) : 1 feuillu, 2
   conifère, 3 mixte, avec `correspondance_composition.csv` ;

@@ -178,13 +178,14 @@ est donné.
 
 Livrables dans `sortie` : ceux de la clé GSM
 ([`ecrire_livrables()`](https://pobsteta.github.io/typopeuplement/reference/ecrire_livrables.md)
-: `types.tif`, `variables.tif`, `confiance.tif`, fiche, tables) ; pour
-la clé SRGS, `types_srgs.tif`, `confiance_srgs.tif`,
-`fiche_validation_srgs.md` et `correspondance_types_srgs.csv` (noms que
-lit `legendes_livrables()`). Un pixel que la clé SRGS ne décrit pas
-(types GSM R, L, C, CH, boisement de hauteur potentielle \< 15 m) n'a
-pas de type SRGS : le drapeau `hors_cle` de `confiance_srgs.tif` le
-porte, sans repli sur un autre type.
+: `type_peuplement.tif`, `variables.tif`, `confiance.tif`, fiche,
+tables) ; pour la clé SRGS, `type_peuplement_srgs.tif`,
+`confiance_srgs.tif`, `fiche_validation_srgs.md` et
+`correspondance_types_srgs.csv` (noms que lit `legendes_livrables()`).
+Un pixel que la clé SRGS ne décrit pas (types GSM R, L, C, CH, boisement
+de hauteur potentielle \< 15 m) n'a pas de type SRGS : le drapeau
+`hors_cle` de `confiance_srgs.tif` le porte, sans repli sur un autre
+type.
 
 Le couvert des strates est calculé **une seule fois** pour les deux
 cartes (mission 211) : il ne dépend pas de la clé, seulement des nuages

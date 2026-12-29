@@ -5,7 +5,7 @@ classé, 1 PB, 2 BM, 3 GB, et `appartenance_classe`, l'incertitude, non
 calibrée), `correspondance_classe_diametre.csv`,
 `surface_classe_diametre.csv` (pixels et hectares par classe). Le titre
 « indicatif, non validé » est dans les métadonnées. Ne touche ni
-`types.tif` ni `confiance.tif`.
+`type_peuplement.tif` ni `confiance.tif`.
 
 ## Usage
 

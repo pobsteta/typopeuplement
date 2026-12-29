@@ -46,8 +46,8 @@ rendre_rapport(
 
 - etiquette_types:
 
-  Titre de la légende de `types.tif` ; `NULL` : « Type GSM (H10) » en
-  mode réel, « clé d'exemple » en démonstration.
+  Titre de la légende de `type_peuplement.tif` ; `NULL` : « Type GSM
+  (H10) » en mode réel, « clé d'exemple » en démonstration.
 
 - configuration:
 

@@ -40,7 +40,7 @@ limites_rapport(
 
 - etiquette_types:
 
-  Titre de la légende de `types.tif`.
+  Titre de la légende de `type_peuplement.tif`.
 
 ## Value
 

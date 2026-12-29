@@ -35,7 +35,7 @@ TYPO_AOI=/chemin/livrables TYPO_TITRE="Léoncel" Rscript -e 'targets::tar_make(c
 
 dossier <- file.path(tempdir(), "livrables_demo")
 res <- lancer_demo(dossier, graine = 0)
-types <- terra::rast(file.path(dossier, "types.tif"))
+types <- terra::rast(file.path(dossier, "type_peuplement.tif"))
 corr <- utils::read.csv(file.path(dossier, "correspondance_types.csv"), fileEncoding = "UTF-8")
 r <- types[["type"]]
 levels(r) <- data.frame(valeur = corr$valeur, type = corr$code)
